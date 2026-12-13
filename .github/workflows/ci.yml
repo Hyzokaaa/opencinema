@@ -1,0 +1,91 @@
+# SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  QT_VERSION: 6.8.3
+
+jobs:
+  linux-flatpak:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:kde-6.10
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .flatpak-builder
+          key: flatpak-builder-${{ hashFiles('packaging/linux/flatpak/*.yml') }}-${{ github.sha }}
+          restore-keys: flatpak-builder-${{ hashFiles('packaging/linux/flatpak/*.yml') }}-
+      - name: Build
+        run: >
+          flatpak-builder --force-clean --ccache --disable-rofiles-fuse
+          --install-deps-from=flathub
+          build-flatpak packaging/linux/flatpak/io.github.hyzokaaa.OpenCinema.yml
+      - name: Self-test
+        run: flatpak build build-flatpak opencinema --self-test
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          arch: win64_msvc2022_64
+          cache: true
+      # Phase 0/1: shinchiro's prebuilt libmpv (a GPL build). Phase 2 replaces
+      # it with our own LGPL build.
+      - name: Fetch libmpv
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $asset = gh release view --repo shinchiro/mpv-winbuild-cmake --json assets `
+            --jq '.assets[].name | select(test("^mpv-dev-x86_64-[0-9]+-git-.*\\.7z$"))' | Select-Object -First 1
+          if (-not $asset) { throw "no mpv-dev asset found" }
+          gh release download --repo shinchiro/mpv-winbuild-cmake --pattern $asset --dir mpv-dl
+          7z x "mpv-dl/$asset" -ompv | Out-Null
+          $def = Get-ChildItem mpv -Filter *.def -Recurse | Select-Object -First 1
+          lib /nologo /def:$($def.FullName) /name:libmpv-2.dll /out:mpv/mpv.lib /machine:x64
+          "MPV_DIR=$PWD\mpv" >> $env:GITHUB_ENV
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DMPV_DIR="$env:MPV_DIR"
+      - name: Build
+        run: cmake --build build
+      - name: Self-test
+        shell: pwsh
+        run: |
+          Copy-Item "$env:MPV_DIR\libmpv-2.dll" build\src\app\
+          .\build\src\app\opencinema.exe --self-test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Homebrew's mpv is a GPL build; fine for phase 0/1.
+      - name: Dependencies
+        run: brew install mpv ninja pkgconf
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          cache: true
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+      - name: Build
+        run: cmake --build build
+      - name: Self-test
+        run: ./build/src/app/opencinema --self-test
