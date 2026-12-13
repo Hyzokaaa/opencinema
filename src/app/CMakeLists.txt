@@ -17,6 +17,10 @@ target_link_libraries(opencinema PRIVATE
     oc_backend_mpv oc_backend_mpvplugin
 )
 
+# The QML module creates an "OpenCinema/" directory next to the target; on
+# case-insensitive file systems (macOS) it would clash with the executable.
+set_target_properties(opencinema PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+
 target_compile_definitions(opencinema PRIVATE OC_VERSION="${PROJECT_VERSION}")
 
 install(TARGETS opencinema RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

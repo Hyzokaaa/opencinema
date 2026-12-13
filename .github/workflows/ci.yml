@@ -101,4 +101,4 @@ jobs:
       - name: Build
         run: cmake --build build
       - name: Self-test
-        run: ./build/src/app/opencinema --self-test
+        run: ./build/bin/opencinema --self-test
