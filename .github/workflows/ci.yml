@@ -80,6 +80,44 @@ jobs:
           Copy-Item "$env:MPV_DIR\libmpv-2.dll" $exe.DirectoryName
           & $exe.FullName --self-test
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      # Portable zip for manual testing on real hardware (phase 0: hwdec on
+      # Windows). Not a release artifact.
+      - name: Package
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem build -Filter opencinema.exe -Recurse | Select-Object -First 1
+          $dist = "dist\OpenCinema"
+          New-Item -ItemType Directory -Force $dist | Out-Null
+          Copy-Item $exe.FullName, "$env:MPV_DIR\libmpv-2.dll", LICENSE $dist
+          windeployqt --release --no-translations --qmldir src\app\qml "$dist\opencinema.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # App-local MSVC runtime so it runs on machines without vc_redist.
+          $crt = Get-ChildItem "$env:VCToolsRedistDir\x64" -Directory -Filter "Microsoft.VC*.CRT" | Select-Object -First 1
+          Copy-Item "$($crt.FullName)\*.dll" $dist
+          @(
+            'OpenCinema - build de prueba (fase 0). No es una release.'
+            ''
+            'Uso: arrastra un video sobre opencinema.exe, o desde una terminal:'
+            '  opencinema.exe "C:\ruta\al\video.mkv"'
+            '  opencinema.exe --hwdec=d3d11va-copy "C:\ruta\al\video.mkv"'
+            '  opencinema.exe --cycles 100 "C:\ruta\al\video.mkv"'
+            '  opencinema.exe --self-test'
+            ''
+            'Teclas: espacio pausa, flechas seek, f pantalla completa, i estadisticas, q salir.'
+            'La linea "hwdec" de las estadisticas dice si decodifica por hardware.'
+          ) | Set-Content "$dist\LEEME.txt"
+      - name: Self-test packaged build with a clean PATH
+        shell: pwsh
+        run: |
+          $env:PATH = "C:\Windows\System32;C:\Windows"
+          Remove-Item Env:QML2_IMPORT_PATH -ErrorAction SilentlyContinue
+          & dist\OpenCinema\opencinema.exe --self-test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opencinema-windows-x64-${{ github.sha }}
+          path: dist/
+          retention-days: 14
 
   macos:
     runs-on: macos-latest
