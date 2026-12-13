@@ -3,3 +3,6 @@
 # build output
 /build*/
 /.flatpak-builder/
+
+# internal docs (not published)
+/docs/
