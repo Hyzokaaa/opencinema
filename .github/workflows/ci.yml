@@ -13,7 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  QT_VERSION: 6.8.3
+  # Same minor as the Flatpak KDE runtime; 6.8 links AGL, gone from the macOS 26 SDK.
+  QT_VERSION: '6.10.*'
 
 jobs:
   linux-flatpak:
