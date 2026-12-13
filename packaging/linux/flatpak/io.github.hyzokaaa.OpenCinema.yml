@@ -1,0 +1,99 @@
+# SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Phase 0 development manifest. libmpv is built LGPL (-Dgpl=false) to answer
+# the spike question "does VA-API work on X11 with LGPL libmpv?".
+# TODO(phase 1): pin every git source to a commit hash.
+
+id: io.github.hyzokaaa.OpenCinema
+runtime: org.kde.Platform
+runtime-version: '6.10'
+sdk: org.kde.Sdk
+command: opencinema
+
+finish-args:
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --socket=pulseaudio
+  - --device=dri
+  - --share=network
+  - --filesystem=xdg-videos:ro
+  - --filesystem=xdg-download:ro
+  - --filesystem=/media:ro
+  - --filesystem=/run/media:ro
+
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - '*.a'
+
+modules:
+  - name: libass
+    buildsystem: autotools
+    config-opts:
+      - --disable-static
+    sources:
+      - type: git
+        url: https://github.com/libass/libass.git
+        tag: 0.17.4
+
+  # hwdata + libdisplay-info enable mpv's "drm" feature, which brings
+  # vaapi-drm: the only way to reach VA-API on X11 with an LGPL libmpv
+  # (mpv's X11 code is GPL-only).
+  - name: hwdata
+    buildsystem: autotools
+    no-autogen: true
+    sources:
+      - type: git
+        url: https://github.com/vcrhonek/hwdata.git
+        tag: v0.414
+
+  - name: libdisplay-info
+    buildsystem: meson
+    sources:
+      - type: git
+        url: https://gitlab.freedesktop.org/emersion/libdisplay-info.git
+        tag: 0.3.0
+
+  - name: libplacebo
+    buildsystem: meson
+    config-opts:
+      - -Dvulkan=disabled
+      - -Ddemos=false
+      - -Dtests=false
+    sources:
+      - type: git
+        url: https://code.videolan.org/videolan/libplacebo.git
+        tag: v7.351.0
+
+  - name: mpv
+    buildsystem: meson
+    config-opts:
+      - -Dgpl=false
+      - -Dlibmpv=true
+      - -Dcplayer=false
+      - -Dlua=disabled
+      - -Djavascript=disabled
+      - -Dmanpage-build=disabled
+      - -Dvaapi=enabled
+      - -Ddrm=enabled
+      - -Dvaapi-drm=enabled
+      - -Degl=enabled
+    sources:
+      - type: git
+        url: https://github.com/mpv-player/mpv.git
+        tag: v0.40.0
+
+  - name: opencinema
+    buildsystem: cmake-ninja
+    builddir: true
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+    sources:
+      - type: dir
+        path: ../../..
+        skip:
+          - build-flatpak
+          - .flatpak-builder
+          - .git
