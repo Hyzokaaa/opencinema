@@ -55,7 +55,9 @@ public:
             {MPV_RENDER_PARAM_OPENGL_INIT_PARAMS, &glInit},
         };
 
+#ifdef Q_OS_LINUX
         // Native display handles let mpv use zero-copy VA-API interop.
+        // (Nested: QT_CONFIG of a feature unknown on other OSes is an error.)
 #if QT_CONFIG(xcb)
         if (auto *x11 = qGuiApp->nativeInterface<QNativeInterface::QX11Application>())
             params.push_back({MPV_RENDER_PARAM_X11_DISPLAY, x11->display()});
@@ -64,7 +66,7 @@ public:
         if (auto *wl = qGuiApp->nativeInterface<QNativeInterface::QWaylandApplication>())
             params.push_back({MPV_RENDER_PARAM_WL_DISPLAY, wl->display()});
 #endif
-#ifdef Q_OS_LINUX
+
         // An LGPL libmpv has no X11 support, so on X11 the only route to
         // VA-API interop is a DRM render node. OC_DRM_RENDER_NODE overrides
         // the default for multi-GPU machines.

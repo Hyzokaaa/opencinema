@@ -16,5 +16,5 @@ target_include_directories(oc_backend_mpv PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 target_link_libraries(oc_backend_mpv
     PUBLIC Qt6::Core
-    PRIVATE Qt6::Gui Qt6::Quick Qt6::OpenGL PkgConfig::MPV
+    PRIVATE Qt6::Gui Qt6::Quick Qt6::OpenGL oc_mpv
 )

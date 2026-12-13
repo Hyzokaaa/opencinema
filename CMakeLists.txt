@@ -17,8 +17,22 @@ include(GNUInstallDirs)
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick OpenGL)
 qt_standard_project_setup(REQUIRES 6.8)
 
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(MPV REQUIRED IMPORTED_TARGET mpv>=2.3)
+# libmpv: pkg-config on Linux/macOS; on Windows point MPV_DIR at an
+# unpacked dev package (include/mpv/*.h plus an import library).
+find_package(PkgConfig QUIET)
+if(PkgConfig_FOUND)
+    pkg_check_modules(MPV IMPORTED_TARGET mpv>=2.3)
+endif()
+if(TARGET PkgConfig::MPV)
+    add_library(oc_mpv ALIAS PkgConfig::MPV)
+else()
+    find_path(MPV_INCLUDE_DIR mpv/client.h HINTS "${MPV_DIR}/include" REQUIRED)
+    find_library(MPV_LIBRARY NAMES mpv libmpv HINTS "${MPV_DIR}/lib" "${MPV_DIR}" REQUIRED)
+    add_library(oc_mpv UNKNOWN IMPORTED)
+    set_target_properties(oc_mpv PROPERTIES
+        IMPORTED_LOCATION "${MPV_LIBRARY}"
+        INTERFACE_INCLUDE_DIRECTORIES "${MPV_INCLUDE_DIR}")
+endif()
 
 add_subdirectory(src/backend-mpv)
 add_subdirectory(src/app)
