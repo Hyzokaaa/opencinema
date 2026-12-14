@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# In-memory fakes implementing the real core interfaces.
+qt_add_library(oc_test_fakes STATIC
+    fakes/fake_player_backend.h fakes/fake_player_backend.cpp
+)
+target_include_directories(oc_test_fakes PUBLIC fakes)
+target_link_libraries(oc_test_fakes PUBLIC oc_core)
+
+function(oc_add_test name source)
+    qt_add_executable(${name} ${source})
+    target_link_libraries(${name} PRIVATE Qt6::Test ${ARGN})
+    add_test(NAME ${name} COMMAND ${name})
+endfunction()
+
+# Unit: core and view-models with fakes.
+oc_add_test(tst_player_state unit/tst_player_state.cpp oc_core)
+oc_add_test(tst_player_vm unit/tst_player_vm.cpp oc_ui_vm oc_test_fakes)
+
+# Integration: real libmpv, headless.
+oc_add_test(tst_mpv_backend integration/tst_mpv_backend.cpp oc_backend_mpv)
+set_tests_properties(tst_mpv_backend PROPERTIES TIMEOUT 120)

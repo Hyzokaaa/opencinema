@@ -1,0 +1,107 @@
+// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include "fake_player_backend.h"
+
+#include "player_state.h"
+
+#include <QPromise>
+
+#include <algorithm>
+
+namespace oc {
+
+namespace {
+
+template<typename T>
+QFuture<T> ready(T value)
+{
+    QPromise<T> promise;
+    promise.start();
+    promise.addResult(std::move(value));
+    promise.finish();
+    return promise.future();
+}
+
+} // namespace
+
+FakePlayerBackend::FakePlayerBackend(QObject *parent)
+    : IPlayerBackend(parent)
+    , m_state(new PlayerState(this))
+{
+    m_state->setEngineVersion(QStringLiteral("fake"));
+}
+
+QFuture<Result<void>> FakePlayerBackend::load(const MediaSource &source)
+{
+    ++m_loadCount;
+    if (!source.isValid())
+        return ready<Result<void>>(fail(Error::Code::InvalidArgument, QStringLiteral("invalid media source")));
+    if (source.location.contains(QLatin1String("missing"))) {
+        m_state->resetMedia();
+        Q_EMIT playbackFailed(QStringLiteral("loading failed"));
+        return ready<Result<void>>(fail(Error::Code::NotFound, QStringLiteral("loading failed")));
+    }
+
+    m_state->setMediaTitle(source.fileName());
+    m_state->setDuration(kDuration);
+    m_state->setPosition(0.0);
+    m_state->setPaused(false);
+    m_state->setTracks({
+        Track{TrackType::Video, 1, {}, {}, QStringLiteral("h264"), true, false},
+        Track{TrackType::Audio, 1, {}, QStringLiteral("eng"), QStringLiteral("aac"), true, false},
+        Track{TrackType::Subtitle, 1, {}, QStringLiteral("spa"), QStringLiteral("subrip"), false, false},
+    });
+    m_state->setHasMedia(true);
+    Q_EMIT fileLoaded();
+    return ready<Result<void>>({});
+}
+
+void FakePlayerBackend::stop()
+{
+    m_state->resetMedia();
+}
+
+void FakePlayerBackend::setPaused(bool paused)
+{
+    m_state->setPaused(paused);
+}
+
+void FakePlayerBackend::seek(double value, SeekMode mode)
+{
+    if (!m_state->hasMedia())
+        return;
+    double target = value;
+    if (mode == SeekMode::Relative)
+        target = m_state->position() + value;
+    else if (mode == SeekMode::AbsolutePercent)
+        target = m_state->duration() * value / 100.0;
+    m_state->setPosition(std::clamp(target, 0.0, m_state->duration()));
+}
+
+void FakePlayerBackend::selectTrack(TrackType type, int id)
+{
+    TrackList tracks = m_state->tracks();
+    for (Track &t : tracks)
+        if (t.type == type)
+            t.selected = (t.id == id);
+    m_state->setTracks(tracks);
+}
+
+QFuture<Result<QVariant>> FakePlayerBackend::rawCommand(const QVariantList &args)
+{
+    m_rawCommands.append(args);
+    return ready<Result<QVariant>>(QVariant());
+}
+
+void FakePlayerBackend::advance(double seconds)
+{
+    if (!m_state->hasMedia() || m_state->paused())
+        return;
+    const double next = std::min(m_state->position() + seconds, m_state->duration());
+    m_state->setPosition(next);
+    if (next >= m_state->duration())
+        Q_EMIT endOfFile();
+}
+
+} // namespace oc

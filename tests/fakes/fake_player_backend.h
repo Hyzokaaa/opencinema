@@ -1,0 +1,43 @@
+// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#pragma once
+
+#include "i_player_backend.h"
+
+#include <QList>
+#include <QVariantList>
+
+namespace oc {
+
+// In-memory IPlayerBackend for tests. Loads succeed immediately unless the
+// URL contains "missing"; time only moves when the test calls advance().
+class FakePlayerBackend final : public IPlayerBackend
+{
+    Q_OBJECT
+
+public:
+    static constexpr double kDuration = 120.0;
+
+    explicit FakePlayerBackend(QObject *parent = nullptr);
+
+    PlayerState *state() const override { return m_state; }
+    QFuture<Result<void>> load(const MediaSource &source) override;
+    void stop() override;
+    void setPaused(bool paused) override;
+    void seek(double value, SeekMode mode) override;
+    void selectTrack(TrackType type, int id) override;
+    QFuture<Result<QVariant>> rawCommand(const QVariantList &args) override;
+
+    // Test controls.
+    void advance(double seconds);
+    int loadCount() const { return m_loadCount; }
+    const QList<QVariantList> &rawCommands() const { return m_rawCommands; }
+
+private:
+    PlayerState *m_state = nullptr;
+    int m_loadCount = 0;
+    QList<QVariantList> m_rawCommands;
+};
+
+} // namespace oc

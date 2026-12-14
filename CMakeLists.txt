@@ -19,7 +19,9 @@ include(GNUInstallDirs)
 # case-insensitive file systems (macOS).
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick OpenGL)
+option(OC_BUILD_TESTS "Build the test suite" ON)
+
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick OpenGL Test)
 qt_standard_project_setup(REQUIRES 6.8)
 
 # libmpv: pkg-config on Linux/macOS; on Windows point MPV_DIR at an
@@ -45,3 +47,7 @@ add_subdirectory(src/ui/vm)
 add_subdirectory(src/ui/qml)
 add_subdirectory(src/app)
 
+if(OC_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
