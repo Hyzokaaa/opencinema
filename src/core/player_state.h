@@ -21,6 +21,8 @@ class PlayerState final : public QObject
     Q_PROPERTY(double position READ position NOTIFY positionChanged)
     Q_PROPERTY(double duration READ duration NOTIFY durationChanged)
     Q_PROPERTY(QString mediaTitle READ mediaTitle NOTIFY mediaTitleChanged)
+    // Path or URL of the current file, empty when nothing is loaded.
+    Q_PROPERTY(QString mediaLocation READ mediaLocation NOTIFY mediaLocationChanged)
     Q_PROPERTY(double volume READ volume NOTIFY volumeChanged)
     Q_PROPERTY(bool muted READ muted NOTIFY mutedChanged)
     Q_PROPERTY(double speed READ speed NOTIFY speedChanged)
@@ -44,6 +46,7 @@ public:
     double position() const { return m_position; }
     double duration() const { return m_duration; }
     QString mediaTitle() const { return m_mediaTitle; }
+    QString mediaLocation() const { return m_mediaLocation; }
     double volume() const { return m_volume; }
     bool muted() const { return m_muted; }
     double speed() const { return m_speed; }
@@ -65,6 +68,7 @@ public:
     void setPosition(double v) { assign(m_position, v, &PlayerState::positionChanged); }
     void setDuration(double v) { assign(m_duration, v, &PlayerState::durationChanged); }
     void setMediaTitle(const QString &v) { assign(m_mediaTitle, v, &PlayerState::mediaTitleChanged); }
+    void setMediaLocation(const QString &v) { assign(m_mediaLocation, v, &PlayerState::mediaLocationChanged); }
     void setVolume(double v) { assign(m_volume, v, &PlayerState::volumeChanged); }
     void setMuted(bool v) { assign(m_muted, v, &PlayerState::mutedChanged); }
     void setSpeed(double v) { assign(m_speed, v, &PlayerState::speedChanged); }
@@ -90,6 +94,7 @@ Q_SIGNALS:
     void positionChanged();
     void durationChanged();
     void mediaTitleChanged();
+    void mediaLocationChanged();
     void volumeChanged();
     void mutedChanged();
     void speedChanged();
@@ -113,6 +118,7 @@ private:
     double m_position = 0.0;
     double m_duration = 0.0;
     QString m_mediaTitle;
+    QString m_mediaLocation;
     double m_volume = 100.0;
     bool m_muted = false;
     double m_speed = 1.0;

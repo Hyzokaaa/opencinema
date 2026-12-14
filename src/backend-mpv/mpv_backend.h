@@ -68,6 +68,7 @@ private:
     bool m_waitForRenderContext = false;
     bool m_renderReady = false;
     std::optional<MediaSource> m_queuedLoad;
+    QString m_loadingLocation; // last loadfile, reported at FILE_LOADED
     std::shared_ptr<QPromise<Result<void>>> m_pendingLoad;
 
     // time-pos arrives many times per second; the UI gets at most ~30 Hz.

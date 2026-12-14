@@ -3,16 +3,19 @@
 
 #include "action_registry.h"
 #include "data_paths.h"
+#include "history_store.h"
 #include "actions_vm.h"
 #include "input_controller.h"
 #include "keymap.h"
 #include "logging.h"
+#include "media_identifier.h"
 #include "mpv_backend.h"
 #include "osd.h"
 #include "osd_vm.h"
 #include "playback_actions.h"
 #include "player_preferences.h"
 #include "player_vm.h"
+#include "resume_service.h"
 #include "self_test.h"
 #include "settings_file.h"
 #include "settings_store.h"
@@ -152,6 +155,9 @@ int main(int argc, char **argv)
     oc::PlayerPreferences preferences(&settings, engineBackend);
     oc::ActionRegistry actions;
     oc::Osd osd;
+    oc::MediaIdentifier identifier;
+    oc::HistoryStore history(dataDir + QStringLiteral("/history.sqlite"));
+    oc::ResumeService resume(engineBackend, &history, &identifier, &settings, &osd);
     oc::PlaybackActions playbackActions(engineBackend, &osd);
     oc::ShellVm shell;
     for (auto r : {playbackActions.registerInto(actions), shell.registerInto(actions)}) {

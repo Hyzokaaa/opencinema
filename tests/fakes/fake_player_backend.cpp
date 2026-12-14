@@ -35,6 +35,9 @@ FakePlayerBackend::FakePlayerBackend(QObject *parent)
 QFuture<Result<void>> FakePlayerBackend::load(const MediaSource &source)
 {
     ++m_loadCount;
+    // Like mpv: the current file ends (state reset) before the next one loads.
+    if (m_state->hasMedia())
+        m_state->resetMedia();
     if (!source.isValid())
         return ready<Result<void>>(fail(Error::Code::InvalidArgument, QStringLiteral("invalid media source")));
     if (source.location.contains(QLatin1String("missing"))) {
@@ -43,6 +46,7 @@ QFuture<Result<void>> FakePlayerBackend::load(const MediaSource &source)
         return ready<Result<void>>(fail(Error::Code::NotFound, QStringLiteral("loading failed")));
     }
 
+    m_state->setMediaLocation(source.location);
     m_state->setMediaTitle(source.fileName());
     m_state->setDuration(kDuration);
     m_state->setPosition(0.0);

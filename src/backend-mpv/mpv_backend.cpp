@@ -160,6 +160,10 @@ MpvBackend::MpvBackend(std::shared_ptr<MpvHandle> mpv, bool waitForRenderContext
     connect(h, &MpvHandle::renderContextReady, this, &MpvBackend::onRenderContextReady);
     connect(h, &MpvHandle::renderContextDestroyed, this, [this] { m_renderReady = false; });
     connect(h, &MpvHandle::fileLoaded, this, [this] {
+        // mpv's "path" property arrives after this event; listeners of
+        // fileLoaded need the location now. Set here, not at loadfile time,
+        // because the previous file's end (which resets state) comes first.
+        m_state->setMediaLocation(m_loadingLocation);
         m_state->setHasMedia(true);
         finishLoad({});
         Q_EMIT fileLoaded();
@@ -211,6 +215,7 @@ QFuture<Result<void>> MpvBackend::load(const MediaSource &source)
 void MpvBackend::issueLoad(const MediaSource &source)
 {
     m_queuedLoad.reset();
+    m_loadingLocation = source.location;
     m_mpv->command({"loadfile", source.location.toUtf8()}).then(this, [this](const Result<QVariant> &r) {
         if (!r) {
             finishLoad(std::unexpected(r.error()));

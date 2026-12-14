@@ -11,6 +11,7 @@ void PlayerState::resetMedia()
     setPosition(0.0);
     setDuration(0.0);
     setMediaTitle({});
+    setMediaLocation({});
     setHwdecCurrent({});
     setVideoCodec({});
     setVideoWidth(0);

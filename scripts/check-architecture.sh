@@ -21,7 +21,7 @@ forbid() {
     fi
 }
 
-# core: QtCore only (QtSql allowed later). No GUI, no QML, no mpv.
+# core: QtCore and QtSql only. No GUI, no QML, no mpv.
 forbid src/core "must only use QtCore" \
     '#include *[<"](mpv/|Qt(Gui|Quick|Qml|Widgets|OpenGL|Network)/|Q(Quick|Qml|Gui|OpenGL|Window|Image|Color|Painter|Widget)[A-Za-z]*>)'
 

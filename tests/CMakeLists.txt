@@ -21,6 +21,9 @@ oc_add_test(tst_action_registry unit/tst_action_registry.cpp oc_core)
 oc_add_test(tst_keymap unit/tst_keymap.cpp oc_core)
 oc_add_test(tst_playback_actions unit/tst_playback_actions.cpp oc_core oc_test_fakes)
 oc_add_test(tst_ui_vm unit/tst_ui_vm.cpp oc_ui_vm)
+oc_add_test(tst_media_identifier unit/tst_media_identifier.cpp oc_core)
+oc_add_test(tst_history_store unit/tst_history_store.cpp oc_core)
+oc_add_test(tst_resume_service unit/tst_resume_service.cpp oc_core oc_test_fakes)
 oc_add_test(tst_settings unit/tst_settings.cpp oc_core oc_test_fakes)
 
 # Integration: real libmpv, headless.

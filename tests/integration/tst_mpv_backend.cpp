@@ -59,6 +59,10 @@ private Q_SLOTS:
     void loadsGeneratedClip()
     {
         QSignalSpy loaded(m_backend.get(), &IPlayerBackend::fileLoaded);
+        // ResumeService reads the location when fileLoaded arrives.
+        QString locationAtLoad;
+        connect(m_backend.get(), &IPlayerBackend::fileLoaded, this,
+                [&] { locationAtLoad = m_backend->state()->mediaLocation(); });
         auto future = m_backend->load(testClip(2));
 
         QTRY_VERIFY_WITH_TIMEOUT(future.isFinished(), 10000);
@@ -66,6 +70,7 @@ private Q_SLOTS:
         QCOMPARE(loaded.count(), 1);
         QVERIFY(m_backend->state()->hasMedia());
         QTRY_COMPARE(qRound(m_backend->state()->duration()), 2);
+        QCOMPARE(locationAtLoad, testClip(2).location);
 
         const TrackList tracks = m_backend->state()->tracks();
         QVERIFY(std::ranges::any_of(tracks, [](const Track &t) { return t.type == TrackType::Video && t.selected; }));
