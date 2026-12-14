@@ -24,6 +24,8 @@ struct EngineCommand
 {
     QString program;
     QStringList arguments;
+    // Extra variables for the engine ("NAME=value"), on top of ours.
+    QStringList environment;
 };
 
 // ISubtitleEngine on top of the SubHunter engine (a separate GPL process,

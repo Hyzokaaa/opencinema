@@ -216,7 +216,11 @@ int main(int argc, char **argv)
     oc::PlaybackActions playbackActions(engineBackend, &osd);
     oc::ShellVm shell;
     oc::FolderPlaylist playlist(engineBackend, &actions);
-    const auto engineCommand = findSubtitleEngine();
+    auto engineCommand = findSubtitleEngine();
+    // The engine's logs and caches live with ours (and stay writable in a
+    // sandbox), apart from a standalone SubHunter's ~/.subhunter.
+    if (engineCommand)
+        engineCommand->environment << QStringLiteral("SUBHUNTER_DATA_DIR=") + dataDir + QStringLiteral("/subhunter");
     qCInfo(lcApp).noquote() << "subtitle engine:" << (engineCommand ? engineCommand->program : QStringLiteral("none"));
     oc::EngineClient subtitleEngine(engineCommand);
     oc::SubtitleService subtitleService(&subtitleEngine, engineBackend, &settings, &osd,

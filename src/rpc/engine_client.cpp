@@ -142,6 +142,15 @@ void EngineClient::startProcess()
     m_process = new QProcess(this);
     m_process->setProgram(m_command->program);
     m_process->setArguments(m_command->arguments);
+    if (!m_command->environment.isEmpty()) {
+        QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+        for (const QString &entry : m_command->environment) {
+            const qsizetype eq = entry.indexOf(QLatin1Char('='));
+            if (eq > 0)
+                env.insert(entry.left(eq), entry.mid(eq + 1));
+        }
+        m_process->setProcessEnvironment(env);
+    }
 #ifdef Q_OS_WIN
     // A console program: without this Windows would flash a console window.
     m_process->setCreateProcessArgumentsModifier([](QProcess::CreateProcessArguments *args) {

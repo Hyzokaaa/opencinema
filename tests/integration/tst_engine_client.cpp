@@ -171,6 +171,15 @@ private Q_SLOTS:
         QVERIFY(first.score > 0);
     }
 
+    void environmentReachesTheEngine()
+    {
+        EngineCommand command = fakeEngine();
+        command.environment << QStringLiteral("FAKE_ENGINE_MODE=no-sync");
+        EngineClient client(command);
+        QVERIFY(await(client.startSearch({QStringLiteral("/v.mkv"), {}, 8000})));
+        QVERIFY(!client.canSync());
+    }
+
     void idleEngineIsStopped()
     {
         EngineClient::Options options;
