@@ -11,8 +11,8 @@ namespace oc {
 
 // The SubHunter engine: OC_SUBTITLE_ENGINE (a command line, for development,
 // e.g. "python -m subhunter.engine"), else a "subhunter-engine" folder next
-// to the executable (how every package ships it), else one on PATH. None:
-// no online search.
+// to the executable (Windows, Flatpak) or in the bundle's Resources (macOS),
+// else one on PATH. None: no online search.
 std::optional<EngineCommand> findSubtitleEngine();
 
 } // namespace oc

@@ -24,9 +24,14 @@ std::optional<EngineCommand> findSubtitleEngine()
                         + QStringLiteral(".exe")
 #endif
         ;
-    const QString bundled = QCoreApplication::applicationDirPath() + QStringLiteral("/subhunter-engine/") + exe;
-    if (QFileInfo(bundled).isExecutable())
-        return EngineCommand{bundled, {}};
+    // Next to the executable (Windows zip, Flatpak); in Contents/Resources on
+    // macOS, where code signing leaves the engine's own files alone.
+    const QString appDir = QCoreApplication::applicationDirPath();
+    for (const QString &dir : {appDir, appDir + QStringLiteral("/../Resources")}) {
+        const QString bundled = dir + QStringLiteral("/subhunter-engine/") + exe;
+        if (QFileInfo(bundled).isExecutable())
+            return EngineCommand{QFileInfo(bundled).canonicalFilePath(), {}};
+    }
     if (const QString onPath = QStandardPaths::findExecutable(QStringLiteral("subhunter-engine")); !onPath.isEmpty())
         return EngineCommand{onPath, {}};
     return std::nullopt;
