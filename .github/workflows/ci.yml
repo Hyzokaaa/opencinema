@@ -88,7 +88,8 @@ jobs:
       - name: Self-test
         shell: pwsh
         run: |
-          .\build\bin\opencinema.exe --self-test
+          # GUI-subsystem executable: piping makes PowerShell wait for it.
+          .\build\bin\opencinema.exe --self-test | Out-Host
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       # Portable zip for manual testing on real hardware (phase 0: hwdec on
       # Windows). Not a release artifact.
@@ -104,15 +105,19 @@ jobs:
           $crt = Get-ChildItem "$env:VCToolsRedistDir\x64" -Directory -Filter "Microsoft.VC*.CRT" | Select-Object -First 1
           Copy-Item "$($crt.FullName)\*.dll" $dist
           @(
-            'OpenCinema - build de prueba (fase 0). No es una release.'
+            'OpenCinema - build de prueba (fase 1). No es una release.'
             ''
-            'Uso: arrastra un video sobre opencinema.exe, o desde una terminal:'
+            'Uso: abre opencinema.exe y arrastra un video a la ventana (o Ctrl+O).'
+            'Desde una terminal:'
             '  opencinema.exe "C:\ruta\al\video.mkv"'
             '  opencinema.exe --hwdec=d3d11va-copy "C:\ruta\al\video.mkv"'
             '  opencinema.exe --cycles 100 "C:\ruta\al\video.mkv"'
             '  opencinema.exe --self-test'
             ''
-            'Teclas: espacio pausa, flechas seek, f pantalla completa, i estadisticas, q salir.'
+            'Teclas: espacio pausa, flechas seek, f pantalla completa, l lista,'
+            '  s / a pistas, z / x retraso de subtitulos, i estadisticas, q salir.'
+            'Clic derecho: menu. Arrastrar el video: mover la ventana.'
+            'Logs: %LOCALAPPDATA%\OpenCinema\OpenCinema\logs\opencinema.log'
             'La linea "hwdec" de las estadisticas dice si decodifica por hardware.'
           ) | Set-Content "$dist\LEEME.txt"
       - name: Self-test packaged build with a clean PATH
@@ -120,7 +125,7 @@ jobs:
         run: |
           $env:PATH = "C:\Windows\System32;C:\Windows"
           Remove-Item Env:QML2_IMPORT_PATH -ErrorAction SilentlyContinue
-          & dist\OpenCinema\opencinema.exe --self-test
+          & dist\OpenCinema\opencinema.exe --self-test | Out-Host
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:

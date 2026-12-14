@@ -25,8 +25,15 @@
 #include <QtQml/qqmlextensionplugin.h>
 
 #include <clocale>
+#include <cstdio>
 #include <cstring>
 #include <memory>
+
+#ifdef Q_OS_WIN
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#endif
 
 Q_IMPORT_QML_PLUGIN(OpenCinema_VideoPlugin)
 Q_IMPORT_QML_PLUGIN(OpenCinema_VmPlugin)
@@ -35,6 +42,22 @@ Q_IMPORT_QML_PLUGIN(OpenCinema_UiPlugin)
 Q_LOGGING_CATEGORY(lcApp, "oc.app")
 
 namespace {
+
+#ifdef Q_OS_WIN
+// The executable is GUI-subsystem (no console window). When started from a
+// terminal, borrow its console so --self-test, --help and logs still print.
+// Redirected output (pipes, CI) already works and is left alone.
+void attachParentConsole()
+{
+    if (GetFileType(GetStdHandle(STD_OUTPUT_HANDLE)) != FILE_TYPE_UNKNOWN)
+        return;
+    if (!AttachConsole(ATTACH_PARENT_PROCESS))
+        return;
+    FILE *stream = nullptr;
+    freopen_s(&stream, "CONOUT$", "w", stdout);
+    freopen_s(&stream, "CONOUT$", "w", stderr);
+}
+#endif
 
 bool hasArg(int argc, char **argv, const char *flag)
 {
@@ -48,6 +71,9 @@ bool hasArg(int argc, char **argv, const char *flag)
 
 int main(int argc, char **argv)
 {
+#ifdef Q_OS_WIN
+    attachParentConsole();
+#endif
     QCoreApplication::setApplicationName(QStringLiteral("OpenCinema"));
     QCoreApplication::setApplicationVersion(QStringLiteral(OC_VERSION));
     QCoreApplication::setOrganizationName(QStringLiteral("OpenCinema"));

@@ -18,4 +18,8 @@ target_link_libraries(opencinema PRIVATE
 
 target_compile_definitions(opencinema PRIVATE OC_VERSION="${PROJECT_VERSION}")
 
+# Windows: no console window behind the player (main.cpp reattaches to the
+# parent terminal when there is one).
+set_target_properties(opencinema PROPERTIES WIN32_EXECUTABLE TRUE)
+
 install(TARGETS opencinema RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
