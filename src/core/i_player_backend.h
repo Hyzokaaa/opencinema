@@ -1,0 +1,49 @@
+// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#pragma once
+
+#include "media.h"
+#include "result.h"
+
+#include <QFuture>
+#include <QObject>
+#include <QVariant>
+#include <QVariantList>
+
+namespace oc {
+
+class PlayerState;
+
+// Playback engine as seen from core and the view-models. Implemented by
+// MpvBackend in production and FakePlayerBackend in tests. Every call
+// returns immediately; results arrive through futures, signals and state().
+class IPlayerBackend : public QObject
+{
+    Q_OBJECT
+
+public:
+    using QObject::QObject;
+    ~IPlayerBackend() override = default;
+
+    virtual PlayerState *state() const = 0;
+
+    // Resolves when the file is loaded, or with the reason it could not be.
+    // A newer load() cancels the pending one (Error::Code::Cancelled).
+    virtual QFuture<Result<void>> load(const MediaSource &source) = 0;
+    virtual void stop() = 0;
+    virtual void setPaused(bool paused) = 0;
+    virtual void seek(double value, SeekMode mode) = 0;
+    // id < 0 disables the track type.
+    virtual void selectTrack(TrackType type, int id) = 0;
+
+    // Escape hatch to the engine, confined to "advanced" features.
+    virtual QFuture<Result<QVariant>> rawCommand(const QVariantList &args) = 0;
+
+Q_SIGNALS:
+    void fileLoaded();
+    void endOfFile();
+    void playbackFailed(const QString &message);
+};
+
+} // namespace oc

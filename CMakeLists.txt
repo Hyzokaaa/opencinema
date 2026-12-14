@@ -8,11 +8,16 @@ project(OpenCinema
     DESCRIPTION "Desktop video player built on libmpv"
     LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(GNUInstallDirs)
+
+# Executables (app and tests) in one place. Also avoids a clash between the
+# "opencinema" binary and QML module "OpenCinema/" directories on
+# case-insensitive file systems (macOS).
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick OpenGL)
 qt_standard_project_setup(REQUIRES 6.8)
@@ -34,5 +39,9 @@ else()
         INTERFACE_INCLUDE_DIRECTORIES "${MPV_INCLUDE_DIR}")
 endif()
 
+add_subdirectory(src/core)
 add_subdirectory(src/backend-mpv)
+add_subdirectory(src/ui/vm)
+add_subdirectory(src/ui/qml)
 add_subdirectory(src/app)
+

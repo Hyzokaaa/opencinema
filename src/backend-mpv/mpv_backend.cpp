@@ -1,0 +1,304 @@
+// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include "mpv_backend.h"
+
+#include "mpv_handle.h"
+#include "player_state.h"
+
+#include <QHash>
+#include <QLoggingCategory>
+#include <QVariantMap>
+
+#include <mpv/client.h>
+
+#include <functional>
+
+Q_LOGGING_CATEGORY(lcMpv, "oc.mpv")
+Q_LOGGING_CATEGORY(lcBackend, "oc.backend")
+
+namespace oc {
+
+namespace {
+
+constexpr int kPositionIntervalMs = 33;
+
+// Fixed engine configuration (arquitectura.md §3). The user's
+// ~/.config/mpv is never read.
+MpvHandle::Options baseOptions(const MpvBackend::Options &o)
+{
+    MpvHandle::Options opts{
+        {"config", "no"},
+        {"terminal", "no"},
+        {"input-default-bindings", "no"},
+        {"input-vo-keyboard", "no"},
+        {"idle", "yes"},
+        {"keep-open", "yes"},
+        // Built-in Lua scripts (osc, ytdl, stats, console): the UI is ours.
+        // Not "ytdl=no": that option only exists in builds with Lua.
+        {"load-scripts", "no"},
+        {"hwdec", o.hwdec.toUtf8()},
+    };
+    if (o.headless) {
+        opts.append(qMakePair(QByteArray("vo"), QByteArray("null")));
+        opts.append(qMakePair(QByteArray("ao"), QByteArray("null")));
+    } else {
+        opts.append(qMakePair(QByteArray("vo"), QByteArray("libmpv")));
+    }
+    return opts;
+}
+
+TrackList parseTracks(const QVariant &value)
+{
+    TrackList tracks;
+    for (const QVariant &entry : value.toList()) {
+        const QVariantMap m = entry.toMap();
+        const QString type = m.value(QStringLiteral("type")).toString();
+        Track t;
+        if (type == QLatin1String("video"))
+            t.type = TrackType::Video;
+        else if (type == QLatin1String("audio"))
+            t.type = TrackType::Audio;
+        else if (type == QLatin1String("sub"))
+            t.type = TrackType::Subtitle;
+        else
+            continue;
+        t.id = m.value(QStringLiteral("id")).toInt();
+        t.title = m.value(QStringLiteral("title")).toString();
+        t.language = m.value(QStringLiteral("lang")).toString();
+        t.codec = m.value(QStringLiteral("codec")).toString();
+        t.selected = m.value(QStringLiteral("selected")).toBool();
+        t.external = m.value(QStringLiteral("external")).toBool();
+        tracks.append(t);
+    }
+    return tracks;
+}
+
+using Handler = std::function<void(PlayerState &, const QVariant &)>;
+
+// Observed properties and how each one lands in PlayerState.
+const QHash<QByteArray, Handler> &propertyTable()
+{
+    static const QHash<QByteArray, Handler> table{
+        {"pause", [](PlayerState &s, const QVariant &v) { s.setPaused(v.toBool()); }},
+        {"duration", [](PlayerState &s, const QVariant &v) { s.setDuration(v.toDouble()); }},
+        {"media-title", [](PlayerState &s, const QVariant &v) { s.setMediaTitle(v.toString()); }},
+        {"hwdec-current", [](PlayerState &s, const QVariant &v) { s.setHwdecCurrent(v.toString()); }},
+        {"video-codec", [](PlayerState &s, const QVariant &v) { s.setVideoCodec(v.toString()); }},
+        {"video-params", [](PlayerState &s, const QVariant &v) {
+             const QVariantMap p = v.toMap();
+             s.setVideoWidth(p.value(QStringLiteral("w")).toInt());
+             s.setVideoHeight(p.value(QStringLiteral("h")).toInt());
+             s.setPixelFormat(p.value(QStringLiteral("pixelformat")).toString());
+         }},
+        {"estimated-vf-fps", [](PlayerState &s, const QVariant &v) { s.setEstimatedFps(v.toDouble()); }},
+        {"frame-drop-count", [](PlayerState &s, const QVariant &v) { s.setDroppedFrames(v.toLongLong()); }},
+        {"decoder-frame-drop-count", [](PlayerState &s, const QVariant &v) { s.setDecoderDroppedFrames(v.toLongLong()); }},
+        {"track-list", [](PlayerState &s, const QVariant &v) { s.setTracks(parseTracks(v)); }},
+        {"mpv-version", [](PlayerState &s, const QVariant &v) { s.setEngineVersion(v.toString()); }},
+        {"ffmpeg-version", [](PlayerState &s, const QVariant &v) { s.setFfmpegVersion(v.toString()); }},
+    };
+    return table;
+}
+
+QByteArray seekModeName(SeekMode mode)
+{
+    switch (mode) {
+    case SeekMode::Relative:
+        return "relative";
+    case SeekMode::Absolute:
+        return "absolute";
+    case SeekMode::AbsolutePercent:
+        return "absolute-percent";
+    }
+    return "relative";
+}
+
+QByteArray trackProperty(TrackType type)
+{
+    switch (type) {
+    case TrackType::Video:
+        return "vid";
+    case TrackType::Audio:
+        return "aid";
+    case TrackType::Subtitle:
+        return "sid";
+    }
+    return "vid";
+}
+
+} // namespace
+
+Result<std::unique_ptr<MpvBackend>> MpvBackend::create(const Options &options, QObject *parent)
+{
+    auto mpv = MpvHandle::create(baseOptions(options), options.logLevel);
+    if (!mpv)
+        return std::unexpected(mpv.error());
+    return std::unique_ptr<MpvBackend>(new MpvBackend(std::move(*mpv), !options.headless, parent));
+}
+
+MpvBackend::MpvBackend(std::shared_ptr<MpvHandle> mpv, bool waitForRenderContext, QObject *parent)
+    : IPlayerBackend(parent)
+    , m_mpv(std::move(mpv))
+    , m_state(new PlayerState(this))
+    , m_waitForRenderContext(waitForRenderContext)
+{
+    m_positionTimer.setSingleShot(true);
+    m_positionTimer.setInterval(kPositionIntervalMs);
+    connect(&m_positionTimer, &QTimer::timeout, this, &MpvBackend::flushPosition);
+
+    MpvHandle *h = m_mpv.get();
+    connect(h, &MpvHandle::propertyChanged, this, &MpvBackend::onPropertyChanged);
+    connect(h, &MpvHandle::endFile, this, &MpvBackend::onEndFile);
+    connect(h, &MpvHandle::renderContextReady, this, &MpvBackend::onRenderContextReady);
+    connect(h, &MpvHandle::renderContextDestroyed, this, [this] { m_renderReady = false; });
+    connect(h, &MpvHandle::fileLoaded, this, [this] {
+        m_state->setHasMedia(true);
+        finishLoad({});
+        Q_EMIT fileLoaded();
+    });
+    connect(h, &MpvHandle::logMessage, this, [](const QString &prefix, const QString &level, const QString &text) {
+        const QString line = QStringLiteral("[%1] %2").arg(prefix, text);
+        if (level == QLatin1String("fatal") || level == QLatin1String("error") || level == QLatin1String("warn"))
+            qCWarning(lcMpv).noquote() << line;
+        else if (level == QLatin1String("info"))
+            qCInfo(lcMpv).noquote() << line;
+        else
+            qCDebug(lcMpv).noquote() << line;
+    });
+
+    for (const QByteArray &name : propertyTable().keys())
+        m_mpv->observeProperty(name);
+    m_mpv->observeProperty("time-pos");
+    m_mpv->observeProperty("eof-reached");
+}
+
+MpvBackend::~MpvBackend()
+{
+    finishLoad(fail(Error::Code::Cancelled, QStringLiteral("backend destroyed")));
+    // m_mpv may outlive us while a renderer still holds it; stop talking to us.
+    if (m_mpv)
+        disconnect(m_mpv.get(), nullptr, this, nullptr);
+}
+
+QFuture<Result<void>> MpvBackend::load(const MediaSource &source)
+{
+    finishLoad(fail(Error::Code::Cancelled, QStringLiteral("superseded by a newer load")));
+
+    m_pendingLoad = std::make_shared<QPromise<Result<void>>>();
+    m_pendingLoad->start();
+    QFuture<Result<void>> future = m_pendingLoad->future();
+
+    if (!source.isValid()) {
+        finishLoad(fail(Error::Code::InvalidArgument, QStringLiteral("invalid media source")));
+        return future;
+    }
+
+    if (m_waitForRenderContext && !m_renderReady)
+        m_queuedLoad = source;
+    else
+        issueLoad(source);
+    return future;
+}
+
+void MpvBackend::issueLoad(const MediaSource &source)
+{
+    m_queuedLoad.reset();
+    m_mpv->command({"loadfile", source.location.toUtf8()}).then(this, [this](const Result<QVariant> &r) {
+        if (!r)
+            finishLoad(std::unexpected(r.error()));
+    });
+}
+
+void MpvBackend::finishLoad(Result<void> result)
+{
+    if (!m_pendingLoad)
+        return;
+    m_pendingLoad->addResult(std::move(result));
+    m_pendingLoad->finish();
+    m_pendingLoad.reset();
+}
+
+void MpvBackend::stop()
+{
+    m_queuedLoad.reset();
+    finishLoad(fail(Error::Code::Cancelled, QStringLiteral("stopped")));
+    m_mpv->command({"stop"});
+}
+
+void MpvBackend::setPaused(bool paused)
+{
+    m_mpv->setProperty("pause", paused);
+}
+
+void MpvBackend::seek(double value, SeekMode mode)
+{
+    m_mpv->command({"seek", QByteArray::number(value, 'f', 3), seekModeName(mode)});
+}
+
+void MpvBackend::selectTrack(TrackType type, int id)
+{
+    m_mpv->setProperty(trackProperty(type), id < 0 ? QVariant(QStringLiteral("no")) : QVariant(qlonglong(id)));
+}
+
+QFuture<Result<QVariant>> MpvBackend::rawCommand(const QVariantList &args)
+{
+    QList<QByteArray> bytes;
+    bytes.reserve(args.size());
+    for (const QVariant &a : args)
+        bytes.append(a.toString().toUtf8());
+    return m_mpv->command(bytes);
+}
+
+void MpvBackend::onPropertyChanged(const QByteArray &name, const QVariant &value)
+{
+    if (name == "time-pos") {
+        m_latestPosition = value.toDouble();
+        if (!m_positionTimer.isActive())
+            m_positionTimer.start();
+        return;
+    }
+    if (name == "eof-reached") {
+        if (value.toBool()) {
+            flushPosition();
+            Q_EMIT endOfFile();
+        }
+        return;
+    }
+    if (name == "hwdec-current" && value.isValid() && value.toString() != m_state->hwdecCurrent())
+        qCInfo(lcBackend) << "hwdec-current:" << value.toString();
+
+    const auto &table = propertyTable();
+    const auto it = table.find(name);
+    if (it != table.end())
+        it.value()(*m_state, value);
+}
+
+void MpvBackend::onEndFile(int reason, int error)
+{
+    // TODO(phase 1): match end-file to its loadfile via playlist_entry_id.
+    if (reason == MPV_END_FILE_REASON_ERROR) {
+        const QString message = QString::fromUtf8(mpv_error_string(error));
+        qCWarning(lcBackend) << "playback failed:" << message;
+        m_state->resetMedia();
+        finishLoad(fail(Error::Code::Engine, message));
+        Q_EMIT playbackFailed(message);
+    } else if (reason == MPV_END_FILE_REASON_STOP || reason == MPV_END_FILE_REASON_QUIT) {
+        m_state->resetMedia();
+    }
+}
+
+void MpvBackend::onRenderContextReady()
+{
+    m_renderReady = true;
+    if (m_queuedLoad)
+        issueLoad(*m_queuedLoad);
+}
+
+void MpvBackend::flushPosition()
+{
+    m_positionTimer.stop();
+    m_state->setPosition(m_latestPosition);
+}
+
+} // namespace oc

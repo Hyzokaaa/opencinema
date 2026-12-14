@@ -29,7 +29,7 @@ build)
 # flatpak-builder --run (1.4.12, from the Builder sandbox) inverts the exit
 # status, so run through the host's `flatpak build` with the app's sockets.
 run)
-    # Forward OC_* variables (OC_MPV_MSG_LEVEL, OC_DRM_RENDER_NODE) into the sandbox.
+    # Forward OC_* variables (OC_MPV_LOG_LEVEL, OC_DRM_RENDER_NODE) into the sandbox.
     env_args=()
     while IFS= read -r var; do env_args+=("--env=$var"); done < <(env | grep '^OC_' || true)
     flatpak build "${env_args[@]}" --share=ipc --socket=x11 --socket=wayland --socket=pulseaudio \

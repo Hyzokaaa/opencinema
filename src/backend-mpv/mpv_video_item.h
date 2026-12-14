@@ -3,29 +3,26 @@
 
 #pragma once
 
+#include <QPointer>
 #include <QQuickFramebufferObject>
-#include <QUrl>
-#include <QVariantMap>
 #include <QtQmlIntegration/qqmlintegration.h>
 
 #include <memory>
 
 namespace oc {
 
+class MpvBackend;
 class MpvHandle;
 
-// Phase 0 spike: a QML item that owns an mpv core and draws it through the
-// libmpv OpenGL render API. Requires the scene graph to run on OpenGL.
+// QML "VideoSurface": draws an MpvBackend through the libmpv OpenGL render
+// API. QML only hands it the opaque backend object (PlayerVm.engine); it
+// never calls the backend. Requires the scene graph to run on OpenGL.
 class MpvVideoItem : public QQuickFramebufferObject
 {
     Q_OBJECT
-    QML_ELEMENT
+    QML_NAMED_ELEMENT(VideoSurface)
 
-    Q_PROPERTY(QUrl source READ source WRITE setSource NOTIFY sourceChanged)
-    Q_PROPERTY(QString hwdec READ hwdec WRITE setHwdec NOTIFY hwdecChanged)
-    Q_PROPERTY(bool paused READ paused NOTIFY pausedChanged)
-    Q_PROPERTY(QVariantMap stats READ stats NOTIFY statsChanged)
-    Q_PROPERTY(QString error READ error NOTIFY errorChanged)
+    Q_PROPERTY(QObject *backend READ backend WRITE setBackend NOTIFY backendChanged)
 
 public:
     explicit MpvVideoItem(QQuickItem *parent = nullptr);
@@ -33,43 +30,18 @@ public:
 
     Renderer *createRenderer() const override;
 
-    QUrl source() const { return m_source; }
-    void setSource(const QUrl &source);
+    QObject *backend() const;
+    void setBackend(QObject *backend);
 
-    QString hwdec() const { return m_hwdec; }
-    void setHwdec(const QString &hwdec);
-
-    bool paused() const { return m_paused; }
-    QVariantMap stats() const { return m_stats; }
-    QString error() const { return m_error; }
-
-    Q_INVOKABLE void togglePause();
-    Q_INVOKABLE void seekRelative(double seconds);
+    // Read by the renderer in synchronize() (GUI thread blocked).
+    std::shared_ptr<MpvHandle> handle() const { return m_handle; }
 
 Q_SIGNALS:
-    void sourceChanged();
-    void hwdecChanged();
-    void pausedChanged();
-    void statsChanged();
-    void errorChanged();
-    void fileLoaded();
-    void endOfFile();
-
-protected:
-    void componentComplete() override;
+    void backendChanged();
 
 private:
-    void load();
-    void onPropertyChanged(const QByteArray &name, const QVariant &value);
-    void setError(const QString &error);
-
-    std::shared_ptr<MpvHandle> m_mpv;
-    QUrl m_source;
-    QString m_hwdec = QStringLiteral("auto-safe");
-    bool m_paused = false;
-    bool m_renderReady = false;
-    QVariantMap m_stats;
-    QString m_error;
+    QPointer<MpvBackend> m_backend;
+    std::shared_ptr<MpvHandle> m_handle;
 };
 
 } // namespace oc

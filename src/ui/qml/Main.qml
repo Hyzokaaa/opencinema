@@ -3,13 +3,14 @@
 
 import QtQuick
 import QtQuick.Window
-import OpenCinema.Mpv
+import OpenCinema.Vm
+import OpenCinema.Video
 
 Window {
     id: root
 
+    required property PlayerVm player
     required property url source
-    required property string hwdec
     // > 0: open/close stress test, quits when done.
     required property int cycles
 
@@ -19,26 +20,27 @@ Window {
     height: 720
     visible: true
     color: "black"
-    title: "OpenCinema"
+    title: player.title.length > 0 ? player.title + " — OpenCinema" : "OpenCinema"
+
+    Component.onCompleted: if (source.toString().length > 0) player.open(source)
 
     Loader {
-        id: videoLoader
+        id: surfaceLoader
+        anchors.fill: parent
+        sourceComponent: VideoSurface {
+            backend: root.player.engine
+        }
+    }
+
+    // TODO(E2): replace with ActionRegistry + KeymapService.
+    Item {
         anchors.fill: parent
         focus: true
-        sourceComponent: MpvVideoItem {
-            source: root.source
-            hwdec: root.hwdec
-            onFileLoaded: if (root.cycles > 0) closeTimer.restart()
-        }
-
         Keys.onPressed: event => {
-            const video = videoLoader.item
-            if (!video)
-                return
             switch (event.key) {
-            case Qt.Key_Space: video.togglePause(); break
-            case Qt.Key_Left: video.seekRelative(-5); break
-            case Qt.Key_Right: video.seekRelative(5); break
+            case Qt.Key_Space: root.player.togglePause(); break
+            case Qt.Key_Left: root.player.seekRelative(-5); break
+            case Qt.Key_Right: root.player.seekRelative(5); break
             case Qt.Key_F: root.visibility = root.visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen; break
             case Qt.Key_I: stats.visible = !stats.visible; break
             case Qt.Key_Q: Qt.quit(); break
@@ -57,20 +59,16 @@ Window {
         font.family: "monospace"
         font.pixelSize: 13
         text: {
-            const v = videoLoader.item
-            if (!v)
-                return "cycles " + root.completedCycles + "/" + root.cycles
-            if (v.error.length > 0)
-                return "error: " + v.error
-            const s = v.stats
-            const p = s["video-params"] || {}
+            if (root.player.error.length > 0)
+                return "error: " + root.player.error
+            const s = root.player.stats
             return [
-                "hwdec      " + (s["hwdec-current"] || "no") + "  (requested " + v.hwdec + ")",
-                "codec      " + (s["video-codec"] || "-"),
-                "size       " + (p.w || 0) + "x" + (p.h || 0) + "  " + (p.pixelformat || ""),
-                "fps        " + Number(s["estimated-vf-fps"] || 0).toFixed(2),
-                "dropped    " + (s["frame-drop-count"] || 0) + " vo / " + (s["decoder-frame-drop-count"] || 0) + " dec",
-                "time       " + Number(s["time-pos"] || 0).toFixed(1) + " / " + Number(s["duration"] || 0).toFixed(1),
+                "hwdec      " + (s.hwdec || "no"),
+                "codec      " + (s.codec || "-"),
+                "size       " + s.width + "x" + s.height + "  " + s.pixelFormat,
+                "fps        " + Number(s.fps).toFixed(2),
+                "dropped    " + s.droppedFrames + " vo / " + s.decoderDroppedFrames + " dec",
+                "time       " + root.player.position.toFixed(1) + " / " + root.player.duration.toFixed(1),
                 root.cycles > 0 ? "cycles     " + root.completedCycles + "/" + root.cycles : "",
                 "",
                 "space pause · ←/→ seek · f fullscreen · i stats · q quit",
@@ -78,12 +76,21 @@ Window {
         }
     }
 
-    // Stress test: close shortly after each load, reopen, repeat.
+    // Stress test: tear down surface and file, bring both back, repeat.
+    Connections {
+        target: root.player
+        function onFileLoaded() {
+            if (root.cycles > 0)
+                closeTimer.restart()
+        }
+    }
+
     Timer {
         id: closeTimer
         interval: 400
         onTriggered: {
-            videoLoader.active = false
+            surfaceLoader.active = false
+            root.player.stop()
             root.completedCycles += 1
             console.info("cycle", root.completedCycles, "of", root.cycles)
             if (root.completedCycles >= root.cycles)
@@ -96,6 +103,9 @@ Window {
     Timer {
         id: reopenTimer
         interval: 100
-        onTriggered: videoLoader.active = true
+        onTriggered: {
+            surfaceLoader.active = true
+            root.player.open(root.source)
+        }
     }
 }

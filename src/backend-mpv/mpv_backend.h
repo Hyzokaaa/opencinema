@@ -1,0 +1,71 @@
+// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#pragma once
+
+#include "i_player_backend.h"
+
+#include <QPromise>
+#include <QTimer>
+
+#include <memory>
+#include <optional>
+
+namespace oc {
+
+class MpvHandle;
+class PlayerState;
+
+// IPlayerBackend on top of libmpv.
+class MpvBackend final : public IPlayerBackend
+{
+    Q_OBJECT
+
+public:
+    struct Options
+    {
+        QString hwdec = QStringLiteral("auto-safe");
+        // vo=null/ao=null, no render context: tests and --self-test.
+        bool headless = false;
+        // mpv_request_log_messages level: warn, info, v, debug.
+        QByteArray logLevel = "warn";
+    };
+
+    static Result<std::unique_ptr<MpvBackend>> create(const Options &options, QObject *parent = nullptr);
+    ~MpvBackend() override;
+
+    PlayerState *state() const override { return m_state; }
+    QFuture<Result<void>> load(const MediaSource &source) override;
+    void stop() override;
+    void setPaused(bool paused) override;
+    void seek(double value, SeekMode mode) override;
+    void selectTrack(TrackType type, int id) override;
+    QFuture<Result<QVariant>> rawCommand(const QVariantList &args) override;
+
+    // For MpvVideoItem only (same layer).
+    std::shared_ptr<MpvHandle> handle() const { return m_mpv; }
+
+private:
+    MpvBackend(std::shared_ptr<MpvHandle> mpv, bool waitForRenderContext, QObject *parent);
+
+    void issueLoad(const MediaSource &source);
+    void finishLoad(Result<void> result);
+    void onPropertyChanged(const QByteArray &name, const QVariant &value);
+    void onEndFile(int reason, int error);
+    void onRenderContextReady();
+    void flushPosition();
+
+    std::shared_ptr<MpvHandle> m_mpv;
+    PlayerState *m_state = nullptr;
+
+    bool m_waitForRenderContext = false;
+    bool m_renderReady = false;
+    std::optional<MediaSource> m_queuedLoad;
+    std::shared_ptr<QPromise<Result<void>>> m_pendingLoad;
+
+    // time-pos arrives many times per second; the UI gets at most ~30 Hz.
+    QTimer m_positionTimer;
+    double m_latestPosition = 0.0;
+};
+
+} // namespace oc

@@ -3,6 +3,7 @@
 
 #include "mpv_video_item.h"
 
+#include "mpv_backend.h"
 #include "mpv_handle.h"
 
 #include <QGuiApplication>
@@ -21,7 +22,7 @@
 #include <unistd.h>
 #endif
 
-Q_LOGGING_CATEGORY(lcVideo, "opencinema.video")
+Q_LOGGING_CATEGORY(lcVideo, "oc.video")
 
 namespace oc {
 
@@ -43,12 +44,44 @@ void onRenderUpdate(void *ctx)
 class MpvRenderer final : public QQuickFramebufferObject::Renderer
 {
 public:
-    explicit MpvRenderer(std::shared_ptr<MpvHandle> mpv)
-        : m_mpv(std::move(mpv))
-    {
-        if (!m_mpv)
-            return;
+    ~MpvRenderer() override { release(); }
 
+    // Render thread, GUI thread blocked, GL context current.
+    void synchronize(QQuickFramebufferObject *item) override
+    {
+        const auto handle = static_cast<MpvVideoItem *>(item)->handle();
+        if (handle == m_mpv)
+            return;
+        release();
+        m_mpv = handle;
+        if (m_mpv)
+            createContext();
+    }
+
+    QOpenGLFramebufferObject *createFramebufferObject(const QSize &size) override
+    {
+        return new QOpenGLFramebufferObject(size);
+    }
+
+    void render() override
+    {
+        if (!m_ctx)
+            return;
+        QOpenGLFramebufferObject *fbo = framebufferObject();
+        mpv_opengl_fbo mpvFbo{static_cast<int>(fbo->handle()), fbo->width(), fbo->height(), 0};
+        int flipY = 0;
+        mpv_render_param params[] = {
+            {MPV_RENDER_PARAM_OPENGL_FBO, &mpvFbo},
+            {MPV_RENDER_PARAM_FLIP_Y, &flipY},
+            {MPV_RENDER_PARAM_INVALID, nullptr},
+        };
+        mpv_render_context_render(m_ctx, params);
+        QQuickOpenGLUtils::resetOpenGLState();
+    }
+
+private:
+    void createContext()
+    {
         mpv_opengl_init_params glInit{&getProcAddress, nullptr};
         std::vector<mpv_render_param> params{
             {MPV_RENDER_PARAM_API_TYPE, const_cast<char *>(MPV_RENDER_API_TYPE_OPENGL)},
@@ -90,49 +123,27 @@ public:
         m_mpv->notifyRenderContextReady();
     }
 
-    ~MpvRenderer() override
+    // Required order: render context first, core afterwards (when the last
+    // reference to m_mpv drops).
+    void release()
     {
-        // Render thread, GL context current: required order is render
-        // context first, core afterwards (when m_mpv's last ref drops).
-        if (m_ctx)
+        if (m_ctx) {
             mpv_render_context_free(m_ctx);
+            m_ctx = nullptr;
+            m_mpv->notifyRenderContextDestroyed();
+        }
 #ifdef Q_OS_LINUX
-        if (m_renderFd >= 0)
+        if (m_renderFd >= 0) {
             ::close(m_renderFd);
+            m_renderFd = -1;
+        }
 #endif
+        m_mpv.reset();
     }
 
-    QOpenGLFramebufferObject *createFramebufferObject(const QSize &size) override
-    {
-        return new QOpenGLFramebufferObject(size);
-    }
-
-    void render() override
-    {
-        if (!m_ctx)
-            return;
-        QOpenGLFramebufferObject *fbo = framebufferObject();
-        mpv_opengl_fbo mpvFbo{static_cast<int>(fbo->handle()), fbo->width(), fbo->height(), 0};
-        int flipY = 0;
-        mpv_render_param params[] = {
-            {MPV_RENDER_PARAM_OPENGL_FBO, &mpvFbo},
-            {MPV_RENDER_PARAM_FLIP_Y, &flipY},
-            {MPV_RENDER_PARAM_INVALID, nullptr},
-        };
-        mpv_render_context_render(m_ctx, params);
-        QQuickOpenGLUtils::resetOpenGLState();
-    }
-
-private:
     std::shared_ptr<MpvHandle> m_mpv;
     mpv_render_context *m_ctx = nullptr;
     int m_renderFd = -1;
-};
-
-const QList<QByteArray> kObserved{
-    "pause", "hwdec-current", "video-codec", "video-params", "estimated-vf-fps",
-    "frame-drop-count", "decoder-frame-drop-count", "time-pos", "duration",
-    "mpv-version", "ffmpeg-version",
 };
 
 } // namespace
@@ -140,125 +151,35 @@ const QList<QByteArray> kObserved{
 MpvVideoItem::MpvVideoItem(QQuickItem *parent)
     : QQuickFramebufferObject(parent)
 {
-    QString error;
-    m_mpv = MpvHandle::create(
-        {
-            {"vo", "libmpv"},
-            {"hwdec", m_hwdec.toUtf8()},
-            {"config", "no"},
-            {"terminal", "yes"},
-            // OC_MPV_MSG_LEVEL=all=v (or vd=debug,...) for diagnostics.
-            {"msg-level", qEnvironmentVariable("OC_MPV_MSG_LEVEL", QStringLiteral("all=warn")).toUtf8()},
-            {"idle", "yes"},
-            {"keep-open", "yes"},
-        },
-        &error);
-    if (!m_mpv) {
-        setError(error);
-        return;
-    }
-
-    connect(m_mpv.get(), &MpvHandle::renderUpdateRequested, this, &QQuickItem::update);
-    connect(m_mpv.get(), &MpvHandle::renderContextReady, this, [this] {
-        m_renderReady = true;
-        load();
-    });
-    connect(m_mpv.get(), &MpvHandle::propertyChanged, this, &MpvVideoItem::onPropertyChanged);
-    connect(m_mpv.get(), &MpvHandle::fileLoaded, this, &MpvVideoItem::fileLoaded);
-    connect(m_mpv.get(), &MpvHandle::endFile, this, [this](int reason, int error) {
-        if (reason == MPV_END_FILE_REASON_ERROR)
-            setError(QString::fromUtf8(mpv_error_string(error)));
-        else if (reason == MPV_END_FILE_REASON_EOF)
-            Q_EMIT endOfFile();
-    });
-    connect(m_mpv.get(), &MpvHandle::requestFailed, this, [this](const QString &what, const QString &err) {
-        setError(what + QStringLiteral(": ") + err);
-    });
-
-    for (const auto &name : kObserved)
-        m_mpv->observeProperty(name);
 }
 
-MpvVideoItem::~MpvVideoItem()
-{
-    // Drop our reference; the renderer may still hold one until the render
-    // thread has freed the render context.
-    if (m_mpv)
-        disconnect(m_mpv.get(), nullptr, this, nullptr);
-}
+MpvVideoItem::~MpvVideoItem() = default;
 
 QQuickFramebufferObject::Renderer *MpvVideoItem::createRenderer() const
 {
-    return new MpvRenderer(m_mpv);
+    return new MpvRenderer;
 }
 
-void MpvVideoItem::setSource(const QUrl &source)
+QObject *MpvVideoItem::backend() const
 {
-    if (m_source == source)
+    return m_backend;
+}
+
+void MpvVideoItem::setBackend(QObject *backend)
+{
+    auto *mpvBackend = qobject_cast<MpvBackend *>(backend);
+    if (backend && !mpvBackend)
+        qCWarning(lcVideo) << "VideoSurface needs an MpvBackend, got" << backend;
+    if (m_backend == mpvBackend)
         return;
-    m_source = source;
-    Q_EMIT sourceChanged();
-    if (isComponentComplete())
-        load();
-}
-
-void MpvVideoItem::setHwdec(const QString &hwdec)
-{
-    if (m_hwdec == hwdec)
-        return;
-    m_hwdec = hwdec;
-    Q_EMIT hwdecChanged();
-    if (m_mpv)
-        m_mpv->setPropertyAsync("hwdec", m_hwdec);
-}
-
-void MpvVideoItem::togglePause()
-{
-    if (m_mpv)
-        m_mpv->commandAsync({"cycle", "pause"});
-}
-
-void MpvVideoItem::seekRelative(double seconds)
-{
-    if (m_mpv)
-        m_mpv->commandAsync({"seek", QByteArray::number(seconds), "relative"});
-}
-
-void MpvVideoItem::componentComplete()
-{
-    QQuickFramebufferObject::componentComplete();
-    load();
-}
-
-void MpvVideoItem::load()
-{
-    if (!m_mpv || !m_renderReady || m_source.isEmpty())
-        return;
-    const QString target = m_source.isLocalFile() ? m_source.toLocalFile() : m_source.toString();
-    m_mpv->commandAsync({"loadfile", target.toUtf8()});
-}
-
-void MpvVideoItem::onPropertyChanged(const QByteArray &name, const QVariant &value)
-{
-    if (name == "pause") {
-        const bool p = value.toBool();
-        if (p != m_paused) {
-            m_paused = p;
-            Q_EMIT pausedChanged();
-        }
-        return;
-    }
-    if (name == "hwdec-current" && value.isValid())
-        qCInfo(lcVideo) << "hwdec-current:" << value.toString();
-    m_stats.insert(QString::fromUtf8(name), value);
-    Q_EMIT statsChanged();
-}
-
-void MpvVideoItem::setError(const QString &error)
-{
-    qCWarning(lcVideo) << error;
-    m_error = error;
-    Q_EMIT errorChanged();
+    if (m_handle)
+        disconnect(m_handle.get(), nullptr, this, nullptr);
+    m_backend = mpvBackend;
+    m_handle = mpvBackend ? mpvBackend->handle() : nullptr;
+    if (m_handle)
+        connect(m_handle.get(), &MpvHandle::renderUpdateRequested, this, &QQuickItem::update);
+    Q_EMIT backendChanged();
+    update();
 }
 
 } // namespace oc

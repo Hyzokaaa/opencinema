@@ -1,12 +1,16 @@
 // SPDX-FileCopyrightText: 2026 The OpenCinema Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include "logging.h"
+#include "mpv_backend.h"
+#include "player_vm.h"
 #include "self_test.h"
 
 #include <QCommandLineParser>
 #include <QCoreApplication>
 #include <QDir>
 #include <QGuiApplication>
+#include <QLoggingCategory>
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
 #include <QUrl>
@@ -16,7 +20,11 @@
 #include <cstring>
 #include <memory>
 
-Q_IMPORT_QML_PLUGIN(OpenCinema_MpvPlugin)
+Q_IMPORT_QML_PLUGIN(OpenCinema_VideoPlugin)
+Q_IMPORT_QML_PLUGIN(OpenCinema_VmPlugin)
+Q_IMPORT_QML_PLUGIN(OpenCinema_UiPlugin)
+
+Q_LOGGING_CATEGORY(lcApp, "oc.app")
 
 namespace {
 
@@ -56,7 +64,7 @@ int main(int argc, char **argv)
     std::setlocale(LC_NUMERIC, "C");
 
     QCommandLineParser parser;
-    parser.setApplicationDescription(QStringLiteral("OpenCinema video player (phase 0 spike)"));
+    parser.setApplicationDescription(QStringLiteral("OpenCinema video player"));
     parser.addHelpOption();
     parser.addVersionOption();
     QCommandLineOption selfTestOpt(QStringLiteral("self-test"),
@@ -74,20 +82,35 @@ int main(int argc, char **argv)
     if (selfTest)
         return oc::runSelfTest(15000);
 
+    const QString logFile = oc::installLogging();
+    qCInfo(lcApp).noquote() << "OpenCinema" << QCoreApplication::applicationVersion() << "log:" << logFile;
+
     QUrl source;
     if (!parser.positionalArguments().isEmpty())
         source = QUrl::fromUserInput(parser.positionalArguments().constFirst(), QDir::currentPath(),
                                      QUrl::AssumeLocalFile);
 
+    // Composition root: the only place that knows every concrete type.
+    oc::MpvBackend::Options backendOptions;
+    backendOptions.hwdec = parser.value(hwdecOpt);
+    // OC_MPV_LOG_LEVEL=v (or debug) for diagnostics.
+    backendOptions.logLevel = qEnvironmentVariable("OC_MPV_LOG_LEVEL", QStringLiteral("warn")).toUtf8();
+    auto backend = oc::MpvBackend::create(backendOptions);
+    if (!backend) {
+        qCCritical(lcApp).noquote() << "cannot start the playback engine:" << backend.error().message;
+        return 1;
+    }
+    oc::PlayerVm player(backend->get());
+
     QQmlApplicationEngine engine;
     engine.setInitialProperties({
+        {QStringLiteral("player"), QVariant::fromValue(&player)},
         {QStringLiteral("source"), source},
-        {QStringLiteral("hwdec"), parser.value(hwdecOpt)},
         {QStringLiteral("cycles"), parser.value(cyclesOpt).toInt()},
     });
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, app.get(),
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
-    engine.loadFromModule("OpenCinema.App", "Main");
+    engine.loadFromModule("OpenCinema.Ui", "Main");
 
     return QCoreApplication::exec();
 }
