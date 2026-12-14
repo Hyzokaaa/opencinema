@@ -88,6 +88,21 @@ void FakePlayerBackend::selectTrack(TrackType type, int id)
     m_state->setTracks(tracks);
 }
 
+void FakePlayerBackend::setVolume(double percent)
+{
+    m_state->setVolume(percent);
+}
+
+void FakePlayerBackend::setMuted(bool muted)
+{
+    m_state->setMuted(muted);
+}
+
+void FakePlayerBackend::setSpeed(double factor)
+{
+    m_state->setSpeed(factor);
+}
+
 QFuture<Result<QVariant>> FakePlayerBackend::rawCommand(const QVariantList &args)
 {
     m_rawCommands.append(args);

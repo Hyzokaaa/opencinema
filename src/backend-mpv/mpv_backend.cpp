@@ -38,6 +38,7 @@ MpvHandle::Options baseOptions(const MpvBackend::Options &o)
         // Not "ytdl=no": that option only exists in builds with Lua.
         {"load-scripts", "no"},
         {"hwdec", o.hwdec.toUtf8()},
+        {"volume-max", QByteArray::number(IPlayerBackend::kMaxVolume)},
     };
     if (o.headless) {
         opts.append(qMakePair(QByteArray("vo"), QByteArray("null")));
@@ -83,6 +84,9 @@ const QHash<QByteArray, Handler> &propertyTable()
         {"pause", [](PlayerState &s, const QVariant &v) { s.setPaused(v.toBool()); }},
         {"duration", [](PlayerState &s, const QVariant &v) { s.setDuration(v.toDouble()); }},
         {"media-title", [](PlayerState &s, const QVariant &v) { s.setMediaTitle(v.toString()); }},
+        {"volume", [](PlayerState &s, const QVariant &v) { s.setVolume(v.toDouble()); }},
+        {"mute", [](PlayerState &s, const QVariant &v) { s.setMuted(v.toBool()); }},
+        {"speed", [](PlayerState &s, const QVariant &v) { s.setSpeed(v.toDouble()); }},
         {"hwdec-current", [](PlayerState &s, const QVariant &v) { s.setHwdecCurrent(v.toString()); }},
         {"video-codec", [](PlayerState &s, const QVariant &v) { s.setVideoCodec(v.toString()); }},
         {"video-params", [](PlayerState &s, const QVariant &v) {
@@ -239,6 +243,21 @@ void MpvBackend::seek(double value, SeekMode mode)
 void MpvBackend::selectTrack(TrackType type, int id)
 {
     m_mpv->setProperty(trackProperty(type), id < 0 ? QVariant(QStringLiteral("no")) : QVariant(qlonglong(id)));
+}
+
+void MpvBackend::setVolume(double percent)
+{
+    m_mpv->setProperty("volume", percent);
+}
+
+void MpvBackend::setMuted(bool muted)
+{
+    m_mpv->setProperty("mute", muted);
+}
+
+void MpvBackend::setSpeed(double factor)
+{
+    m_mpv->setProperty("speed", factor);
 }
 
 QFuture<Result<QVariant>> MpvBackend::rawCommand(const QVariantList &args)

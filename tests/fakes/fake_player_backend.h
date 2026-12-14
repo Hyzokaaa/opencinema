@@ -27,6 +27,9 @@ public:
     void setPaused(bool paused) override;
     void seek(double value, SeekMode mode) override;
     void selectTrack(TrackType type, int id) override;
+    void setVolume(double percent) override;
+    void setMuted(bool muted) override;
+    void setSpeed(double factor) override;
     QFuture<Result<QVariant>> rawCommand(const QVariantList &args) override;
 
     // Test controls.

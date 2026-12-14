@@ -23,6 +23,8 @@ class IPlayerBackend : public QObject
     Q_OBJECT
 
 public:
+    static constexpr double kMaxVolume = 130.0;
+
     using QObject::QObject;
     ~IPlayerBackend() override = default;
 
@@ -36,6 +38,10 @@ public:
     virtual void seek(double value, SeekMode mode) = 0;
     // id < 0 disables the track type.
     virtual void selectTrack(TrackType type, int id) = 0;
+    // Percent, 0–kMaxVolume. Callers clamp; the backend applies as given.
+    virtual void setVolume(double percent) = 0;
+    virtual void setMuted(bool muted) = 0;
+    virtual void setSpeed(double factor) = 0;
 
     // Escape hatch to the engine, confined to "advanced" features.
     virtual QFuture<Result<QVariant>> rawCommand(const QVariantList &args) = 0;

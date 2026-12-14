@@ -21,6 +21,9 @@ class PlayerState final : public QObject
     Q_PROPERTY(double position READ position NOTIFY positionChanged)
     Q_PROPERTY(double duration READ duration NOTIFY durationChanged)
     Q_PROPERTY(QString mediaTitle READ mediaTitle NOTIFY mediaTitleChanged)
+    Q_PROPERTY(double volume READ volume NOTIFY volumeChanged)
+    Q_PROPERTY(bool muted READ muted NOTIFY mutedChanged)
+    Q_PROPERTY(double speed READ speed NOTIFY speedChanged)
     Q_PROPERTY(QString hwdecCurrent READ hwdecCurrent NOTIFY videoInfoChanged)
     Q_PROPERTY(QString videoCodec READ videoCodec NOTIFY videoInfoChanged)
     Q_PROPERTY(int videoWidth READ videoWidth NOTIFY videoInfoChanged)
@@ -40,6 +43,9 @@ public:
     double position() const { return m_position; }
     double duration() const { return m_duration; }
     QString mediaTitle() const { return m_mediaTitle; }
+    double volume() const { return m_volume; }
+    bool muted() const { return m_muted; }
+    double speed() const { return m_speed; }
     QString hwdecCurrent() const { return m_hwdecCurrent; }
     QString videoCodec() const { return m_videoCodec; }
     int videoWidth() const { return m_videoWidth; }
@@ -57,6 +63,9 @@ public:
     void setPosition(double v) { assign(m_position, v, &PlayerState::positionChanged); }
     void setDuration(double v) { assign(m_duration, v, &PlayerState::durationChanged); }
     void setMediaTitle(const QString &v) { assign(m_mediaTitle, v, &PlayerState::mediaTitleChanged); }
+    void setVolume(double v) { assign(m_volume, v, &PlayerState::volumeChanged); }
+    void setMuted(bool v) { assign(m_muted, v, &PlayerState::mutedChanged); }
+    void setSpeed(double v) { assign(m_speed, v, &PlayerState::speedChanged); }
     void setHwdecCurrent(const QString &v) { assign(m_hwdecCurrent, v, &PlayerState::videoInfoChanged); }
     void setVideoCodec(const QString &v) { assign(m_videoCodec, v, &PlayerState::videoInfoChanged); }
     void setVideoWidth(int v) { assign(m_videoWidth, v, &PlayerState::videoInfoChanged); }
@@ -78,6 +87,9 @@ Q_SIGNALS:
     void positionChanged();
     void durationChanged();
     void mediaTitleChanged();
+    void volumeChanged();
+    void mutedChanged();
+    void speedChanged();
     void videoInfoChanged();
     void engineInfoChanged();
     void tracksChanged();
@@ -97,6 +109,9 @@ private:
     double m_position = 0.0;
     double m_duration = 0.0;
     QString m_mediaTitle;
+    double m_volume = 100.0;
+    bool m_muted = false;
+    double m_speed = 1.0;
     QString m_hwdecCurrent;
     QString m_videoCodec;
     int m_videoWidth = 0;
