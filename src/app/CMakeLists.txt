@@ -20,7 +20,7 @@ target_link_libraries(opencinema PRIVATE
     oc_ui_qml oc_ui_qmlplugin
 )
 
-target_compile_definitions(opencinema PRIVATE OC_VERSION="${PROJECT_VERSION}")
+target_compile_definitions(opencinema PRIVATE OC_VERSION="${OC_VERSION}")
 
 # Translations (i18n/*.ts, kept up to date by scripts/update-translations.py),
 # compiled and embedded under :/i18n.

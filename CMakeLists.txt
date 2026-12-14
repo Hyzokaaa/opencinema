@@ -4,9 +4,14 @@
 cmake_minimum_required(VERSION 3.28)
 
 project(OpenCinema
-    VERSION 0.0.1
+    VERSION 0.1.0
     DESCRIPTION "Desktop video player built on libmpv"
     LANGUAGES CXX)
+
+# Pre-release label shown with the version ("-beta.1"); empty for a final
+# release. The release command keeps it and the tag in step.
+set(OC_VERSION_SUFFIX "-beta.1")
+set(OC_VERSION "${PROJECT_VERSION}${OC_VERSION_SUFFIX}")
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
