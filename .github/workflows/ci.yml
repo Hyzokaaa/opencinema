@@ -17,6 +17,12 @@ env:
   QT_VERSION: '6.10.*'
 
 jobs:
+  architecture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/check-architecture.sh
+
   linux-flatpak:
     runs-on: ubuntu-latest
     container:
@@ -73,23 +79,26 @@ jobs:
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DMPV_DIR="$env:MPV_DIR"
       - name: Build
         run: cmake --build build
+      - name: Test
+        shell: pwsh
+        run: |
+          Copy-Item "$env:MPV_DIR\libmpv-2.dll" build\bin\
+          ctest --test-dir build --output-on-failure
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Self-test
         shell: pwsh
         run: |
-          $exe = Get-ChildItem build -Filter opencinema.exe -Recurse | Select-Object -First 1
-          Copy-Item "$env:MPV_DIR\libmpv-2.dll" $exe.DirectoryName
-          & $exe.FullName --self-test
+          .\build\bin\opencinema.exe --self-test
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       # Portable zip for manual testing on real hardware (phase 0: hwdec on
       # Windows). Not a release artifact.
       - name: Package
         shell: pwsh
         run: |
-          $exe = Get-ChildItem build -Filter opencinema.exe -Recurse | Select-Object -First 1
           $dist = "dist\OpenCinema"
           New-Item -ItemType Directory -Force $dist | Out-Null
-          Copy-Item $exe.FullName, "$env:MPV_DIR\libmpv-2.dll", LICENSE $dist
-          windeployqt --release --no-translations --qmldir src\app\qml "$dist\opencinema.exe"
+          Copy-Item build\bin\opencinema.exe, "$env:MPV_DIR\libmpv-2.dll", LICENSE $dist
+          windeployqt --release --no-translations --qmldir src\ui\qml "$dist\opencinema.exe"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # App-local MSVC runtime so it runs on machines without vc_redist.
           $crt = Get-ChildItem "$env:VCToolsRedistDir\x64" -Directory -Filter "Microsoft.VC*.CRT" | Select-Object -First 1
@@ -138,5 +147,7 @@ jobs:
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - name: Build
         run: cmake --build build
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
       - name: Self-test
         run: ./build/bin/opencinema --self-test
