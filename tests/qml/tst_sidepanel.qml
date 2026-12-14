@@ -60,7 +60,7 @@ Item {
             verify(third)
             mouseClick(third)
             tryCompare(testPlaylist, "currentIndex", 2)
-            compare(testPlayer.title, "Heavenly Delusion 03.mkv")
+            compare(testPlayer.title, "Heavenly Delusion 03")
         }
 
         function test_onlineSearchListsResultsAndUsesOne() {

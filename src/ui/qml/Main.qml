@@ -195,7 +195,8 @@ Window {
             // Transient messages: volume, speed, tracks…
             Rectangle {
                 id: osdBox
-                anchors { right: parent.right; top: parent.top; margins: 20 }
+                // Below the title line, so a long message never covers it.
+                anchors { right: parent.right; top: parent.top; margins: 20; topMargin: 64 }
                 width: osdText.implicitWidth + 28
                 height: osdText.implicitHeight + 16
                 radius: 8

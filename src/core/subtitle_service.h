@@ -27,8 +27,8 @@ class SubtitleService final : public QObject
 public:
     enum class Phase { Idle, Searching, Finished, Failed };
     // The whole search, whatever each provider does.
-    static constexpr int kDefaultDeadlineMs = 15000;
-    static constexpr int kProviderTimeoutMs = 8000;
+    static constexpr int kDefaultDeadlineMs = 20000;
+    static constexpr int kProviderTimeoutMs = 12000;
 
     SubtitleService(ISubtitleEngine *engine, IPlayerBackend *backend, SettingsStore *settings, Osd *osd,
                     QString downloadDirectory, int deadlineMs = kDefaultDeadlineMs, QObject *parent = nullptr);

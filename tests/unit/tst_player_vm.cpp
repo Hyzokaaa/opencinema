@@ -27,7 +27,7 @@ private Q_SLOTS:
         QVERIFY(vm.hasMedia());
         QCOMPARE(hasMedia.count(), 1);
         QCOMPARE(loaded.count(), 1);
-        QCOMPARE(vm.title(), QStringLiteral("movie.mkv"));
+        QCOMPARE(vm.title(), QStringLiteral("movie")); // the file name, not the stored title
         QCOMPARE(vm.duration(), FakePlayerBackend::kDuration);
         QVERIFY(vm.error().isEmpty());
     }

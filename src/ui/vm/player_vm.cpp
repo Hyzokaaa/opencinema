@@ -6,6 +6,8 @@
 #include "i_player_backend.h"
 #include "player_state.h"
 
+#include <QFileInfo>
+
 #include <algorithm>
 
 namespace oc {
@@ -52,6 +54,7 @@ PlayerVm::PlayerVm(IPlayerBackend *backend, QObject *parent)
     connect(m_state, &PlayerState::positionChanged, this, &PlayerVm::positionChanged);
     connect(m_state, &PlayerState::durationChanged, this, &PlayerVm::durationChanged);
     connect(m_state, &PlayerState::mediaTitleChanged, this, &PlayerVm::titleChanged);
+    connect(m_state, &PlayerState::mediaLocationChanged, this, &PlayerVm::titleChanged);
     connect(m_state, &PlayerState::videoInfoChanged, this, &PlayerVm::statsChanged);
     connect(m_state, &PlayerState::engineInfoChanged, this, &PlayerVm::statsChanged);
     connect(m_state, &PlayerState::positionChanged, this, &PlayerVm::statsChanged);
@@ -92,6 +95,11 @@ double PlayerVm::duration() const
 
 QString PlayerVm::title() const
 {
+    // The file name, not the title stored inside the file: release groups
+    // often put their own advertising there.
+    const QString location = m_state->mediaLocation();
+    if (!location.isEmpty() && !location.contains(QLatin1String("://")))
+        return QFileInfo(location).completeBaseName();
     return m_state->mediaTitle();
 }
 
