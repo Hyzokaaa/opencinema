@@ -231,6 +231,9 @@ jobs:
       # Unsigned (ad-hoc) dmg for testers: right click › Open the first time.
       - name: Package
         run: |
+          # Only the SQLite driver is used; the others need client libraries
+          # that are not on the runner (and macdeployqt fails on them).
+          rm -f "$QT_ROOT_DIR"/plugins/sqldrivers/libqsql{odbc,psql,mimer}.dylib
           macdeployqt build/bin/OpenCinema.app -qmldir=src/ui/qml -always-overwrite
           # Subtitle engine inside the bundle (Contents/MacOS/subhunter-engine).
           curl -fsSL -o engine.zip "$ENGINE_URL/$ENGINE_ZIP_MACOS"
