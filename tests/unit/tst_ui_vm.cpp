@@ -13,6 +13,7 @@
 
 #include <QKeyEvent>
 #include <QMouseEvent>
+#include <QKeySequence>
 #include <QSignalSpy>
 #include <QTest>
 #include <QWheelEvent>
@@ -112,8 +113,11 @@ private Q_SLOTS:
         QVERIFY(vm.isEnabled(QStringLiteral("view.exitFullscreen")));
         QVERIFY(!vm.trigger(QStringLiteral("unknown")));
         QCOMPARE(vm.title(QStringLiteral("view.toggleStats")), QStringLiteral("Statistics"));
-        QCOMPARE(vm.shortcut(QStringLiteral("view.toggleStats")), QStringLiteral("I"));
-        QCOMPARE(vm.shortcut(QStringLiteral("playback.seek"), 60.0), QStringLiteral("Shift+Right"));
+        // Native text: "Shift+Right" on Linux and Windows, "⇧→" on macOS.
+        const auto native = [](QKeyCombination k) { return QKeySequence(k).toString(QKeySequence::NativeText); };
+        QCOMPARE(vm.shortcut(QStringLiteral("view.toggleStats")), native(Qt::Key_I));
+        QCOMPARE(vm.shortcut(QStringLiteral("playback.seek"), 60.0), native(Qt::ShiftModifier | Qt::Key_Right));
+        QVERIFY(vm.shortcut(QStringLiteral("playback.seek"), 60.0) != vm.shortcut(QStringLiteral("playback.seek"), 5.0));
         QVERIFY(vm.shortcut(QStringLiteral("view.closePanel")).isEmpty());
     }
 
