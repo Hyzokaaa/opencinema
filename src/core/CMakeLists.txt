@@ -7,6 +7,10 @@ qt_add_library(oc_core STATIC
     media.h
     player_state.h player_state.cpp
     i_player_backend.h
+    action_registry.h action_registry.cpp
+    keymap.h keymap.cpp
+    osd.h
+    playback_actions.h playback_actions.cpp
 )
 
 target_include_directories(oc_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

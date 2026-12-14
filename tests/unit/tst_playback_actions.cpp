@@ -1,0 +1,177 @@
+// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include "action_registry.h"
+#include "fake_player_backend.h"
+#include "osd.h"
+#include "playback_actions.h"
+#include "player_state.h"
+
+#include <QSignalSpy>
+#include <QTest>
+
+#include <memory>
+
+using namespace oc;
+
+namespace {
+
+const Track kVideo{TrackType::Video, 1, {}, {}, QStringLiteral("h264"), true, false};
+
+Track audio(int id, const char *lang, bool selected)
+{
+    return Track{TrackType::Audio, id, {}, QString::fromLatin1(lang), QStringLiteral("aac"), selected, false};
+}
+
+Track sub(int id, const char *lang, bool selected)
+{
+    return Track{TrackType::Subtitle, id, {}, QString::fromLatin1(lang), QStringLiteral("subrip"), selected, false};
+}
+
+} // namespace
+
+class TestPlaybackActions : public QObject
+{
+    Q_OBJECT
+
+private:
+    std::unique_ptr<FakePlayerBackend> m_backend;
+    std::unique_ptr<Osd> m_osd;
+    std::unique_ptr<PlaybackActions> m_playback;
+    std::unique_ptr<ActionRegistry> m_registry;
+
+    PlayerState &state() { return *m_backend->state(); }
+    bool trigger(const char *id, const QVariant &arg = {})
+    {
+        return m_registry->trigger(QString::fromLatin1(id), arg).has_value();
+    }
+
+private Q_SLOTS:
+    void init()
+    {
+        m_backend = std::make_unique<FakePlayerBackend>();
+        m_osd = std::make_unique<Osd>();
+        m_playback = std::make_unique<PlaybackActions>(m_backend.get(), m_osd.get());
+        m_registry = std::make_unique<ActionRegistry>();
+        QVERIFY(m_playback->registerInto(*m_registry));
+        m_backend->load(MediaSource{QStringLiteral("/videos/movie.mkv")});
+    }
+
+    void cleanup()
+    {
+        m_playback.reset();
+        m_registry.reset();
+        m_osd.reset();
+        m_backend.reset();
+    }
+
+    void registeringTwiceFails()
+    {
+        QVERIFY(!m_playback->registerInto(*m_registry));
+    }
+
+    void mediaActionsNeedMedia()
+    {
+        m_backend->stop();
+        QVERIFY(!trigger("playback.togglePause"));
+        QVERIFY(!trigger("playback.seek", 5.0));
+        // Volume works without media.
+        QVERIFY(trigger("audio.volumeStep", -5.0));
+    }
+
+    void togglePauseAnnounces()
+    {
+        QSignalSpy osd(m_osd.get(), &Osd::message);
+        QVERIFY(trigger("playback.togglePause"));
+        QVERIFY(state().paused());
+        QCOMPARE(osd.takeFirst().at(0).toString(), QStringLiteral("Paused"));
+    }
+
+    void seekIsRelative()
+    {
+        QVERIFY(trigger("playback.seek", 30.0));
+        QVERIFY(trigger("playback.seek", -10.0));
+        QCOMPARE(state().position(), 20.0);
+    }
+
+    void volumeIsClampedAndAnnounced()
+    {
+        QSignalSpy osd(m_osd.get(), &Osd::message);
+        for (int i = 0; i < 20; ++i)
+            QVERIFY(trigger("audio.volumeStep", 5.0));
+        QCOMPARE(state().volume(), IPlayerBackend::kMaxVolume);
+        QCOMPARE(osd.last().at(0).toString(), QStringLiteral("Volume 130%"));
+
+        for (int i = 0; i < 40; ++i)
+            QVERIFY(trigger("audio.volumeStep", -5.0));
+        QCOMPARE(state().volume(), 0.0);
+    }
+
+    void volumeUpUnmutes()
+    {
+        QVERIFY(trigger("audio.toggleMute"));
+        QVERIFY(state().muted());
+        QVERIFY(trigger("audio.volumeStep", 5.0));
+        QVERIFY(!state().muted());
+    }
+
+    void speedStepsWithoutDriftAndClamps()
+    {
+        for (int i = 0; i < 3; ++i)
+            QVERIFY(trigger("playback.speedStep", 0.1));
+        QCOMPARE(state().speed(), 1.3);
+
+        for (int i = 0; i < 50; ++i)
+            QVERIFY(trigger("playback.speedStep", -0.1));
+        QCOMPARE(state().speed(), PlaybackActions::kMinSpeed);
+
+        QVERIFY(trigger("playback.speedReset"));
+        QCOMPARE(state().speed(), 1.0);
+    }
+
+    void audioCyclesAndWraps()
+    {
+        state().setTracks({kVideo, audio(1, "eng", true), audio(2, "spa", false)});
+        QSignalSpy osd(m_osd.get(), &Osd::message);
+
+        QVERIFY(trigger("tracks.cycleAudio"));
+        QVERIFY(state().tracks()[2].selected);
+        QCOMPARE(osd.last().at(0).toString(), QStringLiteral("Audio: spa (aac)"));
+
+        QVERIFY(trigger("tracks.cycleAudio"));
+        QVERIFY(state().tracks()[1].selected);
+    }
+
+    void subtitlesCycleThroughOff()
+    {
+        state().setTracks({kVideo, sub(1, "eng", false), sub(2, "spa", false)});
+        QSignalSpy osd(m_osd.get(), &Osd::message);
+        const auto selectedSub = [this] {
+            for (const Track &t : state().tracks())
+                if (t.type == TrackType::Subtitle && t.selected)
+                    return t.id;
+            return -1;
+        };
+
+        QVERIFY(trigger("tracks.cycleSubtitle"));
+        QCOMPARE(selectedSub(), 1);
+        QVERIFY(trigger("tracks.cycleSubtitle"));
+        QCOMPARE(selectedSub(), 2);
+        QVERIFY(trigger("tracks.cycleSubtitle"));
+        QCOMPARE(selectedSub(), -1);
+        QCOMPARE(osd.last().at(0).toString(), QStringLiteral("Subtitles: off"));
+        QVERIFY(trigger("tracks.cycleSubtitle"));
+        QCOMPARE(selectedSub(), 1);
+    }
+
+    void noSubtitlesIsAnnounced()
+    {
+        state().setTracks({kVideo});
+        QSignalSpy osd(m_osd.get(), &Osd::message);
+        QVERIFY(trigger("tracks.cycleSubtitle"));
+        QCOMPARE(osd.last().at(0).toString(), QStringLiteral("No subtitles"));
+    }
+};
+
+QTEST_GUILESS_MAIN(TestPlaybackActions)
+#include "tst_playback_actions.moc"
