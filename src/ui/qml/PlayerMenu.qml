@@ -106,11 +106,8 @@ StyledMenu {
         ActionMenuItem { actionId: "subtitles.delayReset" }
         MenuLine {}
         ActionMenuItem { actionId: "subtitles.loadDialog" }
-        ActionMenuItem {
-            label: qsTr("Search online")
-            shortcutText: qsTr("coming soon")
-            enabled: false
-        }
+        ActionMenuItem { actionId: "subtitles.search" }
+        ActionMenuItem { actionId: "subtitles.syncAudio" }
     }
 
     MenuLine {}

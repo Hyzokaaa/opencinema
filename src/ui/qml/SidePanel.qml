@@ -14,6 +14,7 @@ Rectangle {
     required property ShellVm shell
     required property ActionsVm actions
     required property PlaylistVm playlist
+    required property SubtitlesVm subtitles
 
     readonly property bool showingSubtitles: shell.panel === ShellVm.Subtitles
 
@@ -45,6 +46,31 @@ Rectangle {
             font.weight: Font.DemiBold
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
+        }
+    }
+
+    component SmallButton: Button {
+        id: small
+        property bool accent: false
+        focusPolicy: Qt.NoFocus
+        hoverEnabled: true
+        background: Rectangle {
+            implicitHeight: 32
+            radius: 6
+            color: small.accent ? (small.hovered ? Qt.lighter(Theme.accent, 1.1) : Theme.accent)
+                                : (small.hovered && small.enabled ? Theme.hover : Theme.control)
+            border.color: small.accent ? "transparent" : Theme.track
+            opacity: small.enabled ? 1 : 0.5
+        }
+        contentItem: Text {
+            text: small.text
+            color: small.accent ? Theme.textOnAccent : (small.enabled ? Theme.text : Theme.textMuted)
+            font.pixelSize: Theme.smallFontSize
+            font.weight: small.accent ? Font.DemiBold : Font.Normal
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            leftPadding: 10
+            rightPadding: 10
         }
     }
 
@@ -268,58 +294,158 @@ Rectangle {
                     }
                 }
             }
-            Button {
-                Layout.margins: 16
-                Layout.topMargin: 12
-                focusPolicy: Qt.NoFocus
+            SmallButton {
+                Layout.leftMargin: 16
+                Layout.topMargin: 8
                 enabled: panel.player.hasMedia
                 text: panel.actions.title("subtitles.loadDialog")
                 onClicked: panel.actions.trigger("subtitles.loadDialog")
-                background: Rectangle {
-                    implicitHeight: 36
-                    radius: 8
-                    color: parent.hovered ? Theme.hover : Theme.control
-                    border.color: Theme.track
-                }
-                contentItem: Text {
-                    text: parent.text
-                    color: parent.enabled ? Theme.text : Theme.textMuted
-                    font.pixelSize: Theme.fontSize
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    leftPadding: 12
-                    rightPadding: 12
+            }
+
+            // Online search (SubHunter engine).
+            RowLayout {
+                visible: panel.subtitles.available
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.topMargin: 18
+                Layout.bottomMargin: 8
+                SectionTitle { text: qsTr("Search online") }
+                Item { Layout.fillWidth: true }
+                SmallButton {
+                    objectName: "searchButton"
+                    readonly property bool searching: panel.subtitles.phase === "searching"
+                    text: searching ? qsTr("Stop") : (panel.subtitles.phase === "idle" ? qsTr("Search") : qsTr("Search again"))
+                    accent: !searching
+                    enabled: searching || panel.player.hasMedia
+                    onClicked: panel.actions.trigger(searching ? "subtitles.cancelSearch" : "subtitles.search")
                 }
             }
 
-            RowLayout {
+            Flow {
+                visible: panel.subtitles.available && panel.subtitles.providers.length > 0
                 Layout.fillWidth: true
-                Layout.margins: 16
-                Layout.topMargin: 8
-                SectionTitle { text: qsTr("Search online") }
-                Item { Layout.fillWidth: true }
-                Rectangle {
-                    implicitWidth: soon.implicitWidth + 16
-                    implicitHeight: soon.implicitHeight + 4
-                    radius: height / 2
-                    color: Theme.hover
-                    Text {
-                        id: soon
-                        anchors.centerIn: parent
-                        text: qsTr("coming soon")
-                        color: Theme.textMuted
-                        font.pixelSize: 11
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                spacing: 6
+                Repeater {
+                    model: panel.subtitles.providers
+                    delegate: Rectangle {
+                        id: chip
+                        required property var modelData
+                        readonly property bool good: modelData.state === "done" && modelData.count > 0
+                        readonly property bool bad: modelData.state === "failed" || modelData.state === "timeout"
+                        implicitWidth: chipText.implicitWidth + 18
+                        implicitHeight: chipText.implicitHeight + 6
+                        radius: height / 2
+                        color: good ? "#1c2a27" : bad ? "#2e2318" : Theme.hover
+                        ToolTip.visible: chipHover.hovered && modelData.error.length > 0
+                        ToolTip.text: modelData.error
+                        HoverHandler { id: chipHover }
+                        Text {
+                            id: chipText
+                            anchors.centerIn: parent
+                            font.pixelSize: Theme.smallFontSize
+                            color: chip.good ? "#7ee2cf" : chip.bad ? "#f4b77a" : Theme.textDim
+                            text: chip.modelData.name + " · " + ({
+                                "searching": qsTr("searching…"),
+                                "done": String(chip.modelData.count),
+                                "failed": qsTr("failed"),
+                                "timeout": qsTr("no answer"),
+                                "cancelled": qsTr("stopped"),
+                            })[chip.modelData.state]
+                        }
                     }
                 }
             }
 
-            Item { Layout.fillHeight: true }
+            ListView {
+                id: results
+                objectName: "resultsView"
+                visible: panel.subtitles.available
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.topMargin: 10
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                model: panel.subtitles.results
+                delegate: Row_ {
+                    id: resultRow
+                    required property var modelData
+                    width: ListView.view.width
+                    implicitHeight: 56
+                    current: modelData.loaded
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 16
+                        anchors.rightMargin: 12
+                        spacing: 10
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            Text {
+                                Layout.fillWidth: true
+                                text: resultRow.modelData.name
+                                elide: Text.ElideMiddle
+                                color: Theme.text
+                                font.pixelSize: Theme.fontSize
+                                font.weight: resultRow.current ? Font.DemiBold : Font.Normal
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                elide: Text.ElideRight
+                                color: Theme.textMuted
+                                font.pixelSize: Theme.smallFontSize
+                                text: [({ "hash": qsTr("Exact file"), "release": qsTr("Same release"),
+                                          "title": qsTr("Title and episode") })[resultRow.modelData.matchedBy],
+                                       resultRow.modelData.score + " %",
+                                       resultRow.modelData.language,
+                                       resultRow.modelData.provider].join(" · ")
+                            }
+                        }
+                        Text {
+                            visible: resultRow.current
+                            text: qsTr("Loaded")
+                            color: Theme.accent
+                            font.pixelSize: Theme.smallFontSize
+                            font.weight: Font.DemiBold
+                        }
+                        SmallButton {
+                            visible: !resultRow.current
+                            text: resultRow.modelData.busy ? qsTr("Loading…") : qsTr("Use")
+                            enabled: !panel.subtitles.busy
+                            onClicked: panel.actions.trigger("subtitles.use", resultRow.modelData.id)
+                        }
+                    }
+                }
+
+                Text {
+                    anchors.fill: parent
+                    anchors.margins: 16
+                    visible: results.count === 0
+                    wrapMode: Text.WordWrap
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.smallFontSize
+                    text: {
+                        switch (panel.subtitles.phase) {
+                        case "searching": return qsTr("Searching…")
+                        case "failed": return qsTr("Search failed: %1").arg(panel.subtitles.error)
+                        case "finished": return qsTr("No subtitles found in these languages.")
+                        default: return ""
+                        }
+                    }
+                }
+            }
+
+            Item { visible: !panel.subtitles.available; Layout.fillHeight: true }
 
             Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.line }
             Text {
                 Layout.fillWidth: true
                 Layout.margins: 16
-                text: qsTr("Delay and sync: right click › Subtitles (Z / X).")
+                text: panel.subtitles.canSync
+                      ? qsTr("Delay: right click › Subtitles (Z / X). Out of sync? Right click › Subtitles › Sync with the audio.")
+                      : qsTr("Delay and sync: right click › Subtitles (Z / X).")
                 wrapMode: Text.WordWrap
                 color: Theme.textMuted
                 font.pixelSize: Theme.smallFontSize

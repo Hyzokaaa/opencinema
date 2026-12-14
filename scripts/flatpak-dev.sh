@@ -30,9 +30,14 @@ build)
 # status, so run through the host's `flatpak build` with the app's sockets.
 run)
     # Forward OC_* variables (OC_MPV_LOG_LEVEL, OC_DRM_RENDER_NODE) into the sandbox.
+    # OC_SUBTITLE_ENGINE runs the SubHunter engine from a host checkout, e.g.
+    #   OC_SUBTITLE_ENGINE="flatpak-spawn --host ~/SubHunter/.venv/bin/python -m subhunter.engine"
+    # (development only: talking to org.freedesktop.Flatpak lets the app run
+    # host commands; packaged builds bundle the engine instead).
     env_args=()
     while IFS= read -r var; do env_args+=("--env=$var"); done < <(env | grep '^OC_' || true)
     flatpak build "${env_args[@]}" --share=ipc --socket=x11 --socket=wayland --socket=pulseaudio \
+        --share=network --talk-name=org.freedesktop.Flatpak \
         --socket=session-bus --device=dri --filesystem=home:ro --filesystem=/media:ro \
         "$BUILD_DIR" opencinema "$@"
     ;;

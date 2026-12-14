@@ -3,6 +3,7 @@
 
 #include "action_registry.h"
 #include "data_paths.h"
+#include "engine_client.h"
 #include "folder_playlist.h"
 #include "history_store.h"
 #include "actions_vm.h"
@@ -21,11 +22,16 @@
 #include "self_test.h"
 #include "settings_file.h"
 #include "settings_store.h"
+#include "subtitle_service.h"
+#include "subtitles_vm.h"
 #include "shell_vm.h"
 
 #include <QCommandLineParser>
 #include <QCoreApplication>
 #include <QDir>
+#include <QFileInfo>
+#include <QProcess>
+#include <QStandardPaths>
 #include <QGuiApplication>
 #include <QLoggingCategory>
 #include <QQmlApplicationEngine>
@@ -68,6 +74,31 @@ void attachParentConsole()
     freopen_s(&stream, "CONOUT$", "w", stderr);
 }
 #endif
+
+// The SubHunter engine: OC_SUBTITLE_ENGINE (a command line, for development,
+// e.g. "python -m subhunter.engine"), else a "subhunter-engine" folder next
+// to the executable, else one on PATH. None: no online search.
+std::optional<oc::EngineCommand> findSubtitleEngine()
+{
+    if (const QString env = qEnvironmentVariable("OC_SUBTITLE_ENGINE"); !env.isEmpty()) {
+        QStringList parts = QProcess::splitCommand(env);
+        if (!parts.isEmpty()) {
+            const QString program = parts.takeFirst();
+            return oc::EngineCommand{program, parts};
+        }
+    }
+    const QString exe = QStringLiteral("subhunter-engine")
+#ifdef Q_OS_WIN
+                        + QStringLiteral(".exe")
+#endif
+        ;
+    const QString bundled = QCoreApplication::applicationDirPath() + QStringLiteral("/subhunter-engine/") + exe;
+    if (QFileInfo(bundled).isExecutable())
+        return oc::EngineCommand{bundled, {}};
+    if (const QString onPath = QStandardPaths::findExecutable(QStringLiteral("subhunter-engine")); !onPath.isEmpty())
+        return oc::EngineCommand{onPath, {}};
+    return std::nullopt;
+}
 
 bool hasArg(int argc, char **argv, const char *flag)
 {
@@ -164,7 +195,13 @@ int main(int argc, char **argv)
     oc::PlaybackActions playbackActions(engineBackend, &osd);
     oc::ShellVm shell;
     oc::FolderPlaylist playlist(engineBackend, &actions);
-    for (auto r : {playbackActions.registerInto(actions), shell.registerInto(actions), playlist.registerInto(actions)}) {
+    const auto engineCommand = findSubtitleEngine();
+    qCInfo(lcApp).noquote() << "subtitle engine:" << (engineCommand ? engineCommand->program : QStringLiteral("none"));
+    oc::EngineClient subtitleEngine(engineCommand);
+    oc::SubtitleService subtitleService(&subtitleEngine, engineBackend, &settings, &osd,
+                                        dataDir + QStringLiteral("/subtitles"));
+    for (auto r : {playbackActions.registerInto(actions), shell.registerInto(actions), playlist.registerInto(actions),
+                   subtitleService.registerInto(actions)}) {
         if (!r) {
             qCCritical(lcApp).noquote() << "action setup:" << r.error().message;
             return 1;
@@ -177,6 +214,7 @@ int main(int argc, char **argv)
     oc::OsdVm osdVm(&osd);
     oc::ActionsVm actionsVm(&actions, &keymap);
     oc::PlaylistVm playlistVm(&playlist);
+    oc::SubtitlesVm subtitlesVm(&subtitleService);
 
     QQmlApplicationEngine engine;
     engine.setInitialProperties({
@@ -185,6 +223,7 @@ int main(int argc, char **argv)
         {QStringLiteral("osd"), QVariant::fromValue(&osdVm)},
         {QStringLiteral("actions"), QVariant::fromValue(&actionsVm)},
         {QStringLiteral("playlist"), QVariant::fromValue(&playlistVm)},
+        {QStringLiteral("subtitles"), QVariant::fromValue(&subtitlesVm)},
         {QStringLiteral("source"), source},
         {QStringLiteral("cycles"), parser.value(cyclesOpt).toInt()},
     });

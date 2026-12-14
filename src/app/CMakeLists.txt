@@ -12,6 +12,7 @@ qt_add_executable(opencinema
 target_link_libraries(opencinema PRIVATE
     Qt6::Gui Qt6::Qml Qt6::Quick
     oc_core
+    oc_rpc
     oc_backend_mpv oc_backend_mpvplugin
     oc_ui_vm oc_ui_vmplugin
     oc_ui_qml oc_ui_qmlplugin

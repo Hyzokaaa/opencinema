@@ -6,6 +6,7 @@
 #include "action_registry.h"
 #include "actions_vm.h"
 #include "fake_player_backend.h"
+#include "fake_subtitle_engine.h"
 #include "folder_playlist.h"
 #include "keymap.h"
 #include "osd.h"
@@ -13,6 +14,9 @@
 #include "player_state.h"
 #include "player_vm.h"
 #include "playlist_vm.h"
+#include "settings_store.h"
+#include "subtitle_service.h"
+#include "subtitles_vm.h"
 #include "shell_vm.h"
 
 #include <QDir>
@@ -43,7 +47,10 @@ public:
         , m_actionsVm(&m_registry, &m_keymap)
         , m_playlist(&m_backend, &m_registry)
         , m_playlistVm(&m_playlist)
+        , m_subtitleService(&m_engine, &m_backend, &m_settings, &m_osd, QStringLiteral("/tmp/subs"))
+        , m_subtitlesVm(&m_subtitleService)
     {
+        m_subtitleService.registerInto(m_registry);
         m_playback.registerInto(m_registry);
         m_shell.registerInto(m_registry);
         m_playlist.registerInto(m_registry);
@@ -75,6 +82,29 @@ public:
 
     Q_INVOKABLE void unload() { m_backend.stop(); }
     Q_INVOKABLE void advance(double seconds) { m_backend.advance(seconds); }
+    // Fake online search: two providers, one slow, results as in a real search.
+    Q_INVOKABLE void reportSearch()
+    {
+        m_engine.emitStatus(QStringLiteral("opensubtitlescom"), ProviderState::Searching);
+        m_engine.emitStatus(QStringLiteral("animetosho_net"), ProviderState::Searching);
+        m_engine.emitStatus(QStringLiteral("subdl"), ProviderState::Searching);
+        SubtitleResult a = fakeResult(QStringLiteral("s1:1"), QStringLiteral("opensubtitlescom"), 100);
+        a.name = QStringLiteral("Tengoku.Daimakyou.S01E01.1080p.WEB");
+        SubtitleResult b = fakeResult(QStringLiteral("s1:2"), QStringLiteral("animetosho_net"), 87);
+        b.name = QStringLiteral("[Erai-raws] Tengoku Daimakyou - 01 [720p]");
+        b.matchedBy = QStringLiteral("title");
+        b.language = QStringLiteral("spa-MX");
+        m_engine.emitResults({a, b});
+        m_engine.emitStatus(QStringLiteral("opensubtitlescom"), ProviderState::Done, 1);
+        m_engine.emitStatus(QStringLiteral("animetosho_net"), ProviderState::Done, 1);
+        m_engine.emitStatus(QStringLiteral("subdl"), ProviderState::Failed, 0, QStringLiteral("ConnectionError"));
+    }
+    Q_INVOKABLE QString pendingDownload() const { return m_engine.pendingDownload(); }
+    Q_INVOKABLE void finishDownload()
+    {
+        m_engine.finishDownload(DownloadedSubtitle{QStringLiteral("/tmp/subs/ep01.spa.srt"), QStringLiteral("srt"),
+                                                   QStringLiteral("spa")});
+    }
 
     // Set OC_QML_SHOTS=<dir> to save component screenshots there.
     QString shotsDir() const { return qEnvironmentVariable("OC_QML_SHOTS"); }
@@ -86,6 +116,7 @@ public:
         context->setContextProperty(QStringLiteral("testShell"), &m_shell);
         context->setContextProperty(QStringLiteral("testActions"), &m_actionsVm);
         context->setContextProperty(QStringLiteral("testPlaylist"), &m_playlistVm);
+        context->setContextProperty(QStringLiteral("testSubtitles"), &m_subtitlesVm);
     }
 
 private:
@@ -100,6 +131,10 @@ private:
     ActionsVm m_actionsVm;
     FolderPlaylist m_playlist;
     PlaylistVm m_playlistVm;
+    FakeSubtitleEngine m_engine;
+    SettingsStore m_settings;
+    SubtitleService m_subtitleService;
+    SubtitlesVm m_subtitlesVm;
 };
 
 class Setup : public QObject

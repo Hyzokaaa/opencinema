@@ -19,6 +19,7 @@ Window {
     required property OsdVm osd
     required property ActionsVm actions
     required property PlaylistVm playlist
+    required property SubtitlesVm subtitles
     required property url source
     // > 0: open/close stress test, quits when done.
     required property int cycles
@@ -234,6 +235,7 @@ Window {
             id: sidePanel
             objectName: "sidePanel"
             playlist: root.playlist
+            subtitles: root.subtitles
             player: root.player
             shell: root.shell
             actions: root.actions
@@ -299,6 +301,12 @@ Window {
 
     Connections {
         target: root.shell
+        // Opening the subtitles panel searches right away: one click less.
+        function onPanelChanged() {
+            if (root.shell.panel === ShellVm.Subtitles && root.subtitles.available
+                    && root.subtitles.phase === "idle" && root.actions.isEnabled("subtitles.search"))
+                root.actions.trigger("subtitles.search")
+        }
         function onOpenFileRequested() { openDialog.open() }
         function onLoadSubtitleRequested() { subtitleDialog.open() }
     }

@@ -19,6 +19,7 @@ Item {
             shell: testShell
             actions: testActions
             playlist: testPlaylist
+            subtitles: testSubtitles
         }
     }
 
@@ -62,6 +63,19 @@ Item {
             compare(testPlayer.title, "Heavenly Delusion 03.mkv")
         }
 
+        function test_onlineSearchListsResultsAndUsesOne() {
+            testActions.trigger("view.toggleSubtitlePanel")
+            testActions.trigger("subtitles.search")
+            fixture.reportSearch()
+            const view = findChild(panel, "resultsView")
+            tryCompare(view, "count", 2)
+            compare(testSubtitles.providers.length, 3)
+            testActions.trigger("subtitles.use", "s1:1")
+            compare(fixture.pendingDownload(), "s1:1")
+            fixture.finishDownload()
+            tryVerify(() => testSubtitles.results[0].loaded)
+        }
+
         function test_zzScreenshots() {
             if (fixture.shotsDir.length === 0)
                 skip("OC_QML_SHOTS not set")
@@ -69,6 +83,9 @@ Item {
             waitForRendering(panel)
             grabImage(root).save(fixture.shotsDir + "/panel-playlist.png")
             testActions.trigger("view.toggleSubtitlePanel")
+            testActions.trigger("subtitles.search")
+            fixture.reportSearch()
+            tryCompare(findChild(panel, "resultsView"), "count", 2)
             waitForRendering(panel)
             grabImage(root).save(fixture.shotsDir + "/panel-subtitles.png")
         }
