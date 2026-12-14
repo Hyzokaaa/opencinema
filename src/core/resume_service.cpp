@@ -20,11 +20,6 @@ namespace oc {
 
 namespace {
 
-QString tr(const char *text)
-{
-    return QCoreApplication::translate("ResumeService", text);
-}
-
 QString clock(double seconds)
 {
     const int s = int(std::max(0.0, seconds));

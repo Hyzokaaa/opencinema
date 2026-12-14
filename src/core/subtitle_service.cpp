@@ -20,11 +20,6 @@ namespace oc {
 
 namespace {
 
-QString tr(const char *text)
-{
-    return QCoreApplication::translate("SubtitleService", text);
-}
-
 QString iso639_3(const QString &code)
 {
     const QLocale::Language language = QLocale::codeToLanguage(code.trimmed());

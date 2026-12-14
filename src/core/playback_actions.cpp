@@ -18,11 +18,6 @@ namespace oc {
 
 namespace {
 
-QString tr(const char *text)
-{
-    return QCoreApplication::translate("PlaybackActions", text);
-}
-
 QString describe(const Track &t)
 {
     const QString label = trackLabel(t);

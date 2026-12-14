@@ -19,11 +19,6 @@ namespace oc {
 
 namespace {
 
-QString tr(const char *text)
-{
-    return QCoreApplication::translate("FolderPlaylist", text);
-}
-
 const QStringList kVideoSuffixes{
     QStringLiteral("mkv"), QStringLiteral("mp4"),  QStringLiteral("m4v"), QStringLiteral("webm"),
     QStringLiteral("avi"), QStringLiteral("mov"),  QStringLiteral("wmv"), QStringLiteral("ts"),

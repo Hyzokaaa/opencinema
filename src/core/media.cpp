@@ -3,6 +3,7 @@
 
 #include "media.h"
 
+#include <QCoreApplication>
 #include <QLocale>
 #include <QStringList>
 
@@ -17,6 +18,35 @@ QLocale::Language languageOf(const Track &track)
     if (track.language.isEmpty())
         return QLocale::AnyLanguage;
     return QLocale::codeToLanguage(track.language);
+}
+
+// Qt has no language names in the UI language, so the common ones are
+// translatable here (context "Languages"); the rest stay in English.
+const char *const kLanguageNames[] = {
+    QT_TRANSLATE_NOOP("Languages", "Arabic"),     QT_TRANSLATE_NOOP("Languages", "Basque"),
+    QT_TRANSLATE_NOOP("Languages", "Catalan"),    QT_TRANSLATE_NOOP("Languages", "Chinese"),
+    QT_TRANSLATE_NOOP("Languages", "Czech"),      QT_TRANSLATE_NOOP("Languages", "Danish"),
+    QT_TRANSLATE_NOOP("Languages", "Dutch"),      QT_TRANSLATE_NOOP("Languages", "English"),
+    QT_TRANSLATE_NOOP("Languages", "Finnish"),    QT_TRANSLATE_NOOP("Languages", "French"),
+    QT_TRANSLATE_NOOP("Languages", "Galician"),   QT_TRANSLATE_NOOP("Languages", "German"),
+    QT_TRANSLATE_NOOP("Languages", "Greek"),      QT_TRANSLATE_NOOP("Languages", "Hebrew"),
+    QT_TRANSLATE_NOOP("Languages", "Hindi"),      QT_TRANSLATE_NOOP("Languages", "Hungarian"),
+    QT_TRANSLATE_NOOP("Languages", "Indonesian"), QT_TRANSLATE_NOOP("Languages", "Italian"),
+    QT_TRANSLATE_NOOP("Languages", "Japanese"),   QT_TRANSLATE_NOOP("Languages", "Korean"),
+    QT_TRANSLATE_NOOP("Languages", "Polish"),     QT_TRANSLATE_NOOP("Languages", "Portuguese"),
+    QT_TRANSLATE_NOOP("Languages", "Romanian"),   QT_TRANSLATE_NOOP("Languages", "Russian"),
+    QT_TRANSLATE_NOOP("Languages", "Spanish"),    QT_TRANSLATE_NOOP("Languages", "Swedish"),
+    QT_TRANSLATE_NOOP("Languages", "Thai"),       QT_TRANSLATE_NOOP("Languages", "Turkish"),
+    QT_TRANSLATE_NOOP("Languages", "Ukrainian"),  QT_TRANSLATE_NOOP("Languages", "Vietnamese"),
+};
+
+QString languageName(QLocale::Language language)
+{
+    const QString english = QLocale::languageToString(language);
+    for (const char *name : kLanguageNames)
+        if (english == QLatin1String(name))
+            return QCoreApplication::translate("Languages", name);
+    return english;
 }
 
 } // namespace
@@ -47,7 +77,7 @@ QString trackLabel(const Track &track)
         parts << track.title;
     const QLocale::Language language = languageOf(track);
     if (language != QLocale::AnyLanguage)
-        parts << QLocale::languageToString(language);
+        parts << languageName(language);
     else if (!track.language.isEmpty())
         parts << track.language;
     if (parts.isEmpty())
