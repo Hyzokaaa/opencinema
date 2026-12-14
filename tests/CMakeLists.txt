@@ -29,6 +29,15 @@ oc_add_test(tst_folder_playlist unit/tst_folder_playlist.cpp oc_core oc_test_fak
 oc_add_test(tst_subtitle_service unit/tst_subtitle_service.cpp oc_core oc_test_fakes)
 oc_add_test(tst_settings unit/tst_settings.cpp oc_core oc_test_fakes)
 
+oc_add_test(tst_json_rpc_peer unit/tst_json_rpc_peer.cpp oc_rpc)
+
+# Stand-in for the SubHunter engine (same protocol), for EngineClient tests.
+qt_add_executable(fake_engine fake_engine/fake_engine.cpp)
+target_link_libraries(fake_engine PRIVATE Qt6::Core)
+oc_add_test(tst_engine_client integration/tst_engine_client.cpp oc_rpc)
+add_dependencies(tst_engine_client fake_engine)
+target_compile_definitions(tst_engine_client PRIVATE FAKE_ENGINE_PATH="$<TARGET_FILE:fake_engine>")
+
 # Integration: real libmpv, headless.
 oc_add_test(tst_mpv_backend integration/tst_mpv_backend.cpp oc_backend_mpv)
 set_tests_properties(tst_mpv_backend PROPERTIES TIMEOUT 120)

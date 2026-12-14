@@ -42,6 +42,7 @@ else()
 endif()
 
 add_subdirectory(src/core)
+add_subdirectory(src/rpc)
 add_subdirectory(src/backend-mpv)
 add_subdirectory(src/ui/vm)
 add_subdirectory(src/ui/qml)

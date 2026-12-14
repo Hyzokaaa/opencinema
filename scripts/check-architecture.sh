@@ -29,11 +29,15 @@ forbid src/core "must only use QtCore" \
 forbid src/ui/vm "must only depend on core" \
     '#include *[<"](mpv/|mpv_|Qt(Quick|Widgets|OpenGL)/|Q(Quick|OpenGL)[A-Za-z]*>)'
 
+# rpc: QtCore only, talks to helper processes; no GUI, no mpv.
+forbid src/rpc "must only use QtCore" \
+    '#include *[<"](mpv/|Qt(Gui|Quick|Qml|Widgets|OpenGL)/|Q(Quick|Qml|Gui|OpenGL|Window)[A-Za-z]*>)'
+
 # QML never talks about mpv.
 forbid src/ui/qml "must not know about mpv" '[Mm]pv'
 
 # Only backend-mpv includes libmpv.
-for dir in src/core src/ui src/app tests/unit tests/fakes; do
+for dir in src/core src/rpc src/ui src/app tests/unit tests/fakes; do
     forbid "$dir" "only src/backend-mpv may include libmpv" '#include *[<"]mpv/'
 done
 
