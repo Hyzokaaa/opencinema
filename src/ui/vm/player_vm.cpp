@@ -92,24 +92,6 @@ void PlayerVm::stop()
         m_backend->stop();
 }
 
-void PlayerVm::togglePause()
-{
-    if (m_backend)
-        m_backend->setPaused(!m_state->paused());
-}
-
-void PlayerVm::seekRelative(double seconds)
-{
-    if (m_backend)
-        m_backend->seek(seconds, SeekMode::Relative);
-}
-
-void PlayerVm::seekAbsolute(double seconds)
-{
-    if (m_backend)
-        m_backend->seek(seconds, SeekMode::Absolute);
-}
-
 void PlayerVm::setError(const QString &error)
 {
     if (m_error == error)

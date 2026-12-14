@@ -56,32 +56,6 @@ private Q_SLOTS:
         QVERIFY(vm.error().isEmpty());
     }
 
-    void togglePauseFlipsBackendState()
-    {
-        FakePlayerBackend backend;
-        PlayerVm vm(&backend);
-        vm.open(QUrl::fromLocalFile(QStringLiteral("/videos/movie.mkv")));
-        QSignalSpy paused(&vm, &PlayerVm::pausedChanged);
-
-        vm.togglePause();
-        QVERIFY(vm.paused());
-        vm.togglePause();
-        QVERIFY(!vm.paused());
-        QCOMPARE(paused.count(), 2);
-    }
-
-    void seeksAreForwarded()
-    {
-        FakePlayerBackend backend;
-        PlayerVm vm(&backend);
-        vm.open(QUrl::fromLocalFile(QStringLiteral("/videos/movie.mkv")));
-
-        vm.seekAbsolute(30.0);
-        QCOMPARE(vm.position(), 30.0);
-        vm.seekRelative(-5.0);
-        QCOMPARE(vm.position(), 25.0);
-    }
-
     void positionFollowsPlayback()
     {
         FakePlayerBackend backend;

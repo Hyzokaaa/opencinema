@@ -15,8 +15,8 @@ namespace oc {
 class IPlayerBackend;
 class PlayerState;
 
-// What QML sees of playback. Read-only properties mirroring PlayerState
-// plus invokables that delegate to the backend; no domain rules here.
+// What QML sees of playback: read-only properties mirroring PlayerState.
+// User commands go through ActionsVm (ActionRegistry), not through here.
 class PlayerVm : public QObject
 {
     Q_OBJECT
@@ -45,11 +45,9 @@ public:
     QVariantMap stats() const;
     QObject *engine() const;
 
+    // TODO(E3): becomes the "file.open" action with the open dialog.
     Q_INVOKABLE void open(const QUrl &url);
     Q_INVOKABLE void stop();
-    Q_INVOKABLE void togglePause();
-    Q_INVOKABLE void seekRelative(double seconds);
-    Q_INVOKABLE void seekAbsolute(double seconds);
 
 Q_SIGNALS:
     void hasMediaChanged();

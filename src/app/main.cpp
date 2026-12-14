@@ -1,10 +1,17 @@
 // SPDX-FileCopyrightText: 2026 The OpenCinema Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include "action_registry.h"
+#include "input_controller.h"
+#include "keymap.h"
 #include "logging.h"
 #include "mpv_backend.h"
+#include "osd.h"
+#include "osd_vm.h"
+#include "playback_actions.h"
 #include "player_vm.h"
 #include "self_test.h"
+#include "shell_vm.h"
 
 #include <QCommandLineParser>
 #include <QCoreApplication>
@@ -100,17 +107,39 @@ int main(int argc, char **argv)
         qCCritical(lcApp).noquote() << "cannot start the playback engine:" << backend.error().message;
         return 1;
     }
-    oc::PlayerVm player(backend->get());
+    oc::IPlayerBackend *engineBackend = backend->get();
+
+    oc::ActionRegistry actions;
+    oc::Osd osd;
+    oc::PlaybackActions playbackActions(engineBackend, &osd);
+    oc::ShellVm shell;
+    for (auto r : {playbackActions.registerInto(actions), shell.registerInto(actions)}) {
+        if (!r) {
+            qCCritical(lcApp).noquote() << "action setup:" << r.error().message;
+            return 1;
+        }
+    }
+    const oc::Keymap keymap = oc::Keymap::defaults();
+    oc::InputController input(&keymap, &actions);
+
+    oc::PlayerVm player(engineBackend);
+    oc::OsdVm osdVm(&osd);
 
     QQmlApplicationEngine engine;
     engine.setInitialProperties({
         {QStringLiteral("player"), QVariant::fromValue(&player)},
+        {QStringLiteral("shell"), QVariant::fromValue(&shell)},
+        {QStringLiteral("osd"), QVariant::fromValue(&osdVm)},
         {QStringLiteral("source"), source},
         {QStringLiteral("cycles"), parser.value(cyclesOpt).toInt()},
     });
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, app.get(),
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("OpenCinema.Ui", "Main");
+    if (engine.rootObjects().isEmpty())
+        return 1;
+    // All keyboard and mouse shortcuts go through one window-level filter.
+    engine.rootObjects().constFirst()->installEventFilter(&input);
 
     return QCoreApplication::exec();
 }

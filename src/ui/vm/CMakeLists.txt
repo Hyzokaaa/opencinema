@@ -9,7 +9,11 @@ qt_add_qml_module(oc_ui_vm
     VERSION 1.0
     SOURCES
         player_vm.h player_vm.cpp
+        actions_vm.h actions_vm.cpp
+        osd_vm.h osd_vm.cpp
+        shell_vm.h shell_vm.cpp
+        input_controller.h input_controller.cpp
 )
 
 target_include_directories(oc_ui_vm PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(oc_ui_vm PUBLIC oc_core Qt6::Qml)
+target_link_libraries(oc_ui_vm PUBLIC oc_core Qt6::Gui Qt6::Qml)
