@@ -13,6 +13,8 @@
 #include <algorithm>
 
 #ifdef Q_OS_WIN
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX // std::min/std::max, not the windows.h macros
 #include <windows.h>
 #endif
 
