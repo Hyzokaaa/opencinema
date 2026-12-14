@@ -30,4 +30,15 @@ qt_add_resources(opencinema translations PREFIX /i18n BASE ${CMAKE_CURRENT_BINAR
 # parent terminal when there is one).
 set_target_properties(opencinema PROPERTIES WIN32_EXECUTABLE TRUE)
 
-install(TARGETS opencinema RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+# macOS: an .app bundle (macdeployqt turns it into the dmg in CI).
+set_target_properties(opencinema PROPERTIES
+    MACOSX_BUNDLE TRUE
+    MACOSX_BUNDLE_BUNDLE_NAME OpenCinema
+    MACOSX_BUNDLE_GUI_IDENTIFIER io.github.hyzokaaa.OpenCinema
+    MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
+    MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION})
+if(APPLE)
+    set_target_properties(opencinema PROPERTIES OUTPUT_NAME OpenCinema)
+endif()
+
+install(TARGETS opencinema RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} BUNDLE DESTINATION .)
