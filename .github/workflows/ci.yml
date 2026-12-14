@@ -6,6 +6,8 @@ name: CI
 on:
   push:
     branches: [main]
+    # vX.Y.Z or vX.Y.Z-beta.N: build everything, then publish a release.
+    tags: ['v*']
   pull_request:
 
 concurrency:
@@ -15,6 +17,13 @@ concurrency:
 env:
   # Same minor as the Flatpak KDE runtime; 6.8 links AGL, gone from the macOS 26 SDK.
   QT_VERSION: '6.10.*'
+  # SubHunter engine shipped in the packages (GPL, separate process). Pinned
+  # release and checksums; the Flatpak manifest pins the same version.
+  ENGINE_URL: https://github.com/Hyzokaaa/SubHunter/releases/download/engine-v1.7.1
+  ENGINE_ZIP_WINDOWS: subhunter-engine-1.7.1-windows-x86_64.zip
+  ENGINE_SHA256_WINDOWS: 28d27ee5f399542d7fb94dee3fd9c79d9e110f3aae3b672998d0337f0735e4ae
+  ENGINE_ZIP_MACOS: subhunter-engine-1.7.1-macos-arm64.zip
+  ENGINE_SHA256_MACOS: 69a5010a292f18ede4c0ec358960271c8985dc20fe721f0caae3ab8504db2eed
 
 jobs:
   architecture:
@@ -22,6 +31,39 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: scripts/check-architecture.sh
+
+  # Native Debug build with AddressSanitizer and UndefinedBehaviorSanitizer,
+  # all tests plus the reference media suite (ffmpeg-generated clips).
+  sanitizers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build libmpv-dev ffmpeg \
+            libgl-dev libegl-dev libxkbcommon-dev
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          cache: true
+      - name: Reference media
+        run: tests/media/generate.sh "$RUNNER_TEMP/media"
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined"
+          -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+      - name: Build
+        run: cmake --build build
+      - name: Test
+        env:
+          OC_MEDIA_DIR: ${{ runner.temp }}/media
+          # Qt and the GL stack keep allocations until exit: leaks are noise here.
+          ASAN_OPTIONS: detect_leaks=0:abort_on_error=1
+          UBSAN_OPTIONS: print_stacktrace=1
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --test-dir build --output-on-failure
 
   linux-flatpak:
     runs-on: ubuntu-latest
@@ -38,10 +80,22 @@ jobs:
       - name: Build
         run: >
           flatpak-builder --force-clean --ccache --disable-rofiles-fuse
-          --install-deps-from=flathub
+          --install-deps-from=flathub --repo=repo
           build-flatpak packaging/linux/flatpak/io.github.hyzokaaa.OpenCinema.yml
       - name: Self-test
         run: flatpak build build-flatpak opencinema --self-test
+      # Single-file bundle: flatpak install --user OpenCinema.flatpak (the
+      # KDE runtime comes from Flathub).
+      - name: Bundle
+        run: |
+          flatpak build-bundle repo OpenCinema-linux-x86_64.flatpak io.github.hyzokaaa.OpenCinema \
+            --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo
+          du -h OpenCinema-linux-x86_64.flatpak
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opencinema-linux-flatpak-${{ github.sha }}
+          path: OpenCinema-linux-x86_64.flatpak
+          retention-days: 14
 
   windows:
     runs-on: windows-latest
@@ -107,6 +161,11 @@ jobs:
           # App-local MSVC runtime so it runs on machines without vc_redist.
           $crt = Get-ChildItem "$env:VCToolsRedistDir\x64" -Directory -Filter "Microsoft.VC*.CRT" | Select-Object -First 1
           Copy-Item "$($crt.FullName)\*.dll" $dist
+          # Subtitle engine next to the executable (dist\OpenCinema\subhunter-engine).
+          Invoke-WebRequest "$env:ENGINE_URL/$env:ENGINE_ZIP_WINDOWS" -OutFile engine.zip
+          $hash = (Get-FileHash engine.zip -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne $env:ENGINE_SHA256_WINDOWS) { throw "engine checksum mismatch: $hash" }
+          Expand-Archive engine.zip -DestinationPath $dist
           @(
             'OpenCinema - build de prueba (fase 1). No es una release.'
             ''
@@ -137,10 +196,13 @@ jobs:
           Remove-Item Env:QML2_IMPORT_PATH -ErrorAction SilentlyContinue
           & dist\OpenCinema\opencinema.exe --self-test | Out-Host
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path dist\OpenCinema -DestinationPath OpenCinema-windows-x64.zip
       - uses: actions/upload-artifact@v4
         with:
           name: opencinema-windows-x64-${{ github.sha }}
-          path: dist/
+          path: OpenCinema-windows-x64.zip
           retention-days: 14
 
   macos:
@@ -169,19 +231,57 @@ jobs:
       # Unsigned (ad-hoc) dmg for testers: right click › Open the first time.
       - name: Package
         run: |
-          macdeployqt build/bin/OpenCinema.app -qmldir=src/ui/qml -always-overwrite -codesign=-
+          macdeployqt build/bin/OpenCinema.app -qmldir=src/ui/qml -always-overwrite
+          # Subtitle engine inside the bundle (Contents/MacOS/subhunter-engine).
+          curl -fsSL -o engine.zip "$ENGINE_URL/$ENGINE_ZIP_MACOS"
+          echo "$ENGINE_SHA256_MACOS  engine.zip" | shasum -a 256 -c -
+          ditto -x -k engine.zip build/bin/OpenCinema.app/Contents/MacOS/
+          # Ad-hoc signature over everything (Apple Silicon refuses unsigned code).
+          codesign --force --deep --sign - build/bin/OpenCinema.app
           du -sh build/bin/OpenCinema.app
           mkdir -p dist
-          hdiutil create -volname OpenCinema -srcfolder build/bin/OpenCinema.app -ov -format UDZO dist/OpenCinema.dmg
-          du -sh dist/OpenCinema.dmg
+          hdiutil create -volname OpenCinema -srcfolder build/bin/OpenCinema.app -ov -format UDZO dist/OpenCinema-macos-arm64.dmg
+          du -sh dist/OpenCinema-macos-arm64.dmg
       - name: Self-test packaged app
         run: |
-          hdiutil attach dist/OpenCinema.dmg -mountpoint /Volumes/OpenCinema -nobrowse
+          hdiutil attach dist/OpenCinema-macos-arm64.dmg -mountpoint /Volumes/OpenCinema -nobrowse
           env -u DYLD_LIBRARY_PATH -u QML2_IMPORT_PATH -u QT_PLUGIN_PATH \
             /Volumes/OpenCinema/OpenCinema.app/Contents/MacOS/OpenCinema --self-test
           hdiutil detach /Volumes/OpenCinema
       - uses: actions/upload-artifact@v4
         with:
           name: opencinema-macos-arm64-${{ github.sha }}
-          path: dist/OpenCinema.dmg
+          path: dist/OpenCinema-macos-arm64.dmg
           retention-days: 14
+
+  # Tag vX.Y.Z[-beta.N] → GitHub release with the three packages. The tag
+  # is the approval (see .claude/commands/release.md); "-" in the tag makes
+  # it a pre-release. Notes: that version's section of CHANGELOG.md.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [architecture, sanitizers, linux-flatpak, windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          cd assets
+          for f in OpenCinema-*; do mv "$f" "${f/OpenCinema-/OpenCinema-$version-}"; done
+          sha256sum OpenCinema-* > SHA256SUMS
+          cd ..
+          # The changelog section of this version, up to the next "## [".
+          awk -v v="$version" '$0 ~ "^## \\[" v "\\]" {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "no CHANGELOG.md section for $version"; exit 1; }
+          flags=()
+          [[ "$version" == *-* ]] && flags+=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" assets/* --repo "$GITHUB_REPOSITORY" \
+            --title "OpenCinema $version" --notes-file notes.md "${flags[@]}"

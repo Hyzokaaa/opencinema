@@ -3,10 +3,12 @@
 
 #include "self_test.h"
 
+#include "engine_locator.h"
 #include "mpv_backend.h"
 #include "player_state.h"
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QElapsedTimer>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -61,7 +63,38 @@ int runSelfTest(int timeoutMs)
     const int exitCode = QCoreApplication::exec();
     report.insert(QStringLiteral("mpv-version"), player->state()->engineVersion());
     report.insert(QStringLiteral("ffmpeg-version"), player->state()->ffmpegVersion());
-    return finish(exitCode == 0, failure);
+    if (exitCode != 0)
+        return finish(false, failure);
+
+    // The subtitle engine shipped with the package (if any) must start.
+    const auto command = findSubtitleEngine();
+    QJsonObject engine{{QStringLiteral("found"), command.has_value()}};
+    if (command) {
+        engine.insert(QStringLiteral("program"), command->program);
+        EngineCommand withData = *command;
+        withData.environment << QStringLiteral("SUBHUNTER_DATA_DIR=") + QDir::tempPath()
+                                    + QStringLiteral("/opencinema-self-test-engine");
+        EngineClient client(withData);
+        QString engineError;
+        client.warmUp().then(&client, [&](const Result<void> &r) {
+            if (!r)
+                engineError = r.error().message;
+            QCoreApplication::exit(r ? 0 : 1);
+        });
+        QTimer::singleShot(timeoutMs, &client, [&] {
+            engineError = QStringLiteral("engine timeout");
+            QCoreApplication::exit(1);
+        });
+        const bool started = QCoreApplication::exec() == 0;
+        engine.insert(QStringLiteral("started"), started);
+        engine.insert(QStringLiteral("sync"), client.canSync());
+        report.insert(QStringLiteral("subtitle_engine"), engine);
+        if (!started)
+            return finish(false, QStringLiteral("subtitle engine: ") + engineError);
+    } else {
+        report.insert(QStringLiteral("subtitle_engine"), engine);
+    }
+    return finish(true, {});
 }
 
 } // namespace oc

@@ -66,6 +66,9 @@ public:
     QFuture<Result<QString>> startSync(const QString &videoPath, const QString &subtitlePath,
                                        const QString &outputPath) override;
 
+    // Starts and initializes the engine now (self-test, diagnostics).
+    QFuture<Result<void>> warmUp() { return ensureReady(); }
+
     bool isRunning() const;
     // Process id, for tests that kill it.
     qint64 processId() const;
