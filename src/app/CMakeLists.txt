@@ -20,6 +20,12 @@ target_link_libraries(opencinema PRIVATE
 
 target_compile_definitions(opencinema PRIVATE OC_VERSION="${PROJECT_VERSION}")
 
+# Translations (i18n/*.ts, kept up to date by scripts/update-translations.py),
+# compiled and embedded under :/i18n.
+file(GLOB OC_TS_FILES "${PROJECT_SOURCE_DIR}/i18n/*.ts")
+qt_add_lrelease(TS_FILES ${OC_TS_FILES} QM_FILES_OUTPUT_VARIABLE OC_QM_FILES)
+qt_add_resources(opencinema translations PREFIX /i18n BASE ${CMAKE_CURRENT_BINARY_DIR} FILES ${OC_QM_FILES})
+
 # Windows: no console window behind the player (main.cpp reattaches to the
 # parent terminal when there is one).
 set_target_properties(opencinema PROPERTIES WIN32_EXECUTABLE TRUE)

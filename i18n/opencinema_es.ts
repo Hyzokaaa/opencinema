@@ -1,0 +1,705 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="es">
+  <context>
+    <name>Languages</name>
+    <message>
+      <source>Arabic</source>
+      <translation>Árabe</translation>
+    </message>
+    <message>
+      <source>Basque</source>
+      <translation>Euskera</translation>
+    </message>
+    <message>
+      <source>Catalan</source>
+      <translation>Catalán</translation>
+    </message>
+    <message>
+      <source>Chinese</source>
+      <translation>Chino</translation>
+    </message>
+    <message>
+      <source>Czech</source>
+      <translation>Checo</translation>
+    </message>
+    <message>
+      <source>Danish</source>
+      <translation>Danés</translation>
+    </message>
+    <message>
+      <source>Dutch</source>
+      <translation>Neerlandés</translation>
+    </message>
+    <message>
+      <source>English</source>
+      <translation>Inglés</translation>
+    </message>
+    <message>
+      <source>Finnish</source>
+      <translation>Finés</translation>
+    </message>
+    <message>
+      <source>French</source>
+      <translation>Francés</translation>
+    </message>
+    <message>
+      <source>Galician</source>
+      <translation>Gallego</translation>
+    </message>
+    <message>
+      <source>German</source>
+      <translation>Alemán</translation>
+    </message>
+    <message>
+      <source>Greek</source>
+      <translation>Griego</translation>
+    </message>
+    <message>
+      <source>Hebrew</source>
+      <translation>Hebreo</translation>
+    </message>
+    <message>
+      <source>Hindi</source>
+      <translation>Hindi</translation>
+    </message>
+    <message>
+      <source>Hungarian</source>
+      <translation>Húngaro</translation>
+    </message>
+    <message>
+      <source>Indonesian</source>
+      <translation>Indonesio</translation>
+    </message>
+    <message>
+      <source>Italian</source>
+      <translation>Italiano</translation>
+    </message>
+    <message>
+      <source>Japanese</source>
+      <translation>Japonés</translation>
+    </message>
+    <message>
+      <source>Korean</source>
+      <translation>Coreano</translation>
+    </message>
+    <message>
+      <source>Polish</source>
+      <translation>Polaco</translation>
+    </message>
+    <message>
+      <source>Portuguese</source>
+      <translation>Portugués</translation>
+    </message>
+    <message>
+      <source>Romanian</source>
+      <translation>Rumano</translation>
+    </message>
+    <message>
+      <source>Russian</source>
+      <translation>Ruso</translation>
+    </message>
+    <message>
+      <source>Spanish</source>
+      <translation>Español</translation>
+    </message>
+    <message>
+      <source>Swedish</source>
+      <translation>Sueco</translation>
+    </message>
+    <message>
+      <source>Thai</source>
+      <translation>Tailandés</translation>
+    </message>
+    <message>
+      <source>Turkish</source>
+      <translation>Turco</translation>
+    </message>
+    <message>
+      <source>Ukrainian</source>
+      <translation>Ucraniano</translation>
+    </message>
+    <message>
+      <source>Vietnamese</source>
+      <translation>Vietnamita</translation>
+    </message>
+  </context>
+  <context>
+    <name>SettingsSchema</name>
+    <message>
+      <source>Volume</source>
+      <translation>Volumen</translation>
+    </message>
+    <message>
+      <source>Hardware decoding</source>
+      <translation>Decodificación por hardware</translation>
+    </message>
+    <message>
+      <source>Preferred subtitle languages</source>
+      <translation>Idiomas de subtítulos preferidos</translation>
+    </message>
+    <message>
+      <source>Resume where you left off</source>
+      <translation>Continuar donde lo dejaste</translation>
+    </message>
+    <message>
+      <source>Language</source>
+      <translation>Idioma</translation>
+    </message>
+  </context>
+  <context>
+    <name>oc::FolderPlaylist</name>
+    <message>
+      <source>Next file</source>
+      <translation>Archivo siguiente</translation>
+    </message>
+    <message>
+      <source>Previous file</source>
+      <translation>Archivo anterior</translation>
+    </message>
+    <message>
+      <source>Play from the list</source>
+      <translation>Reproducir de la lista</translation>
+    </message>
+  </context>
+  <context>
+    <name>oc::PlaybackActions</name>
+    <message>
+      <source>Open</source>
+      <translation>Abrir</translation>
+    </message>
+    <message>
+      <source>Play/Pause</source>
+      <translation>Reproducir/Pausa</translation>
+    </message>
+    <message>
+      <source>Paused</source>
+      <translation>En pausa</translation>
+    </message>
+    <message>
+      <source>Playing</source>
+      <translation>Reproduciendo</translation>
+    </message>
+    <message>
+      <source>Seek</source>
+      <translation>Saltar</translation>
+    </message>
+    <message>
+      <source>Go to time</source>
+      <translation>Ir a un momento</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Detener</translation>
+    </message>
+    <message>
+      <source>Change speed</source>
+      <translation>Cambiar la velocidad</translation>
+    </message>
+    <message>
+      <source>Normal speed</source>
+      <translation>Velocidad normal</translation>
+    </message>
+    <message>
+      <source>Speed</source>
+      <translation>Velocidad</translation>
+    </message>
+    <message>
+      <source>Volume</source>
+      <translation>Volumen</translation>
+    </message>
+    <message>
+      <source>Change volume</source>
+      <translation>Cambiar el volumen</translation>
+    </message>
+    <message>
+      <source>Mute</source>
+      <translation>Silenciar</translation>
+    </message>
+    <message>
+      <source>Next audio track</source>
+      <translation>Siguiente pista de audio</translation>
+    </message>
+    <message>
+      <source>Next subtitle track</source>
+      <translation>Siguiente pista de subtítulos</translation>
+    </message>
+    <message>
+      <source>Audio track</source>
+      <translation>Pista de audio</translation>
+    </message>
+    <message>
+      <source>Subtitle track</source>
+      <translation>Pista de subtítulos</translation>
+    </message>
+    <message>
+      <source>Load subtitle file</source>
+      <translation>Cargar archivo de subtítulos</translation>
+    </message>
+    <message>
+      <source>Subtitle delay</source>
+      <translation>Retraso de subtítulos</translation>
+    </message>
+    <message>
+      <source>Reset subtitle delay</source>
+      <translation>Restablecer el retraso de subtítulos</translation>
+    </message>
+    <message>
+      <source>Nothing to open</source>
+      <translation>No hay nada que abrir</translation>
+    </message>
+    <message>
+      <source>Open a video before its subtitles</source>
+      <translation>Abre un vídeo antes que sus subtítulos</translation>
+    </message>
+    <message>
+      <source>Cannot open %1: %2</source>
+      <translation>No se puede abrir %1: %2</translation>
+    </message>
+    <message>
+      <source>Subtitles: %1</source>
+      <translation>Subtítulos: %1</translation>
+    </message>
+    <message>
+      <source>Volume %1%</source>
+      <translation>Volumen %1 %</translation>
+    </message>
+    <message>
+      <source>Muted</source>
+      <translation>Silenciado</translation>
+    </message>
+    <message>
+      <source>Speed %1×</source>
+      <translation>Velocidad %1×</translation>
+    </message>
+    <message>
+      <source>No audio tracks</source>
+      <translation>No hay pistas de audio</translation>
+    </message>
+    <message>
+      <source>Audio: %1</source>
+      <translation>Audio: %1</translation>
+    </message>
+    <message>
+      <source>No subtitles</source>
+      <translation>No hay subtítulos</translation>
+    </message>
+    <message>
+      <source>Subtitles: off</source>
+      <translation>Subtítulos: desactivados</translation>
+    </message>
+    <message>
+      <source>Subtitle delay %1</source>
+      <translation>Retraso de subtítulos %1</translation>
+    </message>
+  </context>
+  <context>
+    <name>oc::ResumeService</name>
+    <message>
+      <source>Resumed at %1</source>
+      <translation>Continuando en %1</translation>
+    </message>
+  </context>
+  <context>
+    <name>oc::ShellVm</name>
+    <message>
+      <source>Fullscreen</source>
+      <translation>Pantalla completa</translation>
+    </message>
+    <message>
+      <source>Exit fullscreen</source>
+      <translation>Salir de pantalla completa</translation>
+    </message>
+    <message>
+      <source>Statistics</source>
+      <translation>Estadísticas</translation>
+    </message>
+    <message>
+      <source>Playlist</source>
+      <translation>Lista</translation>
+    </message>
+    <message>
+      <source>Subtitles panel</source>
+      <translation>Panel de subtítulos</translation>
+    </message>
+    <message>
+      <source>Close panel</source>
+      <translation>Cerrar el panel</translation>
+    </message>
+    <message>
+      <source>Open file…</source>
+      <translation>Abrir archivo…</translation>
+    </message>
+    <message>
+      <source>Load subtitle file…</source>
+      <translation>Cargar archivo de subtítulos…</translation>
+    </message>
+    <message>
+      <source>Quit</source>
+      <translation>Salir</translation>
+    </message>
+  </context>
+  <context>
+    <name>oc::SubtitleService</name>
+    <message>
+      <source>Search subtitles online</source>
+      <translation>Buscar subtítulos en línea</translation>
+    </message>
+    <message>
+      <source>Stop searching</source>
+      <translation>Dejar de buscar</translation>
+    </message>
+    <message>
+      <source>Use subtitle</source>
+      <translation>Usar subtítulo</translation>
+    </message>
+    <message>
+      <source>Sync subtitles with the audio</source>
+      <translation>Sincronizar subtítulos con el audio</translation>
+    </message>
+    <message>
+      <source>Online search is not installed</source>
+      <translation>La búsqueda en línea no está instalada</translation>
+    </message>
+    <message>
+      <source>Online search needs a local file</source>
+      <translation>La búsqueda en línea necesita un archivo local</translation>
+    </message>
+    <message>
+      <source>No subtitles found</source>
+      <translation>No se encontraron subtítulos</translation>
+    </message>
+    <message>
+      <source>Download failed: %1</source>
+      <translation>Falló la descarga: %1</translation>
+    </message>
+    <message>
+      <source>Subtitles: %1</source>
+      <translation>Subtítulos: %1</translation>
+    </message>
+    <message>
+      <source>Syncing subtitles…</source>
+      <translation>Sincronizando subtítulos…</translation>
+    </message>
+    <message>
+      <source>Sync failed: %1</source>
+      <translation>Falló la sincronización: %1</translation>
+    </message>
+    <message>
+      <source>Subtitles synced</source>
+      <translation>Subtítulos sincronizados</translation>
+    </message>
+    <message>
+      <source>Subtitles were already in sync</source>
+      <translation>Los subtítulos ya estaban sincronizados</translation>
+    </message>
+    <message>
+      <source>Could not sync the subtitles</source>
+      <translation>No se pudieron sincronizar los subtítulos</translation>
+    </message>
+  </context>
+  <context>
+    <name>ControlBar</name>
+    <message>
+      <source>Play</source>
+      <translation>Reproducir</translation>
+    </message>
+    <message>
+      <source>Pause</source>
+      <translation>Pausa</translation>
+    </message>
+    <message>
+      <source>Previous</source>
+      <translation>Anterior</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Detener</translation>
+    </message>
+    <message>
+      <source>Next</source>
+      <translation>Siguiente</translation>
+    </message>
+    <message>
+      <source>Audio track</source>
+      <translation>Pista de audio</translation>
+    </message>
+    <message>
+      <source>Subtitles</source>
+      <translation>Subtítulos</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>No</translation>
+    </message>
+    <message>
+      <source>Speed</source>
+      <translation>Velocidad</translation>
+    </message>
+    <message>
+      <source>Unmute</source>
+      <translation>Activar el sonido</translation>
+    </message>
+    <message>
+      <source>Mute</source>
+      <translation>Silenciar</translation>
+    </message>
+    <message>
+      <source>Muted</source>
+      <translation>Silenciado</translation>
+    </message>
+    <message>
+      <source>%1%</source>
+      <translation>%1 %</translation>
+    </message>
+    <message>
+      <source>More options</source>
+      <translation>Más opciones</translation>
+    </message>
+    <message>
+      <source>Playlist</source>
+      <translation>Lista de reproducción</translation>
+    </message>
+    <message>
+      <source>Exit fullscreen</source>
+      <translation>Salir de pantalla completa</translation>
+    </message>
+    <message>
+      <source>Fullscreen</source>
+      <translation>Pantalla completa</translation>
+    </message>
+  </context>
+  <context>
+    <name>Main</name>
+    <message>
+      <source>Could not play the file</source>
+      <translation>No se pudo reproducir el archivo</translation>
+    </message>
+    <message>
+      <source>Open a video</source>
+      <translation>Abre un vídeo</translation>
+    </message>
+    <message>
+      <source>Drop a file here or press %1.</source>
+      <translation>Arrastra un archivo aquí o pulsa %1.</translation>
+    </message>
+    <message>
+      <source>Drop to open</source>
+      <translation>Suelta para abrir</translation>
+    </message>
+    <message>
+      <source>Open video</source>
+      <translation>Abrir vídeo</translation>
+    </message>
+    <message>
+      <source>Videos (%1)</source>
+      <translation>Vídeos (%1)</translation>
+    </message>
+    <message>
+      <source>All files (*)</source>
+      <translation>Todos los archivos (*)</translation>
+    </message>
+    <message>
+      <source>Load subtitle file</source>
+      <translation>Cargar archivo de subtítulos</translation>
+    </message>
+    <message>
+      <source>Subtitles (%1)</source>
+      <translation>Subtítulos (%1)</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlayerMenu</name>
+    <message>
+      <source>Playback</source>
+      <translation>Reproducción</translation>
+    </message>
+    <message>
+      <source>Play</source>
+      <translation>Reproducir</translation>
+    </message>
+    <message>
+      <source>Pause</source>
+      <translation>Pausa</translation>
+    </message>
+    <message>
+      <source>Forward 5 s</source>
+      <translation>Adelantar 5 s</translation>
+    </message>
+    <message>
+      <source>Back 5 s</source>
+      <translation>Retroceder 5 s</translation>
+    </message>
+    <message>
+      <source>Faster</source>
+      <translation>Más rápido</translation>
+    </message>
+    <message>
+      <source>Slower</source>
+      <translation>Más lento</translation>
+    </message>
+    <message>
+      <source>Audio</source>
+      <translation>Audio</translation>
+    </message>
+    <message>
+      <source>Volume up</source>
+      <translation>Subir el volumen</translation>
+    </message>
+    <message>
+      <source>Volume down</source>
+      <translation>Bajar el volumen</translation>
+    </message>
+    <message>
+      <source>Subtitles</source>
+      <translation>Subtítulos</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Desactivados</translation>
+    </message>
+    <message>
+      <source>file</source>
+      <translation>archivo</translation>
+    </message>
+    <message>
+      <source>Delay</source>
+      <translation>Retraso</translation>
+    </message>
+    <message>
+      <source>Show 0.1 s earlier</source>
+      <translation>Mostrar 0,1 s antes</translation>
+    </message>
+    <message>
+      <source>Show 0.1 s later</source>
+      <translation>Mostrar 0,1 s después</translation>
+    </message>
+  </context>
+  <context>
+    <name>SidePanel</name>
+    <message>
+      <source>Playlist</source>
+      <translation>Lista</translation>
+    </message>
+    <message>
+      <source>Subtitles</source>
+      <translation>Subtítulos</translation>
+    </message>
+    <message>
+      <source>Close panel</source>
+      <translation>Cerrar el panel</translation>
+    </message>
+    <message>
+      <source>Same folder</source>
+      <translation>Misma carpeta</translation>
+    </message>
+    <message>
+      <source>1 file</source>
+      <translation>1 archivo</translation>
+    </message>
+    <message>
+      <source>%1 files</source>
+      <translation>%1 archivos</translation>
+    </message>
+    <message>
+      <source>Paused</source>
+      <translation>En pausa</translation>
+    </message>
+    <message>
+      <source>Playing</source>
+      <translation>Reproduciendo</translation>
+    </message>
+    <message>
+      <source>Open a video to list the other files in its folder.</source>
+      <translation>Abre un vídeo para ver aquí los demás archivos de su carpeta.</translation>
+    </message>
+    <message>
+      <source>Tracks</source>
+      <translation>Pistas</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Desactivados</translation>
+    </message>
+    <message>
+      <source>file</source>
+      <translation>archivo</translation>
+    </message>
+    <message>
+      <source>Search online</source>
+      <translation>Buscar en línea</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Detener</translation>
+    </message>
+    <message>
+      <source>Search</source>
+      <translation>Buscar</translation>
+    </message>
+    <message>
+      <source>Search again</source>
+      <translation>Buscar de nuevo</translation>
+    </message>
+    <message>
+      <source>searching…</source>
+      <translation>buscando…</translation>
+    </message>
+    <message>
+      <source>failed</source>
+      <translation>falló</translation>
+    </message>
+    <message>
+      <source>no answer</source>
+      <translation>sin respuesta</translation>
+    </message>
+    <message>
+      <source>stopped</source>
+      <translation>detenido</translation>
+    </message>
+    <message>
+      <source>Exact file</source>
+      <translation>Archivo exacto</translation>
+    </message>
+    <message>
+      <source>Same release</source>
+      <translation>Misma versión</translation>
+    </message>
+    <message>
+      <source>Title and episode</source>
+      <translation>Título y episodio</translation>
+    </message>
+    <message>
+      <source>Loaded</source>
+      <translation>Cargado</translation>
+    </message>
+    <message>
+      <source>Loading…</source>
+      <translation>Cargando…</translation>
+    </message>
+    <message>
+      <source>Use</source>
+      <translation>Usar</translation>
+    </message>
+    <message>
+      <source>Searching…</source>
+      <translation>Buscando…</translation>
+    </message>
+    <message>
+      <source>Search failed: %1</source>
+      <translation>Falló la búsqueda: %1</translation>
+    </message>
+    <message>
+      <source>No subtitles found in these languages.</source>
+      <translation>No se encontraron subtítulos en estos idiomas.</translation>
+    </message>
+    <message>
+      <source>Delay: right click › Subtitles (Z / X). Out of sync? Right click › Subtitles › Sync with the audio.</source>
+      <translation>Retraso: clic derecho › Subtítulos (Z / X). ¿Desincronizados? Clic derecho › Subtítulos › Sincronizar con el audio.</translation>
+    </message>
+    <message>
+      <source>Delay and sync: right click › Subtitles (Z / X).</source>
+      <translation>Retraso y sincronización: clic derecho › Subtítulos (Z / X).</translation>
+    </message>
+  </context>
+</TS>

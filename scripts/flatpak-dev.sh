@@ -35,7 +35,10 @@ run)
     # (development only: talking to org.freedesktop.Flatpak lets the app run
     # host commands; packaged builds bundle the engine instead).
     env_args=()
-    while IFS= read -r var; do env_args+=("--env=$var"); done < <(env | grep '^OC_' || true)
+    while IFS= read -r var; do env_args+=("--env=$var"); done < <(env | grep -E '^(OC_|LANG=|LANGUAGE=|LC_)' || true)
+    # flatpak build forces LC_ALL=en_US (a build environment); a real
+    # "flatpak run" uses the session's language, so do the same here.
+    env_args+=("--env=LC_ALL=${LC_ALL:-${LANG:-C.UTF-8}}")
     flatpak build "${env_args[@]}" --share=ipc --socket=x11 --socket=wayland --socket=pulseaudio \
         --share=network --talk-name=org.freedesktop.Flatpak \
         --socket=session-bus --device=dri --filesystem=home:ro --filesystem=/media:ro \

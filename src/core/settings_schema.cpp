@@ -11,30 +11,30 @@
 
 namespace oc {
 
-namespace {
-
-QString tr(const char *text)
-{
-    return QCoreApplication::translate("SettingsSchema", text);
-}
-
-} // namespace
-
 const SettingsSchema &SettingsSchema::standard()
 {
     static const SettingsSchema schema({
         {settings::kVolume, QMetaType::fromType<double>(), 100.0, 0.0, IPlayerBackend::kMaxVolume, {},
-         QStringLiteral("audio"), tr("Volume")},
+         QStringLiteral("audio"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Volume"))},
         {settings::kHwdec, QMetaType::fromType<QString>(), QStringLiteral("auto-safe"), {}, {},
          {QStringLiteral("auto-safe"), QStringLiteral("auto"), QStringLiteral("no")}, QStringLiteral("video"),
-         tr("Hardware decoding")},
+         QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Hardware decoding"))},
         // mpv slang syntax: "spa,eng". Empty: the file's default track.
         {settings::kSubtitleLanguages, QMetaType::fromType<QString>(), QString(), {}, {}, {},
-         QStringLiteral("subtitles"), tr("Preferred subtitle languages")},
+         QStringLiteral("subtitles"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Preferred subtitle languages"))},
         {settings::kResume, QMetaType::fromType<bool>(), true, {}, {}, {}, QStringLiteral("playback"),
-         tr("Resume where you left off")},
+         QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Resume where you left off"))},
+        // "" follows the system; applied at the next start.
+        {settings::kUiLanguage, QMetaType::fromType<QString>(), QString(), {}, {},
+         {QString(), QStringLiteral("en"), QStringLiteral("es")}, QStringLiteral("interface"),
+         QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Language"))},
     });
     return schema;
+}
+
+QString SettingDef::displayTitle() const
+{
+    return QCoreApplication::translate("SettingsSchema", title.toUtf8().constData());
 }
 
 SettingsSchema::SettingsSchema(QList<SettingDef> defs)

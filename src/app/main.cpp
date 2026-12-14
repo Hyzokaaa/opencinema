@@ -32,7 +32,10 @@
 #include <QFileInfo>
 #include <QProcess>
 #include <QStandardPaths>
+#include <QTranslator>
 #include <QGuiApplication>
+#include <QLibraryInfo>
+#include <QLocale>
 #include <QLoggingCategory>
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
@@ -135,6 +138,9 @@ int main(int argc, char **argv)
         ? std::make_unique<QCoreApplication>(argc, argv)
         : std::make_unique<QGuiApplication>(argc, argv);
 
+    QTranslator appTranslator;
+    QTranslator qtTranslator;
+
     // mpv refuses to start unless numbers are formatted the C way.
     std::setlocale(LC_NUMERIC, "C");
 
@@ -166,6 +172,21 @@ int main(int argc, char **argv)
     oc::SettingsStore settings;
     oc::SettingsFile settingsFile(&settings, dataDir + QStringLiteral("/settings.json"));
     settingsFile.load();
+
+    // UI language: the setting, else the system's; English when there is no
+    // translation. Before anything registers action titles.
+    {
+        const QString chosen = settings.stringValue(oc::settings::kUiLanguage);
+        const QLocale locale = chosen.isEmpty() ? QLocale() : QLocale(chosen);
+        if (appTranslator.load(locale, QStringLiteral("opencinema"), QStringLiteral("_"), QStringLiteral(":/i18n")))
+            QCoreApplication::installTranslator(&appTranslator);
+        // Qt's own texts (file dialog buttons…), where Qt ships them.
+        if (qtTranslator.load(locale, QStringLiteral("qtbase"), QStringLiteral("_"),
+                              QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+            QCoreApplication::installTranslator(&qtTranslator);
+        qCInfo(lcApp).noquote() << "UI language:" << locale.uiLanguages().join(QLatin1Char(','))
+                                << (appTranslator.isEmpty() ? "(English)" : "(translated)");
+    }
 
     QUrl source;
     if (!parser.positionalArguments().isEmpty())

@@ -196,7 +196,7 @@ Rectangle {
             }
             Text {
                 visible: bar.width > 640
-                Layout.preferredWidth: 40
+                Layout.preferredWidth: 48
                 horizontalAlignment: Text.AlignRight
                 text: bar.player.muted ? qsTr("Muted") : qsTr("%1%").arg(Math.round(bar.player.volume))
                 color: Theme.textDim

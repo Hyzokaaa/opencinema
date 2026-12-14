@@ -21,6 +21,7 @@ inline const QString kVolume = QStringLiteral("audio.volume");
 inline const QString kHwdec = QStringLiteral("video.hwdec");
 inline const QString kSubtitleLanguages = QStringLiteral("subtitles.preferredLanguages");
 inline const QString kResume = QStringLiteral("playback.resume");
+inline const QString kUiLanguage = QStringLiteral("ui.language");
 } // namespace settings
 
 // One preference, declared once: type, default, limits and where it shows up
@@ -34,7 +35,9 @@ struct SettingDef
     QVariant maximum;
     QStringList choices;  // strings only; empty = free text
     QString category;     // "audio", "video"… for the settings UI
-    QString title;        // translatable
+    QString title;        // English; shown through displayTitle()
+
+    QString displayTitle() const;
 };
 
 class SettingsSchema
