@@ -6,6 +6,7 @@
 #   scripts/flatpak-dev.sh build              build (deps are cached after the first run)
 #   scripts/flatpak-dev.sh run [args...]      run the last build
 #   scripts/flatpak-dev.sh self-test          run the headless self-test
+#   scripts/flatpak-dev.sh install            build and install it for this user
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -44,11 +45,17 @@ run)
         --socket=session-bus --device=dri --filesystem=home:ro --filesystem=/media:ro \
         "$BUILD_DIR" opencinema "$@"
     ;;
+# Build and install the result for this user (as a real "flatpak run" app:
+# menu entry, "Open with", own data folder). No download from CI needed.
+install)
+    "${BUILDER[@]}" --user --force-clean --ccache --state-dir="$STATE_DIR" \
+        --install "$BUILD_DIR" "$MANIFEST"
+    ;;
 self-test)
     flatpak build "$BUILD_DIR" opencinema --self-test
     ;;
 *)
-    echo "usage: $0 build|run [args...]|self-test" >&2
+    echo "usage: $0 build|run [args...]|self-test|install" >&2
     exit 2
     ;;
 esac
