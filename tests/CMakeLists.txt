@@ -4,6 +4,7 @@
 # In-memory fakes implementing the real core interfaces.
 qt_add_library(oc_test_fakes STATIC
     fakes/fake_player_backend.h fakes/fake_player_backend.cpp
+    fakes/fake_subtitle_engine.h fakes/fake_subtitle_engine.cpp
 )
 target_include_directories(oc_test_fakes PUBLIC fakes)
 target_link_libraries(oc_test_fakes PUBLIC oc_core)
@@ -25,6 +26,7 @@ oc_add_test(tst_media_identifier unit/tst_media_identifier.cpp oc_core)
 oc_add_test(tst_history_store unit/tst_history_store.cpp oc_core)
 oc_add_test(tst_resume_service unit/tst_resume_service.cpp oc_core oc_test_fakes)
 oc_add_test(tst_folder_playlist unit/tst_folder_playlist.cpp oc_core oc_test_fakes)
+oc_add_test(tst_subtitle_service unit/tst_subtitle_service.cpp oc_core oc_test_fakes)
 oc_add_test(tst_settings unit/tst_settings.cpp oc_core oc_test_fakes)
 
 # Integration: real libmpv, headless.
