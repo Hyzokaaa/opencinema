@@ -125,9 +125,13 @@ QFuture<Result<void>> EngineClient::ensureReady()
         const int pause = restartPauseMs(m_crashes);
         if (pause > 0 && m_sinceCrash.isValid() && m_sinceCrash.elapsed() < pause)
             return failed<void>(Error::Code::Engine, QStringLiteral("the subtitle engine keeps crashing; retrying soon"));
-        m_starting = std::make_shared<QPromise<Result<void>>>();
-        m_starting->start();
+        // Keep our own reference: a synchronous start failure (Windows)
+        // resolves and drops m_starting inside startProcess().
+        auto starting = std::make_shared<QPromise<Result<void>>>();
+        starting->start();
+        m_starting = starting;
         startProcess();
+        return starting->future();
     }
     return m_starting->future();
 }
