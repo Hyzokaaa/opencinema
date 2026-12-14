@@ -234,13 +234,18 @@ jobs:
           # Only the SQLite driver is used; the others need client libraries
           # that are not on the runner (and macdeployqt fails on them).
           rm -f "$QT_ROOT_DIR"/plugins/sqldrivers/libqsql{odbc,psql,mimer}.dylib
-          macdeployqt build/bin/OpenCinema.app -qmldir=src/ui/qml -always-overwrite
-          # Subtitle engine inside the bundle (Contents/MacOS/subhunter-engine).
+          # Ad-hoc signatures for Qt's frameworks and plugins (Apple Silicon
+          # refuses unsigned code, and macdeployqt rewrites them).
+          macdeployqt build/bin/OpenCinema.app -qmldir=src/ui/qml -always-overwrite -codesign=-
+          # Subtitle engine in Contents/Resources: codesign would take its
+          # "*.dist-info" folders for bundles in Contents/MacOS. Its programs
+          # come signed from the engine build.
           curl -fsSL -o engine.zip "$ENGINE_URL/$ENGINE_ZIP_MACOS"
           echo "$ENGINE_SHA256_MACOS  engine.zip" | shasum -a 256 -c -
-          ditto -x -k engine.zip build/bin/OpenCinema.app/Contents/MacOS/
-          # Ad-hoc signature over everything (Apple Silicon refuses unsigned code).
-          codesign --force --deep --sign - build/bin/OpenCinema.app
+          ditto -x -k engine.zip build/bin/OpenCinema.app/Contents/Resources/
+          # Reseal the bundle (no --deep: the frameworks are signed already).
+          codesign --force --sign - build/bin/OpenCinema.app
+          codesign --verify --verbose build/bin/OpenCinema.app
           du -sh build/bin/OpenCinema.app
           mkdir -p dist
           hdiutil create -volname OpenCinema -srcfolder build/bin/OpenCinema.app -ov -format UDZO dist/OpenCinema-macos-arm64.dmg
