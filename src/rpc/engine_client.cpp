@@ -174,6 +174,10 @@ void EngineClient::startProcess()
 
     qCInfo(lcEngine).noquote() << "starting" << m_command->program << m_command->arguments.join(QLatin1Char(' '));
     m_process->start();
+    // On Windows a missing program fails inside start(), and onProcessGone()
+    // has already cleaned up: nothing more to do with this process.
+    if (process != m_process)
+        return;
 
     QJsonObject params{{QStringLiteral("protocolVersion"), kProtocolVersion},
                        {QStringLiteral("client"), QStringLiteral("OpenCinema %1").arg(QCoreApplication::applicationVersion())},
