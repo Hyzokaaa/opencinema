@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "action_registry.h"
+#include "actions_vm.h"
 #include "input_controller.h"
 #include "keymap.h"
 #include "logging.h"
@@ -124,12 +125,14 @@ int main(int argc, char **argv)
 
     oc::PlayerVm player(engineBackend);
     oc::OsdVm osdVm(&osd);
+    oc::ActionsVm actionsVm(&actions, &keymap);
 
     QQmlApplicationEngine engine;
     engine.setInitialProperties({
         {QStringLiteral("player"), QVariant::fromValue(&player)},
         {QStringLiteral("shell"), QVariant::fromValue(&shell)},
         {QStringLiteral("osd"), QVariant::fromValue(&osdVm)},
+        {QStringLiteral("actions"), QVariant::fromValue(&actionsVm)},
         {QStringLiteral("source"), source},
         {QStringLiteral("cycles"), parser.value(cyclesOpt).toInt()},
     });

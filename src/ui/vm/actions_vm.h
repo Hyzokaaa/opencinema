@@ -11,6 +11,7 @@
 namespace oc {
 
 class ActionRegistry;
+class Keymap;
 
 // QML's door to ActionRegistry: buttons and menus trigger actions by id.
 class ActionsVm : public QObject
@@ -20,15 +21,20 @@ class ActionsVm : public QObject
     QML_UNCREATABLE("Created by the application")
 
 public:
-    explicit ActionsVm(ActionRegistry *registry, QObject *parent = nullptr);
+    // keymap may be null (no shortcuts shown).
+    ActionsVm(ActionRegistry *registry, const Keymap *keymap, QObject *parent = nullptr);
 
     // Returns false if the action is unknown or disabled.
     Q_INVOKABLE bool trigger(const QString &id, const QVariant &arg = {});
     Q_INVOKABLE bool isEnabled(const QString &id) const;
     Q_INVOKABLE QString title(const QString &id) const;
+    // Keyboard shortcut for menus ("Ctrl+O"). arg narrows it to the binding
+    // with that argument (seek +5 vs -5); empty if there is none.
+    Q_INVOKABLE QString shortcut(const QString &id, const QVariant &arg = {}) const;
 
 private:
     ActionRegistry *m_registry;
+    const Keymap *m_keymap;
 };
 
 } // namespace oc

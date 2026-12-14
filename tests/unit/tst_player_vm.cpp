@@ -22,7 +22,7 @@ private Q_SLOTS:
         QSignalSpy hasMedia(&vm, &PlayerVm::hasMediaChanged);
         QSignalSpy loaded(&vm, &PlayerVm::fileLoaded);
 
-        vm.open(QUrl::fromLocalFile(QStringLiteral("/videos/movie.mkv")));
+        backend.load(MediaSource{QStringLiteral("/videos/movie.mkv")});
 
         QVERIFY(vm.hasMedia());
         QCOMPARE(hasMedia.count(), 1);
@@ -32,28 +32,67 @@ private Q_SLOTS:
         QVERIFY(vm.error().isEmpty());
     }
 
-    void failedOpenSetsError()
+    void failedLoadSetsError()
     {
         FakePlayerBackend backend;
         PlayerVm vm(&backend);
 
-        vm.open(QUrl::fromLocalFile(QStringLiteral("/videos/missing.mkv")));
+        backend.load(MediaSource{QStringLiteral("/videos/missing.mkv")});
 
-        // The result continuation runs on the event loop.
-        QTRY_VERIFY(vm.error().contains(QLatin1String("missing.mkv")));
+        QCOMPARE(vm.error(), QStringLiteral("loading failed"));
         QVERIFY(!vm.hasMedia());
     }
 
-    void openClearsPreviousError()
+    void nextLoadClearsError()
     {
         FakePlayerBackend backend;
         PlayerVm vm(&backend);
-        vm.open(QUrl::fromLocalFile(QStringLiteral("/videos/missing.mkv")));
-        QTRY_VERIFY(!vm.error().isEmpty());
+        backend.load(MediaSource{QStringLiteral("/videos/missing.mkv")});
+        QVERIFY(!vm.error().isEmpty());
 
-        vm.open(QUrl::fromLocalFile(QStringLiteral("/videos/ok.mkv")));
+        backend.load(MediaSource{QStringLiteral("/videos/ok.mkv")});
 
         QVERIFY(vm.error().isEmpty());
+    }
+
+    void tracksAreListedAndNamed()
+    {
+        FakePlayerBackend backend;
+        PlayerVm vm(&backend);
+        QSignalSpy tracks(&vm, &PlayerVm::tracksChanged);
+        backend.state()->setTracks({
+            Track{TrackType::Audio, 2, {}, QStringLiteral("jpn"), QStringLiteral("aac"), true, false},
+            Track{TrackType::Audio, 1, QStringLiteral("Commentary"), QStringLiteral("eng"), QStringLiteral("aac"), false, false},
+            Track{TrackType::Subtitle, 1, {}, QStringLiteral("spa"), QStringLiteral("ass"), false, false},
+        });
+
+        QCOMPARE(tracks.count(), 1);
+        const QVariantList audio = vm.audioTracks();
+        QCOMPARE(audio.size(), 2);
+        QCOMPARE(audio[0].toMap().value(QStringLiteral("label")).toString(), QStringLiteral("Commentary · English"));
+        QCOMPARE(audio[1].toMap().value(QStringLiteral("shortName")).toString(), QStringLiteral("JA"));
+        QCOMPARE(vm.audioShortName(), QStringLiteral("JA"));
+        QVERIFY(!vm.subtitleSelected());
+        QVERIFY(vm.subtitleShortName().isEmpty());
+
+        backend.selectTrack(TrackType::Subtitle, 1);
+        QVERIFY(vm.subtitleSelected());
+        QCOMPARE(vm.subtitleShortName(), QStringLiteral("ES"));
+    }
+
+    void audioSettingsAreMirrored()
+    {
+        FakePlayerBackend backend;
+        PlayerVm vm(&backend);
+        QSignalSpy volume(&vm, &PlayerVm::volumeChanged);
+        QSignalSpy delay(&vm, &PlayerVm::subtitleDelayChanged);
+        backend.setVolume(40.0);
+        backend.setSubtitleDelay(0.25);
+        QCOMPARE(vm.volume(), 40.0);
+        QCOMPARE(vm.subtitleDelay(), 0.25);
+        QCOMPARE(volume.count(), 1);
+        QCOMPARE(delay.count(), 1);
+        QCOMPARE(vm.maxVolume(), IPlayerBackend::kMaxVolume);
     }
 
     void positionFollowsPlayback()
@@ -61,7 +100,7 @@ private Q_SLOTS:
         FakePlayerBackend backend;
         PlayerVm vm(&backend);
         QSignalSpy eof(&vm, &PlayerVm::endOfFile);
-        vm.open(QUrl::fromLocalFile(QStringLiteral("/videos/movie.mkv")));
+        backend.load(MediaSource{QStringLiteral("/videos/movie.mkv")});
 
         backend.advance(10.0);
         QCOMPARE(vm.position(), 10.0);
@@ -74,9 +113,9 @@ private Q_SLOTS:
     {
         FakePlayerBackend backend;
         PlayerVm vm(&backend);
-        vm.open(QUrl::fromLocalFile(QStringLiteral("/videos/movie.mkv")));
+        backend.load(MediaSource{QStringLiteral("/videos/movie.mkv")});
 
-        vm.stop();
+        backend.stop();
 
         QVERIFY(!vm.hasMedia());
         QCOMPARE(vm.duration(), 0.0);

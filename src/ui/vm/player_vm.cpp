@@ -6,7 +6,41 @@
 #include "i_player_backend.h"
 #include "player_state.h"
 
+#include <algorithm>
+
 namespace oc {
+
+namespace {
+
+QVariantList toVariant(const QList<Track> &tracks)
+{
+    QVariantList out;
+    for (const Track &t : tracks)
+        out.append(QVariantMap{
+            {QStringLiteral("id"), t.id},
+            {QStringLiteral("label"), trackLabel(t)},
+            {QStringLiteral("shortName"), trackShortName(t)},
+            {QStringLiteral("codec"), t.codec},
+            {QStringLiteral("external"), t.external},
+            {QStringLiteral("selected"), t.selected},
+        });
+    return out;
+}
+
+QString selectedShortName(const QList<Track> &tracks)
+{
+    const auto it = std::ranges::find_if(tracks, &Track::selected);
+    if (it == tracks.end())
+        return {};
+    if (QString name = trackShortName(*it); !name.isEmpty())
+        return name;
+    // No language: the format says more than a number ("ASS", "SRT").
+    if (!it->codec.isEmpty() && it->codec.size() <= 4)
+        return it->codec.toUpper();
+    return QStringLiteral("#%1").arg(it->id);
+}
+
+} // namespace
 
 PlayerVm::PlayerVm(IPlayerBackend *backend, QObject *parent)
     : QObject(parent)
@@ -22,8 +56,16 @@ PlayerVm::PlayerVm(IPlayerBackend *backend, QObject *parent)
     connect(m_state, &PlayerState::engineInfoChanged, this, &PlayerVm::statsChanged);
     connect(m_state, &PlayerState::positionChanged, this, &PlayerVm::statsChanged);
     connect(m_state, &PlayerState::durationChanged, this, &PlayerVm::statsChanged);
+    connect(m_state, &PlayerState::volumeChanged, this, &PlayerVm::volumeChanged);
+    connect(m_state, &PlayerState::mutedChanged, this, &PlayerVm::mutedChanged);
+    connect(m_state, &PlayerState::speedChanged, this, &PlayerVm::speedChanged);
+    connect(m_state, &PlayerState::subtitleDelayChanged, this, &PlayerVm::subtitleDelayChanged);
+    connect(m_state, &PlayerState::tracksChanged, this, &PlayerVm::tracksChanged);
 
-    connect(backend, &IPlayerBackend::fileLoaded, this, &PlayerVm::fileLoaded);
+    connect(backend, &IPlayerBackend::fileLoaded, this, [this] {
+        setError({});
+        Q_EMIT fileLoaded();
+    });
     connect(backend, &IPlayerBackend::endOfFile, this, &PlayerVm::endOfFile);
     connect(backend, &IPlayerBackend::playbackFailed, this, &PlayerVm::setError);
 }
@@ -74,22 +116,54 @@ QObject *PlayerVm::engine() const
     return m_backend;
 }
 
-void PlayerVm::open(const QUrl &url)
+double PlayerVm::volume() const
 {
-    if (!m_backend)
-        return;
-    setError({});
-    const MediaSource source = MediaSource::fromUrl(url);
-    m_backend->load(source).then(this, [this, source](const Result<void> &r) {
-        if (!r && r.error().code != Error::Code::Cancelled)
-            setError(QStringLiteral("%1: %2").arg(source.fileName(), r.error().message));
-    });
+    return m_state->volume();
 }
 
-void PlayerVm::stop()
+double PlayerVm::maxVolume() const
 {
-    if (m_backend)
-        m_backend->stop();
+    return IPlayerBackend::kMaxVolume;
+}
+
+bool PlayerVm::muted() const
+{
+    return m_state->muted();
+}
+
+double PlayerVm::speed() const
+{
+    return m_state->speed();
+}
+
+double PlayerVm::subtitleDelay() const
+{
+    return m_state->subtitleDelay();
+}
+
+QVariantList PlayerVm::audioTracks() const
+{
+    return toVariant(tracksOfType(m_state->tracks(), TrackType::Audio));
+}
+
+QVariantList PlayerVm::subtitleTracks() const
+{
+    return toVariant(tracksOfType(m_state->tracks(), TrackType::Subtitle));
+}
+
+QString PlayerVm::audioShortName() const
+{
+    return selectedShortName(tracksOfType(m_state->tracks(), TrackType::Audio));
+}
+
+QString PlayerVm::subtitleShortName() const
+{
+    return selectedShortName(tracksOfType(m_state->tracks(), TrackType::Subtitle));
+}
+
+bool PlayerVm::subtitleSelected() const
+{
+    return std::ranges::any_of(tracksOfType(m_state->tracks(), TrackType::Subtitle), &Track::selected);
 }
 
 void PlayerVm::setError(const QString &error)

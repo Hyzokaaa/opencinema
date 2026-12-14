@@ -104,13 +104,47 @@ private Q_SLOTS:
         ActionRegistry registry;
         ShellVm shell;
         QVERIFY(shell.registerInto(registry));
-        ActionsVm vm(&registry);
+        const Keymap keymap = Keymap::defaults();
+        ActionsVm vm(&registry, &keymap);
 
         QVERIFY(!vm.isEnabled(QStringLiteral("view.exitFullscreen")));
         QVERIFY(vm.trigger(QStringLiteral("view.toggleFullscreen")));
         QVERIFY(vm.isEnabled(QStringLiteral("view.exitFullscreen")));
         QVERIFY(!vm.trigger(QStringLiteral("unknown")));
         QCOMPARE(vm.title(QStringLiteral("view.toggleStats")), QStringLiteral("Statistics"));
+        QCOMPARE(vm.shortcut(QStringLiteral("view.toggleStats")), QStringLiteral("I"));
+        QCOMPARE(vm.shortcut(QStringLiteral("playback.seek"), 60.0), QStringLiteral("Shift+Right"));
+        QVERIFY(vm.shortcut(QStringLiteral("view.closePanel")).isEmpty());
+    }
+
+    void panelToggles()
+    {
+        ActionRegistry registry;
+        ShellVm shell;
+        QVERIFY(shell.registerInto(registry));
+        QSignalSpy changed(&shell, &ShellVm::panelChanged);
+
+        QVERIFY(!registry.trigger(QStringLiteral("view.closePanel"))); // nothing open
+        QVERIFY(registry.trigger(QStringLiteral("view.togglePlaylist")));
+        QCOMPARE(shell.panel(), ShellVm::Panel::Playlist);
+        QVERIFY(registry.trigger(QStringLiteral("view.toggleSubtitlePanel")));
+        QCOMPARE(shell.panel(), ShellVm::Panel::Subtitles);
+        QVERIFY(registry.trigger(QStringLiteral("view.toggleSubtitlePanel")));
+        QCOMPARE(shell.panel(), ShellVm::Panel::None);
+        QCOMPARE(changed.count(), 3);
+    }
+
+    void dialogsAreRequested()
+    {
+        ActionRegistry registry;
+        ShellVm shell;
+        QVERIFY(shell.registerInto(registry));
+        QSignalSpy open(&shell, &ShellVm::openFileRequested);
+        QSignalSpy subs(&shell, &ShellVm::loadSubtitleRequested);
+        QVERIFY(registry.trigger(QStringLiteral("file.openDialog")));
+        QVERIFY(registry.trigger(QStringLiteral("subtitles.loadDialog")));
+        QCOMPARE(open.count(), 1);
+        QCOMPARE(subs.count(), 1);
     }
 };
 
