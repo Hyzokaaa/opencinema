@@ -37,6 +37,8 @@ public:
     // Sorting and filtering rules, exposed for tests.
     static bool isVideoFile(const QString &fileName);
     static void naturalSort(QStringList &paths);
+    // <0, 0, >0 like strcmp; numbers compare by value, letters ignore case.
+    static int naturalCompare(QStringView a, QStringView b);
 
 Q_SIGNALS:
     void itemsChanged();

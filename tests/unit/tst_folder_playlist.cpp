@@ -78,6 +78,20 @@ private Q_SLOTS:
         QVERIFY(!FolderPlaylist::isVideoFile(QStringLiteral(".mkv")));
     }
 
+    void naturalCompare()
+    {
+        const auto less = [](const char *a, const char *b) {
+            return FolderPlaylist::naturalCompare(QString::fromLatin1(a), QString::fromLatin1(b)) < 0;
+        };
+        QVERIFY(less("Ep 2", "Ep 10"));
+        QVERIFY(less("ep 2", "Ep 3"));
+        QVERIFY(less("S01E09", "S01E10"));
+        QVERIFY(less("S1E10", "S02E01"));
+        QVERIFY(less("Ep 02", "Ep 3"));
+        QVERIFY(less("Movie", "Movie 2"));
+        QCOMPARE(FolderPlaylist::naturalCompare(u"Ep 007", u"ep 7"), 0);
+    }
+
     void listsTheFolderInNaturalOrder()
     {
         openAndScan(QStringLiteral("Show - 2.mkv"));

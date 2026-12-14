@@ -7,7 +7,6 @@
 #include "i_player_backend.h"
 #include "player_state.h"
 
-#include <QCollator>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
@@ -81,12 +80,51 @@ bool FolderPlaylist::isVideoFile(const QString &fileName)
 
 void FolderPlaylist::naturalSort(QStringList &paths)
 {
-    QCollator collator;
-    collator.setNumericMode(true);
-    collator.setCaseSensitivity(Qt::CaseInsensitive);
-    std::ranges::sort(paths, [&](const QString &a, const QString &b) {
-        return collator.compare(QFileInfo(a).fileName(), QFileInfo(b).fileName()) < 0;
+    // Our own comparison: QCollator's numeric mode needs ICU, which not every
+    // Qt build has, and then "Ep 10" would sort before "Ep 2".
+    std::ranges::stable_sort(paths, [](const QString &a, const QString &b) {
+        return naturalCompare(QFileInfo(a).fileName(), QFileInfo(b).fileName()) < 0;
     });
+}
+
+int FolderPlaylist::naturalCompare(QStringView a, QStringView b)
+{
+    qsizetype i = 0;
+    qsizetype j = 0;
+    while (i < a.size() && j < b.size()) {
+        if (a[i].isDigit() && b[j].isDigit()) {
+            // Compare the whole numbers: skip leading zeros, longer is bigger,
+            // then digit by digit.
+            qsizetype si = i;
+            qsizetype sj = j;
+            while (i < a.size() && a[i].isDigit())
+                ++i;
+            while (j < b.size() && b[j].isDigit())
+                ++j;
+            QStringView na = a.sliced(si, i - si);
+            QStringView nb = b.sliced(sj, j - sj);
+            while (na.size() > 1 && na.front() == u'0')
+                na = na.sliced(1);
+            while (nb.size() > 1 && nb.front() == u'0')
+                nb = nb.sliced(1);
+            if (na.size() != nb.size())
+                return na.size() < nb.size() ? -1 : 1;
+            if (const int c = na.compare(nb); c != 0)
+                return c;
+            continue;
+        }
+        const QChar ca = a[i].toCaseFolded();
+        const QChar cb = b[j].toCaseFolded();
+        if (ca != cb)
+            return ca < cb ? -1 : 1;
+        ++i;
+        ++j;
+    }
+    if (i < a.size())
+        return 1;
+    if (j < b.size())
+        return -1;
+    return 0;
 }
 
 void FolderPlaylist::onLocationChanged()
