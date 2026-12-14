@@ -41,6 +41,8 @@ target_compile_definitions(tst_engine_client PRIVATE FAKE_ENGINE_PATH="$<TARGET_
 # Integration: real libmpv, headless.
 oc_add_test(tst_mpv_backend integration/tst_mpv_backend.cpp oc_backend_mpv)
 set_tests_properties(tst_mpv_backend PROPERTIES TIMEOUT 120)
+oc_add_test(tst_media_suite integration/tst_media_suite.cpp oc_backend_mpv)
+set_tests_properties(tst_media_suite PROPERTIES TIMEOUT 600)
 
 # QML components over the real view-models and the fake backend. Offscreen,
 # no display needed.
