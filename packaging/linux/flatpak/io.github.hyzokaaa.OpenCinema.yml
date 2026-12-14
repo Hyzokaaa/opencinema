@@ -97,8 +97,8 @@ modules:
       - cp -a . /app/bin/subhunter-engine/
     sources:
       - type: archive
-        url: https://github.com/Hyzokaaa/SubHunter/releases/download/engine-v1.7.1/subhunter-engine-1.7.1-linux-x86_64.zip
-        sha256: b8aa23631098c90f0aeede1239aa9c30360f77c890ef26a151b3f0944c16fcda
+        url: https://github.com/Hyzokaaa/SubHunter/releases/download/engine-v1.7.2/subhunter-engine-1.7.2-linux-x86_64.zip
+        sha256: a208ba076e98822009c78e4b14789c33fed496e24bcb20f182075987f5e49e51
         strip-components: 1
 
   - name: opencinema
