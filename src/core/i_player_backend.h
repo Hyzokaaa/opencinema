@@ -42,6 +42,10 @@ public:
     virtual void setVolume(double percent) = 0;
     virtual void setMuted(bool muted) = 0;
     virtual void setSpeed(double factor) = 0;
+    // Seconds; positive shows subtitles later.
+    virtual void setSubtitleDelay(double seconds) = 0;
+    // Adds an external subtitle file to the current media and selects it.
+    virtual void addSubtitle(const MediaSource &source) = 0;
 
     // Escape hatch to the engine, confined to "advanced" features.
     virtual QFuture<Result<QVariant>> rawCommand(const QVariantList &args) = 0;

@@ -103,6 +103,25 @@ void FakePlayerBackend::setSpeed(double factor)
     m_state->setSpeed(factor);
 }
 
+void FakePlayerBackend::setSubtitleDelay(double seconds)
+{
+    m_state->setSubtitleDelay(seconds);
+}
+
+void FakePlayerBackend::addSubtitle(const MediaSource &source)
+{
+    TrackList tracks = m_state->tracks();
+    int id = 1;
+    for (Track &t : tracks) {
+        if (t.type != TrackType::Subtitle)
+            continue;
+        t.selected = false;
+        id = std::max(id, t.id + 1);
+    }
+    tracks.append(Track{TrackType::Subtitle, id, source.fileName(), {}, QStringLiteral("subrip"), true, true});
+    m_state->setTracks(tracks);
+}
+
 QFuture<Result<QVariant>> FakePlayerBackend::rawCommand(const QVariantList &args)
 {
     m_rawCommands.append(args);

@@ -9,6 +9,7 @@
 
 #include <QSignalSpy>
 #include <QTest>
+#include <QUrl>
 
 #include <memory>
 
@@ -136,7 +137,7 @@ private Q_SLOTS:
 
         QVERIFY(trigger("tracks.cycleAudio"));
         QVERIFY(state().tracks()[2].selected);
-        QCOMPARE(osd.last().at(0).toString(), QStringLiteral("Audio: spa (aac)"));
+        QCOMPARE(osd.last().at(0).toString(), QStringLiteral("Audio: Spanish (aac)"));
 
         QVERIFY(trigger("tracks.cycleAudio"));
         QVERIFY(state().tracks()[1].selected);
@@ -170,6 +171,109 @@ private Q_SLOTS:
         QSignalSpy osd(m_osd.get(), &Osd::message);
         QVERIFY(trigger("tracks.cycleSubtitle"));
         QCOMPARE(osd.last().at(0).toString(), QStringLiteral("No subtitles"));
+    }
+
+    void openAcceptsUrlsAndPaths()
+    {
+        m_backend->stop();
+        QVERIFY(trigger("file.open", QUrl::fromLocalFile(QStringLiteral("/videos/a.mkv"))));
+        QCOMPARE(state().mediaTitle(), QStringLiteral("a.mkv"));
+        QVERIFY(trigger("file.open", QStringLiteral("/videos/b.mkv")));
+        QCOMPARE(state().mediaTitle(), QStringLiteral("b.mkv"));
+        QVERIFY(trigger("file.open", QStringLiteral("av://lavfi:testsrc")));
+        QCOMPARE(state().mediaTitle(), QStringLiteral("lavfi:testsrc"));
+    }
+
+    void openingSubtitleFileAddsIt()
+    {
+        QVERIFY(trigger("file.open", QStringLiteral("/subs/Movie.ES.SRT")));
+        QCOMPARE(state().mediaTitle(), QStringLiteral("movie.mkv")); // still the same video
+        QCOMPARE(tracksOfType(state().tracks(), TrackType::Subtitle).size(), 2);
+
+        m_backend->stop();
+        QSignalSpy osd(m_osd.get(), &Osd::message);
+        QVERIFY(trigger("file.open", QStringLiteral("/subs/movie.srt")));
+        QCOMPARE(m_backend->loadCount(), 1);
+        QCOMPARE(osd.last().at(0).toString(), QStringLiteral("Open a video before its subtitles"));
+    }
+
+    void openFailureIsAnnounced()
+    {
+        QSignalSpy osd(m_osd.get(), &Osd::message);
+        QVERIFY(trigger("file.open", QStringLiteral("/videos/missing.mkv")));
+        QTRY_VERIFY(!osd.isEmpty());
+        QVERIFY(osd.last().at(0).toString().startsWith(QLatin1String("Cannot open missing.mkv")));
+    }
+
+    void openResetsSubtitleDelay()
+    {
+        QVERIFY(trigger("subtitles.delayStep", 0.5));
+        QVERIFY(trigger("file.open", QStringLiteral("/videos/next.mkv")));
+        QCOMPARE(state().subtitleDelay(), 0.0);
+    }
+
+    void seekToIsAbsolute()
+    {
+        QVERIFY(trigger("playback.seek", 30.0));
+        QVERIFY(trigger("playback.seekTo", 12.5));
+        QCOMPARE(state().position(), 12.5);
+        QVERIFY(trigger("playback.seekTo", -3.0));
+        QCOMPARE(state().position(), 0.0);
+    }
+
+    void setVolumeAndSpeedClamp()
+    {
+        QVERIFY(trigger("audio.setVolume", 500.0));
+        QCOMPARE(state().volume(), IPlayerBackend::kMaxVolume);
+        QVERIFY(trigger("playback.setSpeed", 0.01));
+        QCOMPARE(state().speed(), PlaybackActions::kMinSpeed);
+        // A later step builds on the value just set.
+        QVERIFY(trigger("audio.volumeStep", -10.0));
+        QCOMPARE(state().volume(), IPlayerBackend::kMaxVolume - 10.0);
+    }
+
+    void selectTrackById()
+    {
+        state().setTracks({kVideo, audio(1, "eng", true), audio(2, "jpn", false), sub(3, "spa", true)});
+        QSignalSpy osd(m_osd.get(), &Osd::message);
+
+        QVERIFY(trigger("tracks.selectAudio", 2));
+        QVERIFY(state().tracks()[2].selected);
+        QCOMPARE(osd.last().at(0).toString(), QStringLiteral("Audio: Japanese (aac)"));
+
+        QVERIFY(trigger("tracks.selectSubtitle", -1));
+        QVERIFY(!state().tracks()[3].selected);
+        QCOMPARE(osd.last().at(0).toString(), QStringLiteral("Subtitles: off"));
+
+        // Unknown ids change nothing.
+        const int before = osd.count();
+        QVERIFY(trigger("tracks.selectAudio", 99));
+        QCOMPARE(osd.count(), before);
+        QVERIFY(state().tracks()[2].selected);
+    }
+
+    void subtitleDelayStepsWithoutDrift()
+    {
+        QSignalSpy osd(m_osd.get(), &Osd::message);
+        for (int i = 0; i < 3; ++i)
+            QVERIFY(trigger("subtitles.delayStep", 0.1));
+        QCOMPARE(state().subtitleDelay(), 0.3);
+        QCOMPARE(osd.last().at(0).toString(), QStringLiteral("Subtitle delay +0.30 s"));
+        for (int i = 0; i < 5; ++i)
+            QVERIFY(trigger("subtitles.delayStep", -0.1));
+        QCOMPARE(state().subtitleDelay(), -0.2);
+        QVERIFY(trigger("subtitles.delayReset"));
+        QCOMPARE(state().subtitleDelay(), 0.0);
+    }
+
+    void loadSubtitleAddsAndSelects()
+    {
+        QVERIFY(trigger("subtitles.load", QUrl::fromLocalFile(QStringLiteral("/subs/movie.es.srt"))));
+        const TrackList subs = tracksOfType(state().tracks(), TrackType::Subtitle);
+        QCOMPARE(subs.size(), 2);
+        QVERIFY(subs.last().external);
+        QVERIFY(subs.last().selected);
+        QCOMPARE(subs.last().title, QStringLiteral("movie.es.srt"));
     }
 };
 

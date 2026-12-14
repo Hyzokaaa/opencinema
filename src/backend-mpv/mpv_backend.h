@@ -43,6 +43,8 @@ public:
     void setVolume(double percent) override;
     void setMuted(bool muted) override;
     void setSpeed(double factor) override;
+    void setSubtitleDelay(double seconds) override;
+    void addSubtitle(const MediaSource &source) override;
     QFuture<Result<QVariant>> rawCommand(const QVariantList &args) override;
 
     // For MpvVideoItem only (same layer).

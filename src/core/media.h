@@ -22,6 +22,8 @@ struct MediaSource
     }
 
     bool isValid() const { return !location.isEmpty(); }
+    // By extension: .srt, .ass, .ssa, .vtt, .sub, .sup.
+    bool isSubtitleFile() const;
     // Last path component, for titles and messages.
     QString fileName() const { return location.section(QLatin1Char('/'), -1); }
 };
@@ -42,6 +44,14 @@ struct Track
 };
 
 using TrackList = QList<Track>;
+
+// Tracks of one type, sorted by id.
+TrackList tracksOfType(const TrackList &tracks, TrackType type);
+
+// "Japanese", "Commentary · English", "#3": for menus and the OSD.
+QString trackLabel(const Track &track);
+// Two-letter language code in upper case ("JA"), or empty if unknown.
+QString trackShortName(const Track &track);
 
 enum class SeekMode { Relative, Absolute, AbsolutePercent };
 

@@ -28,6 +28,11 @@ Keymap Keymap::defaults()
     m.bind(key(Qt::Key_Backspace, Qt::NoModifier), {QStringLiteral("playback.speedReset"), {}});
     m.bind(key(Qt::Key_A, Qt::NoModifier), {QStringLiteral("tracks.cycleAudio"), {}});
     m.bind(key(Qt::Key_S, Qt::NoModifier), {QStringLiteral("tracks.cycleSubtitle"), {}});
+    m.bind(key(Qt::Key_Z, Qt::NoModifier), {QStringLiteral("subtitles.delayStep"), -0.1});
+    m.bind(key(Qt::Key_X, Qt::NoModifier), {QStringLiteral("subtitles.delayStep"), 0.1});
+    m.bind(key(Qt::Key_Z, Qt::ShiftModifier), {QStringLiteral("subtitles.delayReset"), {}});
+    m.bind(key(Qt::Key_O, Qt::ControlModifier), {QStringLiteral("file.openDialog"), {}});
+    m.bind(key(Qt::Key_L, Qt::NoModifier), {QStringLiteral("view.togglePlaylist"), {}});
     m.bind(key(Qt::Key_F, Qt::NoModifier), {QStringLiteral("view.toggleFullscreen"), {}});
     m.bind(key(Qt::Key_Return, Qt::NoModifier), {QStringLiteral("view.toggleFullscreen"), {}});
     m.bind(key(Qt::Key_Enter, Qt::NoModifier), {QStringLiteral("view.toggleFullscreen"), {}});
@@ -57,12 +62,12 @@ std::optional<Binding> Keymap::lookup(const InputChord &chord) const
     return it->second;
 }
 
-QList<InputChord> Keymap::chordsFor(const QString &actionId) const
+QList<std::pair<InputChord, Binding>> Keymap::bindingsFor(const QString &actionId) const
 {
-    QList<InputChord> out;
-    for (const auto &[chord, binding] : m_bindings)
-        if (binding.actionId == actionId)
-            out.append(chord);
+    QList<std::pair<InputChord, Binding>> out;
+    for (const auto &entry : m_bindings)
+        if (entry.second.actionId == actionId)
+            out.append(entry);
     return out;
 }
 

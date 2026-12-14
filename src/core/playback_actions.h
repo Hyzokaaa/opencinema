@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "media.h"
 #include "result.h"
 
 #include <QObject>
@@ -22,6 +23,7 @@ class PlaybackActions final : public QObject
 public:
     static constexpr double kMinSpeed = 0.25;
     static constexpr double kMaxSpeed = 4.0;
+    static constexpr double kMaxSubtitleDelay = 600.0;
 
     PlaybackActions(IPlayerBackend *backend, Osd *osd, QObject *parent = nullptr);
 
@@ -29,12 +31,17 @@ public:
     Result<void> registerInto(ActionRegistry &registry);
 
 private:
+    void open(const QVariant &location);
+    void addSubtitle(const QVariant &location);
+    void setVolume(double percent);
     void stepVolume(double delta);
     void toggleMute();
     void stepSpeed(double delta);
     void setSpeed(double factor);
     void cycleAudio();
     void cycleSubtitle();
+    void selectTrack(TrackType type, int id);
+    void setSubtitleDelay(double seconds);
     bool hasMedia() const;
 
     IPlayerBackend *m_backend;
@@ -43,6 +50,7 @@ private:
     // repeats (mouse wheel) must build on our own target, not on state.
     double m_targetVolume;
     double m_targetSpeed;
+    double m_targetSubtitleDelay;
 };
 
 } // namespace oc

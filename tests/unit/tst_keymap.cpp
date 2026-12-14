@@ -46,12 +46,12 @@ private Q_SLOTS:
         QVERIFY(!m.lookup(chord));
     }
 
-    void chordsForAction()
+    void bindingsForAction()
     {
         const Keymap m = Keymap::defaults();
         // f, Return, Enter and double click.
-        QCOMPARE(m.chordsFor(QStringLiteral("view.toggleFullscreen")).size(), 4);
-        QVERIFY(m.chordsFor(QStringLiteral("does.not.exist")).isEmpty());
+        QCOMPARE(m.bindingsFor(QStringLiteral("view.toggleFullscreen")).size(), 4);
+        QVERIFY(m.bindingsFor(QStringLiteral("does.not.exist")).isEmpty());
     }
 };
 

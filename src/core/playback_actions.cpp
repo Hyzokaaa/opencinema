@@ -9,6 +9,7 @@
 #include "player_state.h"
 
 #include <QCoreApplication>
+#include <QUrl>
 
 #include <algorithm>
 #include <cmath>
@@ -24,26 +25,26 @@ QString tr(const char *text)
 
 QString describe(const Track &t)
 {
-    QStringList parts;
-    if (!t.title.isEmpty())
-        parts << t.title;
-    if (!t.language.isEmpty())
-        parts << t.language;
-    if (parts.isEmpty())
-        parts << QStringLiteral("#%1").arg(t.id);
-    if (!t.codec.isEmpty())
-        parts << QStringLiteral("(%1)").arg(t.codec);
-    return parts.join(QLatin1Char(' '));
+    const QString label = trackLabel(t);
+    return t.codec.isEmpty() ? label : QStringLiteral("%1 (%2)").arg(label, t.codec);
 }
 
-QList<Track> tracksOf(const PlayerState &state, TrackType type)
+// Accepts a QUrl (dialogs, drag and drop) or a path / URL string.
+MediaSource sourceFrom(const QVariant &location)
 {
-    QList<Track> out;
-    for (const Track &t : state.tracks())
-        if (t.type == type)
-            out.append(t);
-    std::ranges::sort(out, {}, &Track::id);
-    return out;
+    if (location.metaType() == QMetaType::fromType<QUrl>())
+        return MediaSource::fromUrl(location.toUrl());
+    const QString text = location.toString().trimmed();
+    if (text.isEmpty())
+        return {};
+    if (text.contains(QLatin1String("://")) && !text.startsWith(QLatin1String("file://")))
+        return MediaSource{text}; // av://, http://… kept verbatim
+    return MediaSource::fromUrl(QUrl::fromUserInput(text, {}, QUrl::AssumeLocalFile));
+}
+
+QString signedSeconds(double seconds)
+{
+    return QStringLiteral("%1%2 s").arg(seconds > 0 ? QStringLiteral("+") : QString()).arg(seconds, 0, 'f', 2);
 }
 
 } // namespace
@@ -54,18 +55,22 @@ PlaybackActions::PlaybackActions(IPlayerBackend *backend, Osd *osd, QObject *par
     , m_osd(osd)
     , m_targetVolume(backend->state()->volume())
     , m_targetSpeed(backend->state()->speed())
+    , m_targetSubtitleDelay(backend->state()->subtitleDelay())
 {
     // Changes from elsewhere (engine defaults, other UI) become the new base.
     connect(backend->state(), &PlayerState::volumeChanged, this,
             [this] { m_targetVolume = m_backend->state()->volume(); });
     connect(backend->state(), &PlayerState::speedChanged, this,
             [this] { m_targetSpeed = m_backend->state()->speed(); });
+    connect(backend->state(), &PlayerState::subtitleDelayChanged, this,
+            [this] { m_targetSubtitleDelay = m_backend->state()->subtitleDelay(); });
 }
 
 Result<void> PlaybackActions::registerInto(ActionRegistry &registry)
 {
     const auto whenMedia = [this] { return hasMedia(); };
     const QList<Action> actions{
+        {QStringLiteral("file.open"), tr("Open"), [this](const QVariant &arg) { open(arg); }, {}},
         {QStringLiteral("playback.togglePause"), tr("Play/Pause"),
          [this](const QVariant &) {
              const bool pause = !m_backend->state()->paused();
@@ -75,11 +80,18 @@ Result<void> PlaybackActions::registerInto(ActionRegistry &registry)
          whenMedia},
         {QStringLiteral("playback.seek"), tr("Seek"),
          [this](const QVariant &arg) { m_backend->seek(arg.toDouble(), SeekMode::Relative); }, whenMedia},
+        {QStringLiteral("playback.seekTo"), tr("Go to time"),
+         [this](const QVariant &arg) { m_backend->seek(std::max(0.0, arg.toDouble()), SeekMode::Absolute); },
+         whenMedia},
         {QStringLiteral("playback.stop"), tr("Stop"), [this](const QVariant &) { m_backend->stop(); }, whenMedia},
         {QStringLiteral("playback.speedStep"), tr("Change speed"),
          [this](const QVariant &arg) { stepSpeed(arg.toDouble()); }, whenMedia},
         {QStringLiteral("playback.speedReset"), tr("Normal speed"), [this](const QVariant &) { setSpeed(1.0); },
          whenMedia},
+        {QStringLiteral("playback.setSpeed"), tr("Speed"), [this](const QVariant &arg) { setSpeed(arg.toDouble()); },
+         whenMedia},
+        {QStringLiteral("audio.setVolume"), tr("Volume"), [this](const QVariant &arg) { setVolume(arg.toDouble()); },
+         {}},
         {QStringLiteral("audio.volumeStep"), tr("Change volume"),
          [this](const QVariant &arg) { stepVolume(arg.toDouble()); }, {}},
         {QStringLiteral("audio.toggleMute"), tr("Mute"), [this](const QVariant &) { toggleMute(); }, {}},
@@ -87,11 +99,64 @@ Result<void> PlaybackActions::registerInto(ActionRegistry &registry)
          whenMedia},
         {QStringLiteral("tracks.cycleSubtitle"), tr("Next subtitle track"),
          [this](const QVariant &) { cycleSubtitle(); }, whenMedia},
+        {QStringLiteral("tracks.selectAudio"), tr("Audio track"),
+         [this](const QVariant &arg) { selectTrack(TrackType::Audio, arg.toInt()); }, whenMedia},
+        {QStringLiteral("tracks.selectSubtitle"), tr("Subtitle track"),
+         [this](const QVariant &arg) { selectTrack(TrackType::Subtitle, arg.toInt()); }, whenMedia},
+        {QStringLiteral("subtitles.load"), tr("Load subtitle file"),
+         [this](const QVariant &arg) { addSubtitle(arg); }, whenMedia},
+        {QStringLiteral("subtitles.delayStep"), tr("Subtitle delay"),
+         [this](const QVariant &arg) { setSubtitleDelay(m_targetSubtitleDelay + arg.toDouble()); },
+         whenMedia},
+        {QStringLiteral("subtitles.delayReset"), tr("Reset subtitle delay"),
+         [this](const QVariant &) { setSubtitleDelay(0.0); }, whenMedia},
     };
     for (const Action &a : actions)
         if (auto r = registry.add(a); !r)
             return r;
     return {};
+}
+
+void PlaybackActions::open(const QVariant &location)
+{
+    const MediaSource source = sourceFrom(location);
+    if (!source.isValid()) {
+        m_osd->show(tr("Nothing to open"));
+        return;
+    }
+    // Dropping or opening a subtitle file adds it to what is playing.
+    if (source.isSubtitleFile()) {
+        if (hasMedia())
+            addSubtitle(location);
+        else
+            m_osd->show(tr("Open a video before its subtitles"));
+        return;
+    }
+    // A delay fitted to one file is wrong for the next.
+    m_targetSubtitleDelay = 0.0;
+    m_backend->setSubtitleDelay(0.0);
+    m_backend->load(source).then(this, [this, source](const Result<void> &r) {
+        if (!r && r.error().code != Error::Code::Cancelled)
+            m_osd->show(tr("Cannot open %1: %2").arg(source.fileName(), r.error().message));
+    });
+}
+
+void PlaybackActions::addSubtitle(const QVariant &location)
+{
+    const MediaSource source = sourceFrom(location);
+    if (!source.isValid())
+        return;
+    m_backend->addSubtitle(source);
+    m_osd->show(tr("Subtitles: %1").arg(source.fileName()));
+}
+
+void PlaybackActions::setVolume(double percent)
+{
+    m_targetVolume = std::clamp(percent, 0.0, IPlayerBackend::kMaxVolume);
+    m_backend->setVolume(m_targetVolume);
+    if (m_backend->state()->muted() && percent > 0)
+        m_backend->setMuted(false);
+    m_osd->show(tr("Volume %1%").arg(std::lround(m_targetVolume)));
 }
 
 void PlaybackActions::stepVolume(double delta)
@@ -125,7 +190,7 @@ void PlaybackActions::setSpeed(double factor)
 
 void PlaybackActions::cycleAudio()
 {
-    const QList<Track> tracks = tracksOf(*m_backend->state(), TrackType::Audio);
+    const QList<Track> tracks = tracksOfType(m_backend->state()->tracks(), TrackType::Audio);
     if (tracks.isEmpty()) {
         m_osd->show(tr("No audio tracks"));
         return;
@@ -140,7 +205,7 @@ void PlaybackActions::cycleAudio()
 void PlaybackActions::cycleSubtitle()
 {
     // Order: first … last → off → first.
-    const QList<Track> tracks = tracksOf(*m_backend->state(), TrackType::Subtitle);
+    const QList<Track> tracks = tracksOfType(m_backend->state()->tracks(), TrackType::Subtitle);
     if (tracks.isEmpty()) {
         m_osd->show(tr("No subtitles"));
         return;
@@ -157,6 +222,32 @@ void PlaybackActions::cycleSubtitle()
         m_backend->selectTrack(TrackType::Subtitle, next.id);
         m_osd->show(tr("Subtitles: %1").arg(describe(next)));
     }
+}
+
+void PlaybackActions::selectTrack(TrackType type, int id)
+{
+    if (id < 0) {
+        if (type == TrackType::Subtitle) {
+            m_backend->selectTrack(type, -1);
+            m_osd->show(tr("Subtitles: off"));
+        }
+        return;
+    }
+    const QList<Track> tracks = tracksOfType(m_backend->state()->tracks(), type);
+    const auto it = std::ranges::find(tracks, id, &Track::id);
+    if (it == tracks.end())
+        return;
+    m_backend->selectTrack(type, id);
+    m_osd->show((type == TrackType::Audio ? tr("Audio: %1") : tr("Subtitles: %1")).arg(describe(*it)));
+}
+
+void PlaybackActions::setSubtitleDelay(double seconds)
+{
+    // Round to milliseconds so 0.1 steps do not drift.
+    const double delay = std::round(std::clamp(seconds, -kMaxSubtitleDelay, kMaxSubtitleDelay) * 1000.0) / 1000.0;
+    m_targetSubtitleDelay = delay;
+    m_backend->setSubtitleDelay(delay);
+    m_osd->show(tr("Subtitle delay %1").arg(signedSeconds(delay)));
 }
 
 bool PlaybackActions::hasMedia() const

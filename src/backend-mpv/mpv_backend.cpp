@@ -87,6 +87,7 @@ const QHash<QByteArray, Handler> &propertyTable()
         {"volume", [](PlayerState &s, const QVariant &v) { s.setVolume(v.toDouble()); }},
         {"mute", [](PlayerState &s, const QVariant &v) { s.setMuted(v.toBool()); }},
         {"speed", [](PlayerState &s, const QVariant &v) { s.setSpeed(v.toDouble()); }},
+        {"sub-delay", [](PlayerState &s, const QVariant &v) { s.setSubtitleDelay(v.toDouble()); }},
         {"hwdec-current", [](PlayerState &s, const QVariant &v) { s.setHwdecCurrent(v.toString()); }},
         {"video-codec", [](PlayerState &s, const QVariant &v) { s.setVideoCodec(v.toString()); }},
         {"video-params", [](PlayerState &s, const QVariant &v) {
@@ -209,8 +210,10 @@ void MpvBackend::issueLoad(const MediaSource &source)
 {
     m_queuedLoad.reset();
     m_mpv->command({"loadfile", source.location.toUtf8()}).then(this, [this](const Result<QVariant> &r) {
-        if (!r)
+        if (!r) {
             finishLoad(std::unexpected(r.error()));
+            Q_EMIT playbackFailed(r.error().message);
+        }
     });
 }
 
@@ -258,6 +261,19 @@ void MpvBackend::setMuted(bool muted)
 void MpvBackend::setSpeed(double factor)
 {
     m_mpv->setProperty("speed", factor);
+}
+
+void MpvBackend::setSubtitleDelay(double seconds)
+{
+    m_mpv->setProperty("sub-delay", seconds);
+}
+
+void MpvBackend::addSubtitle(const MediaSource &source)
+{
+    m_mpv->command({"sub-add", source.location.toUtf8(), "select"}).then(this, [this](const Result<QVariant> &r) {
+        if (!r)
+            qCWarning(lcBackend).noquote() << "cannot add subtitle:" << r.error().message;
+    });
 }
 
 QFuture<Result<QVariant>> MpvBackend::rawCommand(const QVariantList &args)

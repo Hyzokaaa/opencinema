@@ -4,7 +4,7 @@
 # Domain logic. QtCore only: no QtGui/QtQuick, no mpv.
 qt_add_library(oc_core STATIC
     result.h
-    media.h
+    media.h media.cpp
     player_state.h player_state.cpp
     i_player_backend.h
     action_registry.h action_registry.cpp

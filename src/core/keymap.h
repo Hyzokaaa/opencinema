@@ -49,8 +49,8 @@ public:
     void bind(const InputChord &chord, Binding binding);
     void unbind(const InputChord &chord);
     std::optional<Binding> lookup(const InputChord &chord) const;
-    // Chords bound to an action, for showing shortcuts in menus.
-    QList<InputChord> chordsFor(const QString &actionId) const;
+    // Bindings of an action in binding order, for showing shortcuts in menus.
+    QList<std::pair<InputChord, Binding>> bindingsFor(const QString &actionId) const;
 
 private:
     QList<std::pair<InputChord, Binding>> m_bindings;
