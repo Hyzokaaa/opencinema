@@ -4,6 +4,8 @@
 #include "action_registry.h"
 #include "data_paths.h"
 #include "engine_client.h"
+#include "engine_locator.h"
+#include "file_open_filter.h"
 #include "folder_playlist.h"
 #include "history_store.h"
 #include "actions_vm.h"
@@ -34,6 +36,7 @@
 #include <QStandardPaths>
 #include <QTranslator>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QLibraryInfo>
 #include <QLocale>
 #include <QLoggingCategory>
@@ -78,31 +81,6 @@ void attachParentConsole()
 }
 #endif
 
-// The SubHunter engine: OC_SUBTITLE_ENGINE (a command line, for development,
-// e.g. "python -m subhunter.engine"), else a "subhunter-engine" folder next
-// to the executable, else one on PATH. None: no online search.
-std::optional<oc::EngineCommand> findSubtitleEngine()
-{
-    if (const QString env = qEnvironmentVariable("OC_SUBTITLE_ENGINE"); !env.isEmpty()) {
-        QStringList parts = QProcess::splitCommand(env);
-        if (!parts.isEmpty()) {
-            const QString program = parts.takeFirst();
-            return oc::EngineCommand{program, parts};
-        }
-    }
-    const QString exe = QStringLiteral("subhunter-engine")
-#ifdef Q_OS_WIN
-                        + QStringLiteral(".exe")
-#endif
-        ;
-    const QString bundled = QCoreApplication::applicationDirPath() + QStringLiteral("/subhunter-engine/") + exe;
-    if (QFileInfo(bundled).isExecutable())
-        return oc::EngineCommand{bundled, {}};
-    if (const QString onPath = QStandardPaths::findExecutable(QStringLiteral("subhunter-engine")); !onPath.isEmpty())
-        return oc::EngineCommand{onPath, {}};
-    return std::nullopt;
-}
-
 bool hasArg(int argc, char **argv, const char *flag)
 {
     for (int i = 1; i < argc; ++i)
@@ -140,6 +118,15 @@ int main(int argc, char **argv)
 
     QTranslator appTranslator;
     QTranslator qtTranslator;
+
+    // Files opened from Finder arrive as events, possibly before the window.
+    oc::FileOpenFilter fileOpen;
+    if (!selfTest) {
+        app->installEventFilter(&fileOpen);
+        QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/opencinema-256.png")));
+        // Matches the .desktop file: icon and grouping on Wayland and X11.
+        QGuiApplication::setDesktopFileName(QStringLiteral("io.github.hyzokaaa.OpenCinema"));
+    }
 
     // mpv refuses to start unless numbers are formatted the C way.
     std::setlocale(LC_NUMERIC, "C");
@@ -216,7 +203,7 @@ int main(int argc, char **argv)
     oc::PlaybackActions playbackActions(engineBackend, &osd);
     oc::ShellVm shell;
     oc::FolderPlaylist playlist(engineBackend, &actions);
-    auto engineCommand = findSubtitleEngine();
+    auto engineCommand = oc::findSubtitleEngine();
     // The engine's logs and caches live with ours (and stay writable in a
     // sandbox), apart from a standalone SubHunter's ~/.subhunter.
     if (engineCommand)
@@ -260,6 +247,7 @@ int main(int argc, char **argv)
     // All keyboard and mouse shortcuts go through one window-level filter.
     QObject *window = engine.rootObjects().constFirst();
     window->installEventFilter(&input);
+    fileOpen.setHandler([&actions](const QUrl &url) { actions.trigger(QStringLiteral("file.open"), url); });
     // The side panel scrolls with the wheel; elsewhere the wheel is volume.
     if (auto *panel = window->findChild<QQuickItem *>(QStringLiteral("sidePanel"))) {
         input.setWheelPassThrough([panel](QPointF pos) {

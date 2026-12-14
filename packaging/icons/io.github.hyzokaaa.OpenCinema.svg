@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>OpenCinema</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#262a31"/>
+      <stop offset="1" stop-color="#0b0c0f"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="232" height="232" rx="52" fill="url(#bg)"/>
+  <rect x="84" y="62" width="28" height="13" rx="6.5" fill="#e8e9ec" fill-opacity="0.55"/>
+  <rect x="84" y="84" width="60" height="13" rx="6.5" fill="#e8e9ec" fill-opacity="0.75"/>
+  <rect x="84" y="106" width="92" height="13" rx="6.5" fill="#e8e9ec"/>
+  <rect x="84" y="128" width="116" height="13" rx="6.5" fill="#2dd4bf"/>
+  <rect x="84" y="150" width="92" height="13" rx="6.5" fill="#e8e9ec"/>
+  <rect x="84" y="172" width="60" height="13" rx="6.5" fill="#e8e9ec" fill-opacity="0.75"/>
+  <rect x="84" y="194" width="28" height="13" rx="6.5" fill="#e8e9ec" fill-opacity="0.55"/>
+</svg>

@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=OpenCinema
+GenericName=Video Player
+GenericName[es]=Reproductor de vídeo
+Comment=Watch videos and find their subtitles
+Comment[es]=Mira vídeos y encuentra sus subtítulos
+Icon=io.github.hyzokaaa.OpenCinema
+Exec=opencinema %f
+Terminal=false
+Categories=AudioVideo;Video;Player;Qt;
+Keywords=video;movie;player;subtitles;mpv;
+Keywords[es]=vídeo;película;reproductor;subtítulos;
+MimeType=video/mp4;video/x-matroska;video/webm;video/x-msvideo;video/avi;video/quicktime;video/mpeg;video/mp2t;video/x-flv;video/ogg;video/3gpp;video/x-ms-wmv;video/x-m4v;video/x-ogm+ogg;video/vnd.avi;
