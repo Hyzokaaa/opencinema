@@ -11,6 +11,10 @@ qt_add_library(oc_core STATIC
     keymap.h keymap.cpp
     osd.h
     playback_actions.h playback_actions.cpp
+    settings_schema.h settings_schema.cpp
+    settings_store.h settings_store.cpp
+    settings_file.h settings_file.cpp
+    player_preferences.h player_preferences.cpp
 )
 
 target_include_directories(oc_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

@@ -8,8 +8,8 @@
 namespace oc {
 
 // Routes Qt logging (oc.* categories included) to stderr and to a rotating
-// file in the app data directory. Returns the log file path, or an empty
-// string if the file could not be opened (stderr keeps working).
-QString installLogging();
+// file in <dataDir>/logs. Returns the log file path, or an empty string if
+// the file could not be opened (stderr keeps working).
+QString installLogging(const QString &dataDir);
 
 } // namespace oc

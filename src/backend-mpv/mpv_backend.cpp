@@ -40,6 +40,8 @@ MpvHandle::Options baseOptions(const MpvBackend::Options &o)
         {"hwdec", o.hwdec.toUtf8()},
         {"volume-max", QByteArray::number(IPlayerBackend::kMaxVolume)},
     };
+    if (!o.subtitleLanguages.isEmpty())
+        opts.append(qMakePair(QByteArray("slang"), o.subtitleLanguages.toUtf8()));
     if (o.headless) {
         opts.append(qMakePair(QByteArray("vo"), QByteArray("null")));
         opts.append(qMakePair(QByteArray("ao"), QByteArray("null")));

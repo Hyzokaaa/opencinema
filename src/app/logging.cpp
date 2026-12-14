@@ -7,7 +7,6 @@
 #include <QDir>
 #include <QFile>
 #include <QMutex>
-#include <QStandardPaths>
 
 #include <cstdio>
 
@@ -71,9 +70,9 @@ void handler(QtMsgType type, const QMessageLogContext &context, const QString &m
 
 } // namespace
 
-QString installLogging()
+QString installLogging(const QString &dataDir)
 {
-    const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + QStringLiteral("/logs");
+    const QString dir = dataDir + QStringLiteral("/logs");
     QDir().mkpath(dir);
     const QString path = dir + QStringLiteral("/opencinema.log");
     rotate(path);

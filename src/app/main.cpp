@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "action_registry.h"
+#include "data_paths.h"
 #include "actions_vm.h"
 #include "input_controller.h"
 #include "keymap.h"
@@ -10,8 +11,11 @@
 #include "osd.h"
 #include "osd_vm.h"
 #include "playback_actions.h"
+#include "player_preferences.h"
 #include "player_vm.h"
 #include "self_test.h"
+#include "settings_file.h"
+#include "settings_store.h"
 #include "shell_vm.h"
 
 #include <QCommandLineParser>
@@ -107,8 +111,8 @@ int main(int argc, char **argv)
                                  QStringLiteral("Open and close the video <n> times, then quit."),
                                  QStringLiteral("n"), QStringLiteral("0"));
     QCommandLineOption hwdecOpt(QStringLiteral("hwdec"),
-                                QStringLiteral("mpv hwdec mode (default auto-safe)."),
-                                QStringLiteral("mode"), QStringLiteral("auto-safe"));
+                                QStringLiteral("mpv hwdec mode for this run (overrides the setting)."),
+                                QStringLiteral("mode"));
     parser.addOptions({selfTestOpt, cyclesOpt, hwdecOpt});
     parser.addPositionalArgument(QStringLiteral("file"), QStringLiteral("Video file or URL to play."));
     parser.process(*app);
@@ -116,8 +120,15 @@ int main(int argc, char **argv)
     if (selfTest)
         return oc::runSelfTest(15000);
 
-    const QString logFile = oc::installLogging();
-    qCInfo(lcApp).noquote() << "OpenCinema" << QCoreApplication::applicationVersion() << "log:" << logFile;
+    const QString dataDir = oc::dataDirectory();
+    const QString logFile = oc::installLogging(dataDir);
+    qCInfo(lcApp).noquote() << "OpenCinema" << QCoreApplication::applicationVersion() << "log:" << logFile
+                            << (oc::isPortable() ? "(portable)" : "");
+
+    // Small file, read once before any window exists.
+    oc::SettingsStore settings;
+    oc::SettingsFile settingsFile(&settings, dataDir + QStringLiteral("/settings.json"));
+    settingsFile.load();
 
     QUrl source;
     if (!parser.positionalArguments().isEmpty())
@@ -126,7 +137,9 @@ int main(int argc, char **argv)
 
     // Composition root: the only place that knows every concrete type.
     oc::MpvBackend::Options backendOptions;
-    backendOptions.hwdec = parser.value(hwdecOpt);
+    backendOptions.hwdec = parser.isSet(hwdecOpt) ? parser.value(hwdecOpt)
+                                                  : settings.stringValue(oc::settings::kHwdec);
+    backendOptions.subtitleLanguages = settings.stringValue(oc::settings::kSubtitleLanguages);
     // OC_MPV_LOG_LEVEL=v (or debug) for diagnostics.
     backendOptions.logLevel = qEnvironmentVariable("OC_MPV_LOG_LEVEL", QStringLiteral("warn")).toUtf8();
     auto backend = oc::MpvBackend::create(backendOptions);
@@ -136,6 +149,7 @@ int main(int argc, char **argv)
     }
     oc::IPlayerBackend *engineBackend = backend->get();
 
+    oc::PlayerPreferences preferences(&settings, engineBackend);
     oc::ActionRegistry actions;
     oc::Osd osd;
     oc::PlaybackActions playbackActions(engineBackend, &osd);

@@ -5,6 +5,7 @@
 qt_add_executable(opencinema
     main.cpp
     logging.h logging.cpp
+    data_paths.h data_paths.cpp
     self_test.h self_test.cpp
 )
 

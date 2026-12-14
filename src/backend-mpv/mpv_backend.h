@@ -29,6 +29,8 @@ public:
         bool headless = false;
         // mpv_request_log_messages level: warn, info, v, debug.
         QByteArray logLevel = "warn";
+        // mpv slang: "spa,eng". Empty: the file's default subtitle track.
+        QString subtitleLanguages;
     };
 
     static Result<std::unique_ptr<MpvBackend>> create(const Options &options, QObject *parent = nullptr);
