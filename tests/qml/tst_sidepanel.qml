@@ -18,6 +18,7 @@ Item {
             player: testPlayer
             shell: testShell
             actions: testActions
+            playlist: testPlaylist
         }
     }
 
@@ -50,9 +51,22 @@ Item {
             compare(testShell.panel, ShellVm.Playlist)
         }
 
+        function test_listShowsTheFolderAndPlaysOnClick() {
+            const view = findChild(panel, "playlistView")
+            tryCompare(view, "count", 3)
+            tryCompare(testPlaylist, "currentIndex", 0)
+            const third = view.itemAtIndex(2)
+            verify(third)
+            mouseClick(third)
+            tryCompare(testPlaylist, "currentIndex", 2)
+            compare(testPlayer.title, "Heavenly Delusion 03.mkv")
+        }
+
         function test_zzScreenshots() {
             if (fixture.shotsDir.length === 0)
                 skip("OC_QML_SHOTS not set")
+            tryCompare(findChild(panel, "playlistView"), "count", 3)
+            waitForRendering(panel)
             grabImage(root).save(fixture.shotsDir + "/panel-playlist.png")
             testActions.trigger("view.toggleSubtitlePanel")
             waitForRendering(panel)

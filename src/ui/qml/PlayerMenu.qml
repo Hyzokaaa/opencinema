@@ -26,6 +26,8 @@ StyledMenu {
             label: root.player.paused ? qsTr("Play") : qsTr("Pause")
         }
         ActionMenuItem { actionId: "playback.stop" }
+        ActionMenuItem { actionId: "playlist.previous" }
+        ActionMenuItem { actionId: "playlist.next" }
         MenuLine {}
         ActionMenuItem { actionId: "playback.seek"; arg: 5.0; label: qsTr("Forward 5 s") }
         ActionMenuItem { actionId: "playback.seek"; arg: -5.0; label: qsTr("Back 5 s") }

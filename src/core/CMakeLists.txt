@@ -18,6 +18,7 @@ qt_add_library(oc_core STATIC
     media_identifier.h media_identifier.cpp
     history_store.h history_store.cpp
     resume_service.h resume_service.cpp
+    folder_playlist.h folder_playlist.cpp
 )
 
 target_include_directories(oc_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

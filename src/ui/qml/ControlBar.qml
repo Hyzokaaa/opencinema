@@ -16,6 +16,7 @@ Rectangle {
     required property PlayerVm player
     required property ShellVm shell
     required property ActionsVm actions
+    required property PlaylistVm playlist
 
     // Something in the bar is being used: keep it on screen.
     readonly property bool busy: hover.hovered || speedMenu.visible || audioMenu.visible
@@ -81,10 +82,10 @@ Rectangle {
             }
             IconButton {
                 visible: bar.width > 560
+                objectName: "previousButton"
                 tip: qsTr("Previous")
                 iconPath: Icons.previous
-                // The folder playlist arrives in E4.
-                enabled: bar.actions.isEnabled("playlist.previous")
+                enabled: bar.playlist.currentIndex > 0
                 onClicked: bar.actions.trigger("playlist.previous")
             }
             IconButton {
@@ -98,9 +99,10 @@ Rectangle {
             }
             IconButton {
                 visible: bar.width > 560
+                objectName: "nextButton"
                 tip: qsTr("Next")
                 iconPath: Icons.next
-                enabled: bar.actions.isEnabled("playlist.next")
+                enabled: bar.playlist.currentIndex >= 0 && bar.playlist.currentIndex < bar.playlist.count - 1
                 onClicked: bar.actions.trigger("playlist.next")
             }
             Text {

@@ -19,6 +19,7 @@ Item {
             player: testPlayer
             shell: testShell
             actions: testActions
+            playlist: testPlaylist
         }
     }
 
@@ -81,6 +82,15 @@ Item {
             mouseClick(child("playlistButton"))
             compare(testShell.panel, ShellVm.Playlist)
             verify(child("playlistButton").checked)
+        }
+
+        function test_nextAndPreviousFollowTheFolder() {
+            tryCompare(testPlaylist, "currentIndex", 0)
+            verify(!child("previousButton").enabled)
+            verify(child("nextButton").enabled)
+            mouseClick(child("nextButton"))
+            tryCompare(testPlaylist, "currentIndex", 1)
+            verify(child("previousButton").enabled)
         }
 
         function test_withoutMediaTransportIsDisabled() {

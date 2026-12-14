@@ -57,6 +57,8 @@ bool InputController::eventFilter(QObject *watched, QEvent *event)
     std::optional<InputChord> chord;
     if (event->type() == QEvent::Wheel) {
         const auto *e = static_cast<const QWheelEvent *>(event);
+        if (m_wheelPassThrough && m_wheelPassThrough(e->position()))
+            return QObject::eventFilter(watched, event);
         m_wheelAccumulator += e->angleDelta().y();
         if (std::abs(m_wheelAccumulator) < kWheelStep)
             return true;

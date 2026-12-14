@@ -18,6 +18,7 @@ Window {
     required property ShellVm shell
     required property OsdVm osd
     required property ActionsVm actions
+    required property PlaylistVm playlist
     required property url source
     // > 0: open/close stress test, quits when done.
     required property int cycles
@@ -217,6 +218,7 @@ Window {
             player: root.player
             shell: root.shell
             actions: root.actions
+            playlist: root.playlist
             anchors {
                 left: parent.left
                 right: sidePanel.visible ? sidePanel.left : parent.right
@@ -230,6 +232,8 @@ Window {
 
         SidePanel {
             id: sidePanel
+            objectName: "sidePanel"
+            playlist: root.playlist
             player: root.player
             shell: root.shell
             actions: root.actions

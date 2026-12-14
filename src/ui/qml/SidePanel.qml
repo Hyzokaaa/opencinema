@@ -13,6 +13,7 @@ Rectangle {
     required property PlayerVm player
     required property ShellVm shell
     required property ActionsVm actions
+    required property PlaylistVm playlist
 
     readonly property bool showingSubtitles: shell.panel === ShellVm.Subtitles
 
@@ -103,54 +104,107 @@ Rectangle {
         }
         Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.line }
 
-        // Playlist page. The folder playlist arrives in E4; for now, what is playing.
+        // Playlist page: the files of the folder of what is playing.
         ColumnLayout {
             visible: !panel.showingSubtitles
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 0
 
-            Row_ {
-                visible: panel.player.hasMedia
+            ColumnLayout {
                 Layout.fillWidth: true
-                implicitHeight: 56
-                current: true
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 16
-                    anchors.rightMargin: 16
-                    spacing: 12
-                    SvgIcon { path: Icons.playFilled; filled: true; size: 16; color: Theme.accent }
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 2
-                        Text {
-                            Layout.fillWidth: true
-                            text: panel.player.title
-                            elide: Text.ElideMiddle
-                            color: Theme.text
-                            font.pixelSize: Theme.fontSize
-                            font.weight: Font.DemiBold
+                Layout.margins: 16
+                Layout.bottomMargin: 8
+                spacing: 2
+                visible: panel.playlist.count > 0
+                SectionTitle { text: qsTr("Same folder") }
+                Text {
+                    Layout.fillWidth: true
+                    text: panel.playlist.folderName + " · "
+                          + (panel.playlist.count === 1 ? qsTr("1 file") : qsTr("%1 files").arg(panel.playlist.count))
+                    elide: Text.ElideMiddle
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.smallFontSize
+                }
+            }
+
+            ListView {
+                id: list
+                objectName: "playlistView"
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                model: panel.playlist.items
+                currentIndex: panel.playlist.currentIndex
+                boundsBehavior: Flickable.StopAtBounds
+                highlightFollowsCurrentItem: false
+                onCurrentIndexChanged: if (currentIndex >= 0) positionViewAtIndex(currentIndex, ListView.Contain)
+
+                delegate: Row_ {
+                    id: entry
+                    required property var modelData
+                    required property int index
+                    width: ListView.view.width
+                    implicitHeight: modelData.current ? 56 : 44
+                    current: modelData.current
+                    TapHandler { onTapped: panel.actions.trigger("playlist.play", entry.index) }
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 16
+                        anchors.rightMargin: 16
+                        spacing: 12
+                        Item {
+                            implicitWidth: 24
+                            implicitHeight: 16
+                            SvgIcon {
+                                anchors.centerIn: parent
+                                visible: entry.current
+                                path: Icons.playFilled
+                                filled: true
+                                size: 16
+                                color: Theme.accent
+                            }
+                            Text {
+                                anchors.centerIn: parent
+                                visible: !entry.current
+                                text: entry.index + 1
+                                color: Theme.textMuted
+                                font.pixelSize: Theme.smallFontSize
+                                font.features: { "tnum": 1 }
+                            }
                         }
-                        Text {
-                            text: panel.player.paused ? qsTr("Paused") : qsTr("Playing")
-                            color: Theme.textDim
-                            font.pixelSize: Theme.smallFontSize
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            Text {
+                                Layout.fillWidth: true
+                                text: entry.modelData.name
+                                elide: Text.ElideMiddle
+                                color: Theme.text
+                                font.pixelSize: Theme.fontSize
+                                font.weight: entry.current ? Font.DemiBold : Font.Normal
+                            }
+                            Text {
+                                visible: entry.current
+                                text: panel.player.paused ? qsTr("Paused") : qsTr("Playing")
+                                color: Theme.textDim
+                                font.pixelSize: Theme.smallFontSize
+                            }
                         }
                     }
                 }
             }
+
             Text {
+                visible: panel.playlist.count === 0
                 Layout.fillWidth: true
                 Layout.margins: 16
-                text: panel.player.hasMedia
-                      ? qsTr("Other files in the same folder will be listed here.")
-                      : qsTr("Nothing is playing.")
+                text: qsTr("Open a video to list the other files in its folder.")
                 wrapMode: Text.WordWrap
                 color: Theme.textMuted
                 font.pixelSize: Theme.smallFontSize
             }
-            Item { Layout.fillHeight: true }
+            Item { visible: panel.playlist.count === 0; Layout.fillHeight: true }
         }
 
         // Subtitles page.

@@ -3,6 +3,7 @@
 
 #include "action_registry.h"
 #include "data_paths.h"
+#include "folder_playlist.h"
 #include "history_store.h"
 #include "actions_vm.h"
 #include "input_controller.h"
@@ -15,6 +16,7 @@
 #include "playback_actions.h"
 #include "player_preferences.h"
 #include "player_vm.h"
+#include "playlist_vm.h"
 #include "resume_service.h"
 #include "self_test.h"
 #include "settings_file.h"
@@ -27,6 +29,7 @@
 #include <QGuiApplication>
 #include <QLoggingCategory>
 #include <QQmlApplicationEngine>
+#include <QQuickItem>
 #include <QQuickWindow>
 #include <QUrl>
 #include <QtQml/qqmlextensionplugin.h>
@@ -160,7 +163,8 @@ int main(int argc, char **argv)
     oc::ResumeService resume(engineBackend, &history, &identifier, &settings, &osd);
     oc::PlaybackActions playbackActions(engineBackend, &osd);
     oc::ShellVm shell;
-    for (auto r : {playbackActions.registerInto(actions), shell.registerInto(actions)}) {
+    oc::FolderPlaylist playlist(engineBackend, &actions);
+    for (auto r : {playbackActions.registerInto(actions), shell.registerInto(actions), playlist.registerInto(actions)}) {
         if (!r) {
             qCCritical(lcApp).noquote() << "action setup:" << r.error().message;
             return 1;
@@ -172,6 +176,7 @@ int main(int argc, char **argv)
     oc::PlayerVm player(engineBackend);
     oc::OsdVm osdVm(&osd);
     oc::ActionsVm actionsVm(&actions, &keymap);
+    oc::PlaylistVm playlistVm(&playlist);
 
     QQmlApplicationEngine engine;
     engine.setInitialProperties({
@@ -179,6 +184,7 @@ int main(int argc, char **argv)
         {QStringLiteral("shell"), QVariant::fromValue(&shell)},
         {QStringLiteral("osd"), QVariant::fromValue(&osdVm)},
         {QStringLiteral("actions"), QVariant::fromValue(&actionsVm)},
+        {QStringLiteral("playlist"), QVariant::fromValue(&playlistVm)},
         {QStringLiteral("source"), source},
         {QStringLiteral("cycles"), parser.value(cyclesOpt).toInt()},
     });
@@ -188,7 +194,14 @@ int main(int argc, char **argv)
     if (engine.rootObjects().isEmpty())
         return 1;
     // All keyboard and mouse shortcuts go through one window-level filter.
-    engine.rootObjects().constFirst()->installEventFilter(&input);
+    QObject *window = engine.rootObjects().constFirst();
+    window->installEventFilter(&input);
+    // The side panel scrolls with the wheel; elsewhere the wheel is volume.
+    if (auto *panel = window->findChild<QQuickItem *>(QStringLiteral("sidePanel"))) {
+        input.setWheelPassThrough([panel](QPointF pos) {
+            return panel->isVisible() && panel->contains(panel->mapFromScene(pos));
+        });
+    }
 
     return QCoreApplication::exec();
 }

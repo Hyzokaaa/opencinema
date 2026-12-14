@@ -6,7 +6,9 @@
 #include "keymap.h"
 
 #include <QObject>
+#include <QPointF>
 
+#include <functional>
 #include <optional>
 
 class QEvent;
@@ -30,10 +32,15 @@ public:
 
     bool eventFilter(QObject *watched, QEvent *event) override;
 
+    // Wheel events at points where this returns true reach the UI instead
+    // (scrolling lists). Position in window coordinates.
+    void setWheelPassThrough(std::function<bool(QPointF)> passThrough) { m_wheelPassThrough = std::move(passThrough); }
+
 private:
     const Keymap *m_keymap;
     ActionRegistry *m_actions;
     int m_wheelAccumulator = 0;
+    std::function<bool(QPointF)> m_wheelPassThrough;
 };
 
 } // namespace oc
