@@ -25,3 +25,17 @@ oc_add_test(tst_ui_vm unit/tst_ui_vm.cpp oc_ui_vm)
 # Integration: real libmpv, headless.
 oc_add_test(tst_mpv_backend integration/tst_mpv_backend.cpp oc_backend_mpv)
 set_tests_properties(tst_mpv_backend PROPERTIES TIMEOUT 120)
+
+# QML components over the real view-models and the fake backend. Offscreen,
+# no display needed.
+qt_add_executable(tst_qml qml/tst_qml.cpp)
+target_link_libraries(tst_qml PRIVATE
+    Qt6::QuickTest Qt6::Qml Qt6::Quick
+    oc_test_fakes
+    oc_backend_mpv oc_backend_mpvplugin
+    oc_ui_vm oc_ui_vmplugin
+    oc_ui_qml oc_ui_qmlplugin
+)
+target_compile_definitions(tst_qml PRIVATE QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml")
+add_test(NAME tst_qml COMMAND tst_qml)
+set_tests_properties(tst_qml PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

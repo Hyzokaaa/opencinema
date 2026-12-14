@@ -21,7 +21,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
 option(OC_BUILD_TESTS "Build the test suite" ON)
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick OpenGL Test)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick OpenGL Test QuickTest)
 qt_standard_project_setup(REQUIRES 6.8)
 
 # libmpv: pkg-config on Linux/macOS; on Windows point MPV_DIR at an
