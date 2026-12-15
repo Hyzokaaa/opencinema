@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -14,7 +14,7 @@
 
 #include <optional>
 
-namespace oc {
+namespace ol {
 
 // What is remembered about one media file to pick up where it was left.
 struct PlaybackMemory
@@ -63,4 +63,4 @@ private:
     QThreadPool m_pool; // one long-lived thread owns the connection
 };
 
-} // namespace oc
+} // namespace ol

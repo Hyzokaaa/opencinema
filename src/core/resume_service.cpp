@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "resume_service.h"
@@ -14,9 +14,9 @@
 #include <algorithm>
 #include <cmath>
 
-Q_LOGGING_CATEGORY(lcResume, "oc.resume")
+Q_LOGGING_CATEGORY(lcResume, "ol.resume")
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -179,4 +179,4 @@ void ResumeService::forget()
     m_snapshot = {};
 }
 
-} // namespace oc
+} // namespace ol

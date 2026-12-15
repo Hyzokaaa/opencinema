@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -10,7 +10,7 @@
 #include <QObject>
 #include <QTimer>
 
-namespace oc {
+namespace ol {
 
 class ActionRegistry;
 class IPlayerBackend;
@@ -95,4 +95,4 @@ private:
     bool m_syncStarting = false;
 };
 
-} // namespace oc
+} // namespace ol

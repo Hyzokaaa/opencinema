@@ -1,10 +1,10 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick
 import QtTest
-import OpenCinema.Ui
-import OpenCinema.Vm
+import OpenLumiere.Ui
+import OpenLumiere.Vm
 
 Item {
     id: root
@@ -86,7 +86,7 @@ Item {
 
         function test_zzScreenshot() {
             if (fixture.shotsDir.length === 0)
-                skip("OC_QML_SHOTS not set")
+                skip("OL_QML_SHOTS not set")
             menu.popup(root, 40, 40)
             tryVerify(() => menu.opened)
             const subs = subMenu("Subtitles")

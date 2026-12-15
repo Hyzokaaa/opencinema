@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -7,7 +7,7 @@
 
 #include <QFuture>
 
-namespace oc {
+namespace ol {
 
 // Answers with whatever the test put in `answer`, and counts the requests.
 class FakeReleaseFeed final : public IReleaseFeed
@@ -21,11 +21,11 @@ public:
 
     static ReleaseInfo release(const QString &tag, bool prerelease = false)
     {
-        return {tag, QStringLiteral("https://github.com/Hyzokaaa/opencinema/releases/tag/") + tag, prerelease, false};
+        return {tag, QStringLiteral("https://github.com/Hyzokaaa/openlumiere/releases/tag/") + tag, prerelease, false};
     }
 
     Result<QList<ReleaseInfo>> answer = QList<ReleaseInfo>{};
     int requests = 0;
 };
 
-} // namespace oc
+} // namespace ol

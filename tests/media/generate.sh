@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+# SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Reference media for tst_media_suite: one-second clips covering the codecs,

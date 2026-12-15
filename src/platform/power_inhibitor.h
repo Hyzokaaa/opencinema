@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -9,10 +9,10 @@
 
 #include <memory>
 
-namespace oc {
+namespace ol {
 
 // The IPowerInhibitor of this operating system. `reason` is shown by
 // systems that list who keeps them awake.
 std::unique_ptr<IPowerInhibitor> createPowerInhibitor(const QString &reason);
 
-} // namespace oc
+} // namespace ol

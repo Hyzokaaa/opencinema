@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "stay_on_top.h"
@@ -6,16 +6,16 @@
 #include <QGuiApplication>
 #include <QWindow>
 
-#ifdef OC_HAVE_XCB
+#ifdef OL_HAVE_XCB
 #include <xcb/xcb.h>
 
 #include <cstdlib>
 #include <cstring>
 #endif
 
-namespace oc {
+namespace ol {
 
-#ifdef OC_HAVE_XCB
+#ifdef OL_HAVE_XCB
 namespace {
 
 xcb_atom_t atom(xcb_connection_t *c, const char *name)
@@ -73,7 +73,7 @@ void setStayOnTop(QWindow *window, bool on)
 {
     if (!window)
         return;
-#ifdef OC_HAVE_XCB
+#ifdef OL_HAVE_XCB
     if (askWindowManager(window, on)) {
         // Keep Qt's view in step without remapping the window.
         window->setProperty("_oc_onTop", on);
@@ -83,4 +83,4 @@ void setStayOnTop(QWindow *window, bool on)
     window->setFlag(Qt::WindowStaysOnTopHint, on);
 }
 
-} // namespace oc
+} // namespace ol

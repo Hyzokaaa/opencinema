@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -9,7 +9,7 @@
 #include <compare>
 #include <optional>
 
-namespace oc {
+namespace ol {
 
 // A release number, "0.1.0-beta.2" or "v1.2.0", ordered as Semantic
 // Versioning orders them: 0.1.0-beta.2 < 0.1.0-beta.10 < 0.1.0 < 0.1.1.
@@ -30,4 +30,4 @@ struct AppVersion
     friend bool operator==(const AppVersion &a, const AppVersion &b) { return (a <=> b) == 0; }
 };
 
-} // namespace oc
+} // namespace ol

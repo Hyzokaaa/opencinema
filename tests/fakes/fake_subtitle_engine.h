@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -10,7 +10,7 @@
 
 #include <memory>
 
-namespace oc {
+namespace ol {
 
 // In-memory ISubtitleEngine. Nothing happens by itself: tests drive the
 // search with the emit* helpers and settle downloads and syncs by hand.
@@ -73,4 +73,4 @@ private:
 
 SubtitleResult fakeResult(const QString &id, const QString &provider, int score);
 
-} // namespace oc
+} // namespace ol

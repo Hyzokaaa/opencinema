@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "player_vm.h"
@@ -10,7 +10,7 @@
 
 #include <algorithm>
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -182,4 +182,4 @@ void PlayerVm::setError(const QString &error)
     Q_EMIT errorChanged();
 }
 
-} // namespace oc
+} // namespace ol

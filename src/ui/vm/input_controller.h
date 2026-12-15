@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -14,7 +14,7 @@
 
 class QEvent;
 
-namespace oc {
+namespace ol {
 
 class ActionRegistry;
 
@@ -48,4 +48,4 @@ private:
     std::function<bool(QPointF, QEvent::Type)> m_clickArea;
 };
 
-} // namespace oc
+} // namespace ol

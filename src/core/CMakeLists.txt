@@ -1,8 +1,8 @@
-# SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+# SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 # Domain logic. QtCore (+ QtSql) only: no QtGui/QtQuick, no mpv.
-qt_add_library(oc_core STATIC
+qt_add_library(ol_core STATIC
     result.h
     media.h media.cpp
     player_state.h player_state.cpp
@@ -30,5 +30,5 @@ qt_add_library(oc_core STATIC
     subtitle_service.h subtitle_service.cpp
 )
 
-target_include_directories(oc_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(oc_core PUBLIC Qt6::Core Qt6::Sql)
+target_include_directories(ol_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(ol_core PUBLIC Qt6::Core Qt6::Sql)

@@ -1,10 +1,10 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
-import OpenCinema.Vm
+import OpenLumiere.Vm
 
 // Small card announcing a new version. It does not block the window, and
 // the checker keeps it away from a playing video. Escape is "Not now".
@@ -77,7 +77,7 @@ Rectangle {
                 Text {
                     objectName: "updateTitle"
                     Layout.fillWidth: true
-                    text: qsTr("OpenCinema %1 is available").arg(card.updates.version)
+                    text: qsTr("OpenLumière %1 is available").arg(card.updates.version)
                     wrapMode: Text.Wrap
                     color: Theme.text
                     font.pixelSize: 15

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -12,7 +12,7 @@
 #include <QStringList>
 #include <QVariantMap>
 
-namespace oc {
+namespace ol {
 
 // Current preference values, always valid against the schema. Knows the
 // settings.json format but not where the file lives (see SettingsFile).
@@ -53,4 +53,4 @@ private:
     QVariantMap m_values; // every schema key, always
 };
 
-} // namespace oc
+} // namespace ol

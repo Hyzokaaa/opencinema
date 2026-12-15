@@ -1,11 +1,11 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "keymap.h"
 
 #include <algorithm>
 
-namespace oc {
+namespace ol {
 
 Keymap Keymap::defaults()
 {
@@ -73,4 +73,4 @@ QList<std::pair<InputChord, Binding>> Keymap::bindingsFor(const QString &actionI
     return out;
 }
 
-} // namespace oc
+} // namespace ol

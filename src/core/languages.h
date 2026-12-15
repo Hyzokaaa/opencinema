@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -6,7 +6,7 @@
 #include <QLocale>
 #include <QStringList>
 
-namespace oc {
+namespace ol {
 
 class SettingsStore;
 
@@ -25,4 +25,4 @@ QString languageCode3(const QString &code);
 // in video files use, for the player's automatic track choice.
 QStringList trackLanguageTags(const QStringList &iso639_3);
 
-} // namespace oc
+} // namespace ol

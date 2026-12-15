@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -13,7 +13,7 @@
 
 #include <optional>
 
-namespace oc {
+namespace ol {
 
 class ActionRegistry;
 class IReleaseFeed;
@@ -21,7 +21,7 @@ class Osd;
 class PlayerState;
 class SettingsStore;
 
-// Tells when a newer OpenCinema is out; it never downloads or installs
+// Tells when a newer OpenLumière is out; it never downloads or installs
 // anything. Checks a little after start and once a day while open, unless
 // turned off in Options. Someone on a pre-release hears of pre-releases
 // too; someone on a final release only of final releases.
@@ -89,4 +89,4 @@ private:
     QTimer m_timer;
 };
 
-} // namespace oc
+} // namespace ol

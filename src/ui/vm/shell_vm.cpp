@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "shell_vm.h"
@@ -7,7 +7,7 @@
 
 #include <QCoreApplication>
 
-namespace oc {
+namespace ol {
 
 Result<void> ShellVm::registerInto(ActionRegistry &registry)
 {
@@ -91,4 +91,4 @@ void ShellVm::setStatsVisible(bool visible)
     Q_EMIT statsVisibleChanged();
 }
 
-} // namespace oc
+} // namespace ol

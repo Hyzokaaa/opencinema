@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "settings_store.h"
@@ -12,7 +12,7 @@
 #include <QLoggingCategory>
 #include <QJsonObject>
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -119,4 +119,4 @@ QByteArray SettingsStore::toJson() const
     return QJsonDocument(root).toJson(QJsonDocument::Indented);
 }
 
-} // namespace oc
+} // namespace ol

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "history_store.h"
@@ -15,9 +15,9 @@
 
 #include <memory>
 
-Q_LOGGING_CATEGORY(lcHistory, "oc.history")
+Q_LOGGING_CATEGORY(lcHistory, "ol.history")
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -155,7 +155,7 @@ Result<qint64> mediaId(QSqlDatabase &db, const MediaKey &key, const QString &loc
 HistoryStore::HistoryStore(QString path, QObject *parent)
     : QObject(parent)
     , m_path(std::move(path))
-    , m_connection(QStringLiteral("oc-history-") + QUuid::createUuid().toString(QUuid::WithoutBraces))
+    , m_connection(QStringLiteral("ol-history-") + QUuid::createUuid().toString(QUuid::WithoutBraces))
 {
     m_pool.setMaxThreadCount(1);
     m_pool.setExpiryTimeout(-1); // the thread, and its connection, live as long as the store
@@ -274,4 +274,4 @@ QFuture<Result<int>> HistoryStore::schemaVersion()
     return run<int>([](QSqlDatabase &db) { return userVersion(db); });
 }
 
-} // namespace oc
+} // namespace ol

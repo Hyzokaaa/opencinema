@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -7,7 +7,7 @@
 
 #include <QList>
 
-namespace oc {
+namespace ol {
 
 // Records what was asked of the system, in order.
 class FakePowerInhibitor final : public IPowerInhibitor
@@ -20,4 +20,4 @@ public:
     QList<Inhibition> calls;
 };
 
-} // namespace oc
+} // namespace ol

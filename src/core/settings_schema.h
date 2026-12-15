@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -13,7 +13,7 @@
 
 #include <optional>
 
-namespace oc {
+namespace ol {
 
 // Keys of the standard schema.
 namespace settings {
@@ -87,4 +87,4 @@ private:
     QList<SettingDef> m_defs;
 };
 
-} // namespace oc
+} // namespace ol

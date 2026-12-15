@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "data_paths.h"
@@ -8,7 +8,7 @@
 #include <QFileInfo>
 #include <QStandardPaths>
 
-namespace oc {
+namespace ol {
 
 bool isPortable()
 {
@@ -24,4 +24,4 @@ QString dataDirectory()
     return dir;
 }
 
-} // namespace oc
+} // namespace ol

@@ -1,11 +1,11 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
 
 #include <QString>
 
-namespace oc {
+namespace ol {
 
 // Where settings, history and logs live. Portable mode: a "portable.flag"
 // file next to the executable keeps everything in a "data" folder beside it
@@ -14,4 +14,4 @@ namespace oc {
 QString dataDirectory();
 bool isPortable();
 
-} // namespace oc
+} // namespace ol

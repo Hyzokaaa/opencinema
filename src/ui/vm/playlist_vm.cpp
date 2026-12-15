@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "playlist_vm.h"
@@ -8,7 +8,7 @@
 #include <QDir>
 #include <QFileInfo>
 
-namespace oc {
+namespace ol {
 
 PlaylistVm::PlaylistVm(FolderPlaylist *playlist, QObject *parent)
     : QObject(parent)
@@ -49,4 +49,4 @@ QString PlaylistVm::folderName() const
     return paths.isEmpty() ? QString() : QFileInfo(paths.first()).absoluteDir().dirName();
 }
 
-} // namespace oc
+} // namespace ol

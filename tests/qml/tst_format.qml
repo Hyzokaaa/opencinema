@@ -1,9 +1,9 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick
 import QtTest
-import "qrc:/qt/qml/OpenCinema/Ui/Format.js" as Format
+import "qrc:/qt/qml/OpenLumiere/Ui/Format.js" as Format
 
 TestCase {
     name: "Format"

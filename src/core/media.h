@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -7,7 +7,7 @@
 #include <QString>
 #include <QUrl>
 
-namespace oc {
+namespace ol {
 
 // What to play, as the engine understands it: a local path or any URL the
 // engine accepts (including non-standard ones like "av://lavfi:..." that
@@ -56,4 +56,4 @@ QString trackShortName(const Track &track);
 
 enum class SeekMode { Relative, Absolute, AbsolutePercent };
 
-} // namespace oc
+} // namespace ol

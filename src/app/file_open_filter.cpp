@@ -1,11 +1,11 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "file_open_filter.h"
 
 #include <QFileOpenEvent>
 
-namespace oc {
+namespace ol {
 
 void FileOpenFilter::setHandler(std::function<void(const QUrl &)> handler)
 {
@@ -26,4 +26,4 @@ bool FileOpenFilter::eventFilter(QObject *watched, QEvent *event)
     return true;
 }
 
-} // namespace oc
+} // namespace ol

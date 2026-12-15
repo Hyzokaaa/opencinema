@@ -1,12 +1,12 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Dialogs
 import QtQuick.Window
-import OpenCinema.Vm
-import OpenCinema.Video
+import OpenLumiere.Vm
+import OpenLumiere.Video
 
 // Player window (design D2). Windowed: the bar sits under the video and
 // stays, the panel beside it. Fullscreen: both float over the video and show
@@ -128,7 +128,7 @@ Window {
     minimumHeight: 300
     visible: true
     color: Theme.window
-    title: player.title.length > 0 ? player.title + " — OpenCinema" : "OpenCinema"
+    title: player.title.length > 0 ? player.title + " — OpenLumière" : "OpenLumière"
     // Maximized survives a trip through fullscreen.
     property bool wasMaximized: false
     visibility: shell.fullscreen ? Window.FullScreen : (wasMaximized ? Window.Maximized : Window.Windowed)
@@ -320,7 +320,7 @@ Window {
             anchors { left: parent.left; right: parent.right; top: parent.top }
             actions: root.actions
             shell: root.shell
-            title: root.player.title.length > 0 ? root.player.title : "OpenCinema"
+            title: root.player.title.length > 0 ? root.player.title : "OpenLumière"
             position: root.playlist.count > 1 && root.playlist.currentIndex >= 0
                       ? (root.playlist.currentIndex + 1) + " / " + root.playlist.count : ""
             stayOnTop: root.stayOnTop

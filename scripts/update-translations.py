@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+# SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Refresh i18n/opencinema_<lang>.ts from the sources, keeping translations.
+"""Refresh i18n/openlumiere_<lang>.ts from the sources, keeping translations.
 
 C++ texts come from lupdate (run inside the Flatpak SDK); QML texts from
 qsTr("...") calls, extracted here because the SDK's lupdate has no QML

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -10,7 +10,7 @@
 
 #include <optional>
 
-namespace oc {
+namespace ol {
 
 // A user input, independent of any GUI toolkit event class. Modifiers never
 // include Qt::KeypadModifier (macOS sets it on arrow keys).
@@ -56,4 +56,4 @@ private:
     QList<std::pair<InputChord, Binding>> m_bindings;
 };
 
-} // namespace oc
+} // namespace ol

@@ -1,8 +1,8 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // A tiny stand-in for the SubHunter engine (same protocol, see its
-// PROTOCOL.md) for OpenCinema's tests: no Python, no network.
+// PROTOCOL.md) for OpenLumière's tests: no Python, no network.
 // FAKE_ENGINE_MODE:
 //   normal           two providers, three results, downloads write a file
 //   crash-on-search  exits with code 3 on search.start

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "logging.h"
@@ -10,7 +10,7 @@
 
 #include <cstdio>
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -74,7 +74,7 @@ QString installLogging(const QString &dataDir)
 {
     const QString dir = dataDir + QStringLiteral("/logs");
     QDir().mkpath(dir);
-    const QString path = dir + QStringLiteral("/opencinema.log");
+    const QString path = dir + QStringLiteral("/openlumiere.log");
     rotate(path);
 
     auto *file = new QFile(path);
@@ -90,4 +90,4 @@ QString installLogging(const QString &dataDir)
     return file ? path : QString();
 }
 
-} // namespace oc
+} // namespace ol

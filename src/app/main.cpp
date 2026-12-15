@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "action_registry.h"
@@ -67,11 +67,11 @@
 #include <windows.h>
 #endif
 
-Q_IMPORT_QML_PLUGIN(OpenCinema_VideoPlugin)
-Q_IMPORT_QML_PLUGIN(OpenCinema_VmPlugin)
-Q_IMPORT_QML_PLUGIN(OpenCinema_UiPlugin)
+Q_IMPORT_QML_PLUGIN(OpenLumiere_VideoPlugin)
+Q_IMPORT_QML_PLUGIN(OpenLumiere_VmPlugin)
+Q_IMPORT_QML_PLUGIN(OpenLumiere_UiPlugin)
 
-Q_LOGGING_CATEGORY(lcApp, "oc.app")
+Q_LOGGING_CATEGORY(lcApp, "ol.app")
 
 namespace {
 
@@ -106,9 +106,9 @@ int main(int argc, char **argv)
 #ifdef Q_OS_WIN
     attachParentConsole();
 #endif
-    QCoreApplication::setApplicationName(QStringLiteral("OpenCinema"));
-    QCoreApplication::setApplicationVersion(QStringLiteral(OC_VERSION));
-    QCoreApplication::setOrganizationName(QStringLiteral("OpenCinema"));
+    QCoreApplication::setApplicationName(QStringLiteral("OpenLumiere"));
+    QCoreApplication::setApplicationVersion(QStringLiteral(OL_VERSION));
+    QCoreApplication::setOrganizationName(QStringLiteral("OpenLumiere"));
 
     // Self-test must work without a display (CI), so it never creates a
     // QGuiApplication.
@@ -130,19 +130,19 @@ int main(int argc, char **argv)
     QTranslator qtTranslator;
 
     // Files opened from Finder arrive as events, possibly before the window.
-    oc::FileOpenFilter fileOpen;
+    ol::FileOpenFilter fileOpen;
     if (!selfTest) {
         app->installEventFilter(&fileOpen);
-        QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/opencinema-256.png")));
+        QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/openlumiere-256.png")));
         // Matches the .desktop file: icon and grouping on Wayland and X11.
-        QGuiApplication::setDesktopFileName(QStringLiteral("io.github.hyzokaaa.OpenCinema"));
+        QGuiApplication::setDesktopFileName(QStringLiteral("io.github.hyzokaaa.OpenLumiere"));
     }
 
     // mpv refuses to start unless numbers are formatted the C way.
     std::setlocale(LC_NUMERIC, "C");
 
     QCommandLineParser parser;
-    parser.setApplicationDescription(QStringLiteral("OpenCinema video player"));
+    parser.setApplicationDescription(QStringLiteral("OpenLumière video player"));
     parser.addHelpOption();
     parser.addVersionOption();
     QCommandLineOption selfTestOpt(QStringLiteral("self-test"),
@@ -158,16 +158,16 @@ int main(int argc, char **argv)
     parser.process(*app);
 
     if (selfTest)
-        return oc::runSelfTest(15000);
+        return ol::runSelfTest(15000);
 
-    const QString dataDir = oc::dataDirectory();
-    const QString logFile = oc::installLogging(dataDir);
-    qCInfo(lcApp).noquote() << "OpenCinema" << QCoreApplication::applicationVersion() << "log:" << logFile
-                            << (oc::isPortable() ? "(portable)" : "");
+    const QString dataDir = ol::dataDirectory();
+    const QString logFile = ol::installLogging(dataDir);
+    qCInfo(lcApp).noquote() << "OpenLumière" << QCoreApplication::applicationVersion() << "log:" << logFile
+                            << (ol::isPortable() ? "(portable)" : "");
 
     // Small file, read once before any window exists.
-    oc::SettingsStore settings;
-    oc::SettingsFile settingsFile(&settings, dataDir + QStringLiteral("/settings.json"));
+    ol::SettingsStore settings;
+    ol::SettingsFile settingsFile(&settings, dataDir + QStringLiteral("/settings.json"));
     settingsFile.load();
 
     // UI language: the setting, else the system's; English when there is no
@@ -175,8 +175,8 @@ int main(int argc, char **argv)
     const auto applyLanguage = [&] {
         QCoreApplication::removeTranslator(&appTranslator);
         QCoreApplication::removeTranslator(&qtTranslator);
-        const QLocale locale = oc::interfaceLocale(settings);
-        if (appTranslator.load(locale, QStringLiteral("opencinema"), QStringLiteral("_"), QStringLiteral(":/i18n")))
+        const QLocale locale = ol::interfaceLocale(settings);
+        if (appTranslator.load(locale, QStringLiteral("openlumiere"), QStringLiteral("_"), QStringLiteral(":/i18n")))
             QCoreApplication::installTranslator(&appTranslator);
         // Qt's own texts (file dialog buttons…), where Qt ships them.
         if (qtTranslator.load(locale, QStringLiteral("qtbase"), QStringLiteral("_"),
@@ -193,44 +193,44 @@ int main(int argc, char **argv)
                                      QUrl::AssumeLocalFile);
 
     // Composition root: the only place that knows every concrete type.
-    oc::MpvBackend::Options backendOptions;
+    ol::MpvBackend::Options backendOptions;
     backendOptions.hwdec = parser.isSet(hwdecOpt) ? parser.value(hwdecOpt)
-                                                  : settings.stringValue(oc::settings::kHwdec);
-    // OC_MPV_LOG_LEVEL=v (or debug) for diagnostics.
-    backendOptions.logLevel = qEnvironmentVariable("OC_MPV_LOG_LEVEL", QStringLiteral("warn")).toUtf8();
-    auto backend = oc::MpvBackend::create(backendOptions);
+                                                  : settings.stringValue(ol::settings::kHwdec);
+    // OL_MPV_LOG_LEVEL=v (or debug) for diagnostics.
+    backendOptions.logLevel = qEnvironmentVariable("OL_MPV_LOG_LEVEL", QStringLiteral("warn")).toUtf8();
+    auto backend = ol::MpvBackend::create(backendOptions);
     if (!backend) {
         qCCritical(lcApp).noquote() << "cannot start the playback engine:" << backend.error().message;
         return 1;
     }
-    oc::IPlayerBackend *engineBackend = backend->get();
+    ol::IPlayerBackend *engineBackend = backend->get();
 
-    oc::PlayerPreferences preferences(&settings, engineBackend);
-    oc::ActionRegistry actions;
-    oc::Osd osd;
-    oc::MediaIdentifier identifier;
-    oc::HistoryStore history(dataDir + QStringLiteral("/history.sqlite"));
-    oc::ResumeService resume(engineBackend, &history, &identifier, &settings, &osd);
-    oc::PlaybackActions playbackActions(engineBackend, &osd);
-    oc::ShellVm shell;
-    oc::FolderPlaylist playlist(engineBackend, &actions);
+    ol::PlayerPreferences preferences(&settings, engineBackend);
+    ol::ActionRegistry actions;
+    ol::Osd osd;
+    ol::MediaIdentifier identifier;
+    ol::HistoryStore history(dataDir + QStringLiteral("/history.sqlite"));
+    ol::ResumeService resume(engineBackend, &history, &identifier, &settings, &osd);
+    ol::PlaybackActions playbackActions(engineBackend, &osd);
+    ol::ShellVm shell;
+    ol::FolderPlaylist playlist(engineBackend, &actions);
     // No sleep and no screen blanking while something plays.
-    const auto powerInhibitor = oc::createPowerInhibitor(QStringLiteral("Playing a video"));
-    oc::SleepGuard sleepGuard(engineBackend->state(), powerInhibitor.get());
+    const auto powerInhibitor = ol::createPowerInhibitor(QStringLiteral("Playing a video"));
+    ol::SleepGuard sleepGuard(engineBackend->state(), powerInhibitor.get());
     // Says when a newer version is out; never installs anything.
-    const auto releaseFeed = oc::createReleaseFeed();
-    oc::UpdateChecker updates(releaseFeed.get(), &settings, &osd, engineBackend->state(),
+    const auto releaseFeed = ol::createReleaseFeed();
+    ol::UpdateChecker updates(releaseFeed.get(), &settings, &osd, engineBackend->state(),
                              QCoreApplication::applicationVersion());
-    QObject::connect(&updates, &oc::UpdateChecker::openPageRequested, app.get(),
+    QObject::connect(&updates, &ol::UpdateChecker::openPageRequested, app.get(),
                      [](const QString &url) { QDesktopServices::openUrl(QUrl(url)); });
-    auto engineCommand = oc::findSubtitleEngine();
+    auto engineCommand = ol::findSubtitleEngine();
     // The engine's logs and caches live with ours (and stay writable in a
     // sandbox), apart from a standalone SubHunter's ~/.subhunter.
     if (engineCommand)
         engineCommand->environment << QStringLiteral("SUBHUNTER_DATA_DIR=") + dataDir + QStringLiteral("/subhunter");
     qCInfo(lcApp).noquote() << "subtitle engine:" << (engineCommand ? engineCommand->program : QStringLiteral("none"));
-    oc::EngineClient subtitleEngine(engineCommand);
-    oc::SubtitleService subtitleService(&subtitleEngine, engineBackend, &settings, &osd,
+    ol::EngineClient subtitleEngine(engineCommand);
+    ol::SubtitleService subtitleService(&subtitleEngine, engineBackend, &settings, &osd,
                                         dataDir + QStringLiteral("/subtitles"));
     for (auto r : {playbackActions.registerInto(actions), shell.registerInto(actions), playlist.registerInto(actions),
                    subtitleService.registerInto(actions), settings.registerInto(actions),
@@ -240,16 +240,16 @@ int main(int argc, char **argv)
             return 1;
         }
     }
-    const oc::Keymap keymap = oc::Keymap::defaults();
-    oc::InputController input(&keymap, &actions);
+    const ol::Keymap keymap = ol::Keymap::defaults();
+    ol::InputController input(&keymap, &actions);
 
-    oc::PlayerVm player(engineBackend);
-    oc::OsdVm osdVm(&osd);
-    oc::ActionsVm actionsVm(&actions, &keymap);
-    oc::PlaylistVm playlistVm(&playlist);
-    oc::SubtitlesVm subtitlesVm(&subtitleService);
-    oc::SettingsVm settingsVm(&settings, oc::SettingsSchema::standard());
-    oc::UpdatesVm updatesVm(&updates);
+    ol::PlayerVm player(engineBackend);
+    ol::OsdVm osdVm(&osd);
+    ol::ActionsVm actionsVm(&actions, &keymap);
+    ol::PlaylistVm playlistVm(&playlist);
+    ol::SubtitlesVm subtitlesVm(&subtitleService);
+    ol::SettingsVm settingsVm(&settings, ol::SettingsSchema::standard());
+    ol::UpdatesVm updatesVm(&updates);
 
     QQmlApplicationEngine engine;
     engine.setInitialProperties({
@@ -266,8 +266,8 @@ int main(int argc, char **argv)
     });
     // Language changes show at once: QML retranslates its qsTr texts, and
     // the view-models refresh what they read from C++.
-    QObject::connect(&settings, &oc::SettingsStore::changed, &engine, [&](const QString &key) {
-        if (key != oc::settings::kUiLanguage)
+    QObject::connect(&settings, &ol::SettingsStore::changed, &engine, [&](const QString &key) {
+        if (key != ol::settings::kUiLanguage)
             return;
         applyLanguage();
         engine.retranslate();
@@ -276,7 +276,7 @@ int main(int argc, char **argv)
     });
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, app.get(),
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
-    engine.loadFromModule("OpenCinema.Ui", "Main");
+    engine.loadFromModule("OpenLumiere.Ui", "Main");
     if (engine.rootObjects().isEmpty())
         return 1;
     // All keyboard and mouse shortcuts go through one window-level filter.
@@ -286,12 +286,12 @@ int main(int argc, char **argv)
     // "Stay on top": the window decides when (setting, playing, dialogs open),
     // the platform code how.
     if (auto *quickWindow = qobject_cast<QWindow *>(window))
-        new oc::StayOnTopWatcher(quickWindow); // owned by the window
+        new ol::StayOnTopWatcher(quickWindow); // owned by the window
     // Not with --cycles: stress runs stay offline.
     if (parser.value(cyclesOpt).toInt() == 0)
         updates.start();
     // No file given: bring back the last one, paused where it was left.
-    oc::LastSession lastSession(&history, &settings, &actions);
+    ol::LastSession lastSession(&history, &settings, &actions);
     if (source.isEmpty() && parser.value(cyclesOpt).toInt() == 0)
         lastSession.restore();
     // Double click pauses on the video; on the title bar it maximizes.

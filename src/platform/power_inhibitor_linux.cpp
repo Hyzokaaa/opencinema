@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "power_inhibitor.h"
@@ -12,11 +12,11 @@
 #include <QObject>
 #include <QVariantMap>
 
-namespace oc {
+namespace ol {
 
 namespace {
 
-Q_LOGGING_CATEGORY(lcPower, "oc.power")
+Q_LOGGING_CATEGORY(lcPower, "ol.power")
 
 const QString kPortalService = QStringLiteral("org.freedesktop.portal.Desktop");
 const QString kPortalPath = QStringLiteral("/org/freedesktop/portal/desktop");
@@ -87,7 +87,7 @@ private:
         // one thing a desktop without the portal reliably honours.
         QDBusMessage call = QDBusMessage::createMethodCall(kScreenSaverService, kScreenSaverPath,
                                                            kScreenSaverService, QStringLiteral("Inhibit"));
-        call << QStringLiteral("OpenCinema") << m_reason;
+        call << QStringLiteral("OpenLumière") << m_reason;
         watch(call, [this, inhibition](QDBusPendingCallWatcher *w) {
             QDBusPendingReply<uint> reply = *w;
             if (reply.isError()) {
@@ -157,4 +157,4 @@ std::unique_ptr<IPowerInhibitor> createPowerInhibitor(const QString &reason)
     return std::make_unique<DBusPowerInhibitor>(reason);
 }
 
-} // namespace oc
+} // namespace ol

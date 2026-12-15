@@ -1,9 +1,9 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "fake_subtitle_engine.h"
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -97,4 +97,4 @@ void FakeSubtitleEngine::finishSync(SyncOutcome outcome, const QString &error)
                         outcome == SyncOutcome::Synced ? m_syncOutput : QString(), error);
 }
 
-} // namespace oc
+} // namespace ol

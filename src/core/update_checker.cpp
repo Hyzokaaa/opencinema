@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "update_checker.h"
@@ -12,14 +12,14 @@
 #include <QFuture>
 #include <QLoggingCategory>
 
-Q_LOGGING_CATEGORY(lcUpdates, "oc.updates")
+Q_LOGGING_CATEGORY(lcUpdates, "ol.updates")
 
-namespace oc {
+namespace ol {
 
 namespace {
 
 // Only pages of the project's own releases are ever opened.
-const QString kPagePrefix = QStringLiteral("https://github.com/Hyzokaaa/opencinema/releases/");
+const QString kPagePrefix = QStringLiteral("https://github.com/Hyzokaaa/openlumiere/releases/");
 
 } // namespace
 
@@ -123,7 +123,7 @@ void UpdateChecker::check(bool manual)
             qCInfo(lcUpdates) << "up to date";
             setAvailable(std::nullopt, {});
             if (manual)
-                m_osd->show(tr("OpenCinema is up to date"));
+                m_osd->show(tr("OpenLumière is up to date"));
             return;
         }
         const QString version = pick->version.toString();
@@ -185,4 +185,4 @@ Result<void> UpdateChecker::registerInto(ActionRegistry &registry)
     return {};
 }
 
-} // namespace oc
+} // namespace ol

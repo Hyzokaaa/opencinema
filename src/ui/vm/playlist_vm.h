@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -8,7 +8,7 @@
 #include <QVariantList>
 #include <QtQmlIntegration/qqmlintegration.h>
 
-namespace oc {
+namespace ol {
 
 class FolderPlaylist;
 
@@ -42,4 +42,4 @@ private:
     FolderPlaylist *m_playlist;
 };
 
-} // namespace oc
+} // namespace ol

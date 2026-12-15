@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "last_session.h"
@@ -9,7 +9,7 @@
 
 #include <QVariantMap>
 
-namespace oc {
+namespace ol {
 
 LastSession::LastSession(HistoryStore *history, SettingsStore *settings, ActionRegistry *actions, QObject *parent)
     : QObject(parent)
@@ -36,4 +36,4 @@ void LastSession::restore()
     });
 }
 
-} // namespace oc
+} // namespace ol

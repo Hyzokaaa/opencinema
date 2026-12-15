@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "settings_schema.h"
@@ -9,7 +9,7 @@
 
 #include <algorithm>
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -106,9 +106,9 @@ const SettingsSchema &SettingsSchema::standard()
             .choices = {QStringLiteral("app"), QStringLiteral("system")},
             .category = QStringLiteral("interface"),
             .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Window title bar")),
-            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "OpenCinema's own bar, which hides while you watch, or the one of your desktop.")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "OpenLumière's own bar, which hides while you watch, or the one of your desktop.")),
             .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "title bar, window frame, decorations, borders, minimize, maximize, close")),
-            .choiceTitles = {QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "OpenCinema")),
+            .choiceTitles = {QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "OpenLumière")),
                              QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "System"))},
             .restartRequired = true,
         },
@@ -127,7 +127,7 @@ const SettingsSchema &SettingsSchema::standard()
             .defaultValue = true,
             .category = QStringLiteral("playback"),
             .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Open the last video on start")),
-            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Starting OpenCinema without a file brings back the last video, paused where you left it.")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Starting OpenLumière without a file brings back the last video, paused where you left it.")),
             .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "start, startup, last video, reopen, session, restore")),
         },
         {
@@ -171,7 +171,7 @@ const SettingsSchema &SettingsSchema::standard()
             .defaultValue = true,
             .category = QStringLiteral("updates"),
             .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Tell me about new versions")),
-            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Once a day OpenCinema looks at the list of published versions and tells you when there is a newer one. Nothing about you is sent, and nothing is installed without you.")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Once a day OpenLumière looks at the list of published versions and tells you when there is a newer one. Nothing about you is sent, and nothing is installed without you.")),
             .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "update, updates, new version, upgrade, check, release, download")),
         },
         {
@@ -264,4 +264,4 @@ Result<QVariant> SettingsSchema::validate(const QString &key, const QVariant &va
     return converted;
 }
 
-} // namespace oc
+} // namespace ol

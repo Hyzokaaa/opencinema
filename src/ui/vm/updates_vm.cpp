@@ -1,11 +1,11 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "updates_vm.h"
 
 #include "update_checker.h"
 
-namespace oc {
+namespace ol {
 
 UpdatesVm::UpdatesVm(const UpdateChecker *checker, QObject *parent)
     : QObject(parent)
@@ -29,4 +29,4 @@ bool UpdatesVm::promptVisible() const
     return m_checker->promptVisible();
 }
 
-} // namespace oc
+} // namespace ol

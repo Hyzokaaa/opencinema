@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "settings_file.h"
@@ -11,9 +11,9 @@
 #include <QLoggingCategory>
 #include <QSaveFile>
 
-Q_LOGGING_CATEGORY(lcSettings, "oc.settings")
+Q_LOGGING_CATEGORY(lcSettings, "ol.settings")
 
-namespace oc {
+namespace ol {
 
 SettingsFile::SettingsFile(SettingsStore *store, QString path, QObject *parent)
     : QObject(parent)
@@ -76,4 +76,4 @@ void SettingsFile::scheduleSave()
     m_saveTimer.start();
 }
 
-} // namespace oc
+} // namespace ol

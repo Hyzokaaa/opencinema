@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "media_identifier.h"
@@ -7,7 +7,7 @@
 #include <QPromise>
 #include <QtEndian>
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -83,4 +83,4 @@ QFuture<Result<MediaKey>> MediaIdentifier::identify(const QString &location)
     return future;
 }
 
-} // namespace oc
+} // namespace ol

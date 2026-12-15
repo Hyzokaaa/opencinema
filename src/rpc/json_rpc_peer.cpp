@@ -1,11 +1,11 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "json_rpc_peer.h"
 
 #include <QJsonDocument>
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -114,4 +114,4 @@ void JsonRpcPeer::handleLine(const QByteArray &line)
     promise->finish();
 }
 
-} // namespace oc
+} // namespace ol

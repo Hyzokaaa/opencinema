@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "fake_player_backend.h"
@@ -9,7 +9,7 @@
 
 #include <algorithm>
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -142,4 +142,4 @@ void FakePlayerBackend::advance(double seconds)
         Q_EMIT endOfFile();
 }
 
-} // namespace oc
+} // namespace ol

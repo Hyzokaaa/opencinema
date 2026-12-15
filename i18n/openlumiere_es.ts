@@ -1,63 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" language="en_GB">
+<TS version="2.1" language="es">
   <context>
     <name>Languages</name>
     <message>
       <source>Arabic</source>
-      <translation>Arabic</translation>
+      <translation>Árabe</translation>
     </message>
     <message>
       <source>Basque</source>
-      <translation>Basque</translation>
+      <translation>Euskera</translation>
     </message>
     <message>
       <source>Catalan</source>
-      <translation>Catalan</translation>
+      <translation>Catalán</translation>
     </message>
     <message>
       <source>Chinese</source>
-      <translation>Chinese</translation>
+      <translation>Chino</translation>
     </message>
     <message>
       <source>Czech</source>
-      <translation>Czech</translation>
+      <translation>Checo</translation>
     </message>
     <message>
       <source>Danish</source>
-      <translation>Danish</translation>
+      <translation>Danés</translation>
     </message>
     <message>
       <source>Dutch</source>
-      <translation>Dutch</translation>
+      <translation>Neerlandés</translation>
     </message>
     <message>
       <source>English</source>
-      <translation>English</translation>
+      <translation>Inglés</translation>
     </message>
     <message>
       <source>Finnish</source>
-      <translation>Finnish</translation>
+      <translation>Finés</translation>
     </message>
     <message>
       <source>French</source>
-      <translation>French</translation>
+      <translation>Francés</translation>
     </message>
     <message>
       <source>Galician</source>
-      <translation>Galician</translation>
+      <translation>Gallego</translation>
     </message>
     <message>
       <source>German</source>
-      <translation>German</translation>
+      <translation>Alemán</translation>
     </message>
     <message>
       <source>Greek</source>
-      <translation>Greek</translation>
+      <translation>Griego</translation>
     </message>
     <message>
       <source>Hebrew</source>
-      <translation>Hebrew</translation>
+      <translation>Hebreo</translation>
     </message>
     <message>
       <source>Hindi</source>
@@ -65,94 +65,94 @@
     </message>
     <message>
       <source>Hungarian</source>
-      <translation>Hungarian</translation>
+      <translation>Húngaro</translation>
     </message>
     <message>
       <source>Indonesian</source>
-      <translation>Indonesian</translation>
+      <translation>Indonesio</translation>
     </message>
     <message>
       <source>Italian</source>
-      <translation>Italian</translation>
+      <translation>Italiano</translation>
     </message>
     <message>
       <source>Japanese</source>
-      <translation>Japanese</translation>
+      <translation>Japonés</translation>
     </message>
     <message>
       <source>Korean</source>
-      <translation>Korean</translation>
+      <translation>Coreano</translation>
     </message>
     <message>
       <source>Polish</source>
-      <translation>Polish</translation>
+      <translation>Polaco</translation>
     </message>
     <message>
       <source>Portuguese</source>
-      <translation>Portuguese</translation>
+      <translation>Portugués</translation>
     </message>
     <message>
       <source>Romanian</source>
-      <translation>Romanian</translation>
+      <translation>Rumano</translation>
     </message>
     <message>
       <source>Russian</source>
-      <translation>Russian</translation>
+      <translation>Ruso</translation>
     </message>
     <message>
       <source>Spanish</source>
-      <translation>Spanish</translation>
+      <translation>Español</translation>
     </message>
     <message>
       <source>Swedish</source>
-      <translation>Swedish</translation>
+      <translation>Sueco</translation>
     </message>
     <message>
       <source>Thai</source>
-      <translation>Thai</translation>
+      <translation>Tailandés</translation>
     </message>
     <message>
       <source>Turkish</source>
-      <translation>Turkish</translation>
+      <translation>Turco</translation>
     </message>
     <message>
       <source>Ukrainian</source>
-      <translation>Ukrainian</translation>
+      <translation>Ucraniano</translation>
     </message>
     <message>
       <source>Vietnamese</source>
-      <translation>Vietnamese</translation>
+      <translation>Vietnamita</translation>
     </message>
   </context>
   <context>
     <name>SettingsSchema</name>
     <message>
       <source>Language</source>
-      <translation>Language</translation>
+      <translation>Idioma</translation>
     </message>
     <message>
       <source>Language of menus, buttons and messages.</source>
-      <translation>Language of menus, buttons and messages.</translation>
+      <translation>Idioma de los menús, botones y mensajes.</translation>
     </message>
     <message>
       <source>language, translation, interface language, locale</source>
-      <translation>language, translation, interface language, locale</translation>
+      <translation>idioma, lengua, lenguaje, traducción, idioma de la interfaz, español, inglés</translation>
     </message>
     <message>
       <source>Same as the system</source>
-      <translation>Same as the system</translation>
+      <translation>El del sistema</translation>
     </message>
     <message>
       <source>Stay on top</source>
-      <translation>Stay on top</translation>
+      <translation>Siempre encima</translation>
     </message>
     <message>
       <source>Keep the player above other windows.</source>
-      <translation>Keep the player above other windows.</translation>
+      <translation>Mantiene el reproductor por encima de las demás ventanas.</translation>
     </message>
     <message>
       <source>on top, always on top, pin, float, above other windows, topmost</source>
-      <translation>on top, always on top, pin, float, above other windows, topmost</translation>
+      <translation>encima, siempre encima, primer plano, siempre en primer plano, fijar, flotante, sobre otras ventanas</translation>
     </message>
     <message>
       <source>Normal</source>
@@ -160,143 +160,143 @@
     </message>
     <message>
       <source>While playing</source>
-      <translation>While playing</translation>
+      <translation>Mientras reproduce</translation>
     </message>
     <message>
       <source>Always</source>
-      <translation>Always</translation>
+      <translation>Siempre</translation>
     </message>
     <message>
       <source>Window title bar</source>
-      <translation>Window title bar</translation>
+      <translation>Barra de la ventana</translation>
     </message>
     <message>
-      <source>OpenCinema's own bar, which hides while you watch, or the one of your desktop.</source>
-      <translation>OpenCinema's own bar, which hides while you watch, or the one of your desktop.</translation>
+      <source>OpenLumière's own bar, which hides while you watch, or the one of your desktop.</source>
+      <translation>La barra de OpenLumière, que se oculta mientras ves, o la de tu escritorio.</translation>
     </message>
     <message>
       <source>title bar, window frame, decorations, borders, minimize, maximize, close</source>
-      <translation>title bar, window frame, decorations, borders, minimise, maximise, minimize, maximize, close</translation>
+      <translation>barra de título, barra superior, marco de la ventana, decoraciones, bordes, minimizar, maximizar, cerrar</translation>
     </message>
     <message>
-      <source>OpenCinema</source>
-      <translation>OpenCinema</translation>
+      <source>OpenLumière</source>
+      <translation>OpenLumière</translation>
     </message>
     <message>
       <source>System</source>
-      <translation>System</translation>
+      <translation>Sistema</translation>
     </message>
     <message>
       <source>Resume where you left off</source>
-      <translation>Resume where you left off</translation>
+      <translation>Continuar donde lo dejaste</translation>
     </message>
     <message>
       <source>Opening a video you started continues from the same point, with the same audio and subtitles.</source>
-      <translation>Opening a video you started continues from the same point, with the same audio and subtitles.</translation>
+      <translation>Al abrir un vídeo que ya empezaste, sigue en el mismo punto, con el mismo audio y subtítulos.</translation>
     </message>
     <message>
       <source>resume, continue, remember position, last position, history</source>
-      <translation>resume, continue, remember position, last position, history</translation>
+      <translation>continuar, reanudar, seguir viendo, recordar posición, última posición, historial</translation>
     </message>
     <message>
       <source>Open the last video on start</source>
-      <translation>Open the last video on start</translation>
+      <translation>Abrir el último vídeo al iniciar</translation>
     </message>
     <message>
-      <source>Starting OpenCinema without a file brings back the last video, paused where you left it.</source>
-      <translation>Starting OpenCinema without a file brings back the last video, paused where you left it.</translation>
+      <source>Starting OpenLumière without a file brings back the last video, paused where you left it.</source>
+      <translation>Al abrir OpenLumière sin un archivo, vuelve el último vídeo, en pausa donde lo dejaste.</translation>
     </message>
     <message>
       <source>start, startup, last video, reopen, session, restore</source>
-      <translation>start, startup, last video, reopen, session, restore</translation>
+      <translation>inicio, arranque, último vídeo, reabrir, sesión, restaurar, al abrir</translation>
     </message>
     <message>
       <source>Subtitle language</source>
-      <translation>Subtitle language</translation>
+      <translation>Idioma de subtítulos</translation>
     </message>
     <message>
       <source>Used to pick a subtitle track in the file and to search online.</source>
-      <translation>Used to pick a subtitle track in the file and to search online.</translation>
+      <translation>Se usa para elegir la pista de subtítulos del archivo y para buscar en línea.</translation>
     </message>
     <message>
       <source>subtitles, language, captions, search, preferred</source>
-      <translation>subtitles, language, captions, search, preferred</translation>
+      <translation>subtítulos, idioma, leyendas, buscar, preferido</translation>
     </message>
     <message>
       <source>Same as the interface</source>
-      <translation>Same as the interface</translation>
+      <translation>Igual que la interfaz</translation>
     </message>
     <message>
       <source>Second subtitle language</source>
-      <translation>Second subtitle language</translation>
+      <translation>Segundo idioma de subtítulos</translation>
     </message>
     <message>
       <source>When there are none in the first one.</source>
-      <translation>When there are none in the first one.</translation>
+      <translation>Cuando no los hay en el primero.</translation>
     </message>
     <message>
       <source>subtitles, language, captions, fallback, second, alternative</source>
-      <translation>subtitles, language, captions, fallback, second, alternative</translation>
+      <translation>subtítulos, idioma, segundo, alternativo, otro idioma, respaldo</translation>
     </message>
     <message>
       <source>None</source>
-      <translation>None</translation>
+      <translation>Ninguno</translation>
     </message>
     <message>
       <source>Hardware decoding</source>
-      <translation>Hardware decoding</translation>
+      <translation>Decodificación por hardware</translation>
     </message>
     <message>
       <source>Let the graphics card decode video: smoother and lighter on the battery. Turn it off if the picture looks wrong.</source>
-      <translation>Let the graphics card decode video: smoother and lighter on the battery. Turn it off if the picture looks wrong.</translation>
+      <translation>La tarjeta gráfica decodifica el vídeo: va más fluido y gasta menos batería. Desactívalo si la imagen se ve mal.</translation>
     </message>
     <message>
       <source>hardware, gpu, graphics card, acceleration, decoding, performance, battery</source>
-      <translation>hardware, gpu, graphics card, acceleration, decoding, performance, battery</translation>
+      <translation>hardware, gpu, tarjeta gráfica, aceleración, decodificación, rendimiento, batería</translation>
     </message>
     <message>
       <source>Automatic (safe)</source>
-      <translation>Automatic (safe)</translation>
+      <translation>Automática (segura)</translation>
     </message>
     <message>
       <source>Automatic (all)</source>
-      <translation>Automatic (all)</translation>
+      <translation>Automática (todas)</translation>
     </message>
     <message>
       <source>Off</source>
-      <translation>Off</translation>
+      <translation>Desactivada</translation>
     </message>
     <message>
       <source>Tell me about new versions</source>
-      <translation>Tell me about new versions</translation>
+      <translation>Avisarme de versiones nuevas</translation>
     </message>
     <message>
-      <source>Once a day OpenCinema looks at the list of published versions and tells you when there is a newer one. Nothing about you is sent, and nothing is installed without you.</source>
-      <translation>Once a day OpenCinema looks at the list of published versions and tells you when there is a newer one. Nothing about you is sent, and nothing is installed without you.</translation>
+      <source>Once a day OpenLumière looks at the list of published versions and tells you when there is a newer one. Nothing about you is sent, and nothing is installed without you.</source>
+      <translation>Una vez al día OpenLumière mira la lista de versiones publicadas y te avisa cuando hay una más nueva. No envía ningún dato tuyo y nunca instala nada por su cuenta.</translation>
     </message>
     <message>
       <source>update, updates, new version, upgrade, check, release, download</source>
-      <translation>update, updates, new version, upgrade, check, release, download</translation>
+      <translation>actualizar, actualización, actualizaciones, versión nueva, nueva versión, comprobar, buscar, descargar</translation>
     </message>
     <message>
       <source>Volume</source>
-      <translation>Volume</translation>
+      <translation>Volumen</translation>
     </message>
     <message>
       <source>Interface</source>
-      <translation>Interface</translation>
+      <translation>Interfaz</translation>
     </message>
     <message>
       <source>Playback</source>
-      <translation>Playback</translation>
+      <translation>Reproducción</translation>
     </message>
     <message>
       <source>Subtitles</source>
-      <translation>Subtitles</translation>
+      <translation>Subtítulos</translation>
     </message>
     <message>
       <source>Video</source>
-      <translation>Video</translation>
+      <translation>Vídeo</translation>
     </message>
     <message>
       <source>Audio</source>
@@ -304,145 +304,145 @@
     </message>
     <message>
       <source>Updates</source>
-      <translation>Updates</translation>
+      <translation>Actualizaciones</translation>
     </message>
   </context>
   <context>
-    <name>oc::FolderPlaylist</name>
+    <name>ol::FolderPlaylist</name>
     <message>
       <source>Next file</source>
-      <translation>Next file</translation>
+      <translation>Archivo siguiente</translation>
     </message>
     <message>
       <source>Previous file</source>
-      <translation>Previous file</translation>
+      <translation>Archivo anterior</translation>
     </message>
     <message>
       <source>Play from the list</source>
-      <translation>Play from the list</translation>
+      <translation>Reproducir de la lista</translation>
     </message>
   </context>
   <context>
-    <name>oc::PlaybackActions</name>
+    <name>ol::PlaybackActions</name>
     <message>
       <source>Open</source>
-      <translation>Open</translation>
+      <translation>Abrir</translation>
     </message>
     <message>
       <source>Play/Pause or open</source>
-      <translation>Play/Pause or open</translation>
+      <translation>Reproducir/Pausa o abrir</translation>
     </message>
     <message>
       <source>Play/Pause</source>
-      <translation>Play/Pause</translation>
+      <translation>Reproducir/Pausa</translation>
     </message>
     <message>
       <source>Paused</source>
-      <translation>Paused</translation>
+      <translation>En pausa</translation>
     </message>
     <message>
       <source>Playing</source>
-      <translation>Playing</translation>
+      <translation>Reproduciendo</translation>
     </message>
     <message>
       <source>Pause</source>
-      <translation>Pause</translation>
+      <translation>Pausar</translation>
     </message>
     <message>
       <source>Seek</source>
-      <translation>Seek</translation>
+      <translation>Saltar</translation>
     </message>
     <message>
       <source>Go to time</source>
-      <translation>Go to time</translation>
+      <translation>Ir a un momento</translation>
     </message>
     <message>
       <source>Stop</source>
-      <translation>Stop</translation>
+      <translation>Detener</translation>
     </message>
     <message>
       <source>Change speed</source>
-      <translation>Change speed</translation>
+      <translation>Cambiar la velocidad</translation>
     </message>
     <message>
       <source>Normal speed</source>
-      <translation>Normal speed</translation>
+      <translation>Velocidad normal</translation>
     </message>
     <message>
       <source>Speed</source>
-      <translation>Speed</translation>
+      <translation>Velocidad</translation>
     </message>
     <message>
       <source>Volume</source>
-      <translation>Volume</translation>
+      <translation>Volumen</translation>
     </message>
     <message>
       <source>Change volume</source>
-      <translation>Change volume</translation>
+      <translation>Cambiar el volumen</translation>
     </message>
     <message>
       <source>Mute</source>
-      <translation>Mute</translation>
+      <translation>Silenciar</translation>
     </message>
     <message>
       <source>Next audio track</source>
-      <translation>Next audio track</translation>
+      <translation>Siguiente pista de audio</translation>
     </message>
     <message>
       <source>Next subtitle track</source>
-      <translation>Next subtitle track</translation>
+      <translation>Siguiente pista de subtítulos</translation>
     </message>
     <message>
       <source>Audio track</source>
-      <translation>Audio track</translation>
+      <translation>Pista de audio</translation>
     </message>
     <message>
       <source>Subtitle track</source>
-      <translation>Subtitle track</translation>
+      <translation>Pista de subtítulos</translation>
     </message>
     <message>
       <source>Load subtitle file</source>
-      <translation>Load subtitle file</translation>
+      <translation>Cargar archivo de subtítulos</translation>
     </message>
     <message>
       <source>Subtitle delay</source>
-      <translation>Subtitle delay</translation>
+      <translation>Retraso de subtítulos</translation>
     </message>
     <message>
       <source>Reset subtitle delay</source>
-      <translation>Reset subtitle delay</translation>
+      <translation>Restablecer el retraso de subtítulos</translation>
     </message>
     <message>
       <source>Nothing to open</source>
-      <translation>Nothing to open</translation>
+      <translation>No hay nada que abrir</translation>
     </message>
     <message>
       <source>Open a video before its subtitles</source>
-      <translation>Open a video before its subtitles</translation>
+      <translation>Abre un vídeo antes que sus subtítulos</translation>
     </message>
     <message>
       <source>Cannot open %1: %2</source>
-      <translation>Cannot open %1: %2</translation>
+      <translation>No se puede abrir %1: %2</translation>
     </message>
     <message>
       <source>Subtitles: %1</source>
-      <translation>Subtitles: %1</translation>
+      <translation>Subtítulos: %1</translation>
     </message>
     <message>
       <source>Volume %1%</source>
-      <translation>Volume %1%</translation>
+      <translation>Volumen %1 %</translation>
     </message>
     <message>
       <source>Muted</source>
-      <translation>Muted</translation>
+      <translation>Silenciado</translation>
     </message>
     <message>
       <source>Speed %1×</source>
-      <translation>Speed %1×</translation>
+      <translation>Velocidad %1×</translation>
     </message>
     <message>
       <source>No audio tracks</source>
-      <translation>No audio tracks</translation>
+      <translation>No hay pistas de audio</translation>
     </message>
     <message>
       <source>Audio: %1</source>
@@ -450,295 +450,295 @@
     </message>
     <message>
       <source>No subtitles</source>
-      <translation>No subtitles</translation>
+      <translation>No hay subtítulos</translation>
     </message>
     <message>
       <source>Subtitles: off</source>
-      <translation>Subtitles: off</translation>
+      <translation>Subtítulos: desactivados</translation>
     </message>
     <message>
       <source>Subtitle delay %1</source>
-      <translation>Subtitle delay %1</translation>
+      <translation>Retraso de subtítulos %1</translation>
     </message>
   </context>
   <context>
-    <name>oc::ResumeService</name>
+    <name>ol::ResumeService</name>
     <message>
       <source>Resumed at %1</source>
-      <translation>Resumed at %1</translation>
+      <translation>Continuando en %1</translation>
     </message>
   </context>
   <context>
-    <name>oc::SettingsStore</name>
+    <name>ol::SettingsStore</name>
     <message>
       <source>Change a setting</source>
-      <translation>Change a setting</translation>
+      <translation>Cambiar una opción</translation>
     </message>
   </context>
   <context>
-    <name>oc::ShellVm</name>
+    <name>ol::ShellVm</name>
     <message>
       <source>Fullscreen</source>
-      <translation>Fullscreen</translation>
+      <translation>Pantalla completa</translation>
     </message>
     <message>
       <source>Exit fullscreen</source>
-      <translation>Exit fullscreen</translation>
+      <translation>Salir de pantalla completa</translation>
     </message>
     <message>
       <source>Leave fullscreen or minimize</source>
-      <translation>Leave fullscreen or minimise</translation>
+      <translation>Salir de pantalla completa o minimizar</translation>
     </message>
     <message>
       <source>Maximize</source>
-      <translation>Maximise</translation>
+      <translation>Maximizar</translation>
     </message>
     <message>
       <source>Minimize</source>
-      <translation>Minimise</translation>
+      <translation>Minimizar</translation>
     </message>
     <message>
       <source>Statistics</source>
-      <translation>Statistics</translation>
+      <translation>Estadísticas</translation>
     </message>
     <message>
       <source>Playlist</source>
-      <translation>Playlist</translation>
+      <translation>Lista</translation>
     </message>
     <message>
       <source>Subtitles panel</source>
-      <translation>Subtitles panel</translation>
+      <translation>Panel de subtítulos</translation>
     </message>
     <message>
       <source>Close panel</source>
-      <translation>Close panel</translation>
+      <translation>Cerrar el panel</translation>
     </message>
     <message>
       <source>Open file…</source>
-      <translation>Open file…</translation>
+      <translation>Abrir archivo…</translation>
     </message>
     <message>
       <source>Load subtitle file…</source>
-      <translation>Load subtitle file…</translation>
+      <translation>Cargar archivo de subtítulos…</translation>
     </message>
     <message>
       <source>Options…</source>
-      <translation>Options…</translation>
+      <translation>Opciones…</translation>
     </message>
     <message>
       <source>Quit</source>
-      <translation>Quit</translation>
+      <translation>Salir</translation>
     </message>
   </context>
   <context>
-    <name>oc::SubtitleService</name>
+    <name>ol::SubtitleService</name>
     <message>
       <source>Search subtitles online</source>
-      <translation>Search subtitles online</translation>
+      <translation>Buscar subtítulos en línea</translation>
     </message>
     <message>
       <source>Stop searching</source>
-      <translation>Stop searching</translation>
+      <translation>Dejar de buscar</translation>
     </message>
     <message>
       <source>Use subtitle</source>
-      <translation>Use subtitle</translation>
+      <translation>Usar subtítulo</translation>
     </message>
     <message>
       <source>Sync subtitles with the audio</source>
-      <translation>Sync subtitles with the audio</translation>
+      <translation>Sincronizar subtítulos con el audio</translation>
     </message>
     <message>
       <source>Online search is not installed</source>
-      <translation>Online search is not installed</translation>
+      <translation>La búsqueda en línea no está instalada</translation>
     </message>
     <message>
       <source>Online search needs a local file</source>
-      <translation>Online search needs a local file</translation>
+      <translation>La búsqueda en línea necesita un archivo local</translation>
     </message>
     <message>
       <source>No subtitles found</source>
-      <translation>No subtitles found</translation>
+      <translation>No se encontraron subtítulos</translation>
     </message>
     <message>
       <source>Download failed: %1</source>
-      <translation>Download failed: %1</translation>
+      <translation>Falló la descarga: %1</translation>
     </message>
     <message>
       <source>Subtitles: %1</source>
-      <translation>Subtitles: %1</translation>
+      <translation>Subtítulos: %1</translation>
     </message>
     <message>
       <source>Syncing subtitles…</source>
-      <translation>Syncing subtitles…</translation>
+      <translation>Sincronizando subtítulos…</translation>
     </message>
     <message>
       <source>Sync failed: %1</source>
-      <translation>Sync failed: %1</translation>
+      <translation>Falló la sincronización: %1</translation>
     </message>
     <message>
       <source>Subtitles synced</source>
-      <translation>Subtitles synced</translation>
+      <translation>Subtítulos sincronizados</translation>
     </message>
     <message>
       <source>Subtitles were already in sync</source>
-      <translation>Subtitles were already in sync</translation>
+      <translation>Los subtítulos ya estaban sincronizados</translation>
     </message>
     <message>
       <source>Could not sync the subtitles</source>
-      <translation>Could not sync the subtitles</translation>
+      <translation>No se pudieron sincronizar los subtítulos</translation>
     </message>
   </context>
   <context>
-    <name>oc::UpdateChecker</name>
+    <name>ol::UpdateChecker</name>
     <message>
       <source>Checking for updates…</source>
-      <translation>Checking for updates…</translation>
+      <translation>Buscando actualizaciones…</translation>
     </message>
     <message>
       <source>Could not check for updates</source>
-      <translation>Could not check for updates</translation>
+      <translation>No se pudo buscar actualizaciones</translation>
     </message>
     <message>
-      <source>OpenCinema is up to date</source>
-      <translation>OpenCinema is up to date</translation>
+      <source>OpenLumière is up to date</source>
+      <translation>OpenLumière está al día</translation>
     </message>
     <message>
       <source>Check for updates</source>
-      <translation>Check for updates</translation>
+      <translation>Buscar actualizaciones</translation>
     </message>
     <message>
       <source>Show the new version</source>
-      <translation>Show the new version</translation>
+      <translation>Ver la versión nueva</translation>
     </message>
     <message>
       <source>Download the new version</source>
-      <translation>Download the new version</translation>
+      <translation>Descargar la versión nueva</translation>
     </message>
     <message>
       <source>Not now</source>
-      <translation>Not now</translation>
+      <translation>Ahora no</translation>
     </message>
     <message>
       <source>Skip this version</source>
-      <translation>Skip this version</translation>
+      <translation>Omitir esta versión</translation>
     </message>
   </context>
   <context>
     <name>ControlBar</name>
     <message>
       <source>Play</source>
-      <translation>Play</translation>
+      <translation>Reproducir</translation>
     </message>
     <message>
       <source>Pause</source>
-      <translation>Pause</translation>
+      <translation>Pausa</translation>
     </message>
     <message>
       <source>Previous</source>
-      <translation>Previous</translation>
+      <translation>Anterior</translation>
     </message>
     <message>
       <source>Stop</source>
-      <translation>Stop</translation>
+      <translation>Detener</translation>
     </message>
     <message>
       <source>Next</source>
-      <translation>Next</translation>
+      <translation>Siguiente</translation>
     </message>
     <message>
       <source>Unmute</source>
-      <translation>Unmute</translation>
+      <translation>Activar el sonido</translation>
     </message>
     <message>
       <source>Mute</source>
-      <translation>Mute</translation>
+      <translation>Silenciar</translation>
     </message>
     <message>
       <source>More options</source>
-      <translation>More options</translation>
+      <translation>Más opciones</translation>
     </message>
     <message>
       <source>Playlist</source>
-      <translation>Playlist</translation>
+      <translation>Lista de reproducción</translation>
     </message>
     <message>
       <source>Exit fullscreen</source>
-      <translation>Exit fullscreen</translation>
+      <translation>Salir de pantalla completa</translation>
     </message>
     <message>
       <source>Fullscreen</source>
-      <translation>Fullscreen</translation>
+      <translation>Pantalla completa</translation>
     </message>
   </context>
   <context>
     <name>Main</name>
     <message>
       <source>Could not play the file</source>
-      <translation>Could not play the file</translation>
+      <translation>No se pudo reproducir el archivo</translation>
     </message>
     <message>
       <source>Open a video</source>
-      <translation>Open a video</translation>
+      <translation>Abre un vídeo</translation>
     </message>
     <message>
       <source>Drop a file here or press %1.</source>
-      <translation>Drop a file here or press %1.</translation>
+      <translation>Arrastra un archivo aquí o pulsa %1.</translation>
     </message>
     <message>
       <source>Drop to open</source>
-      <translation>Drop to open</translation>
+      <translation>Suelta para abrir</translation>
     </message>
     <message>
       <source>Open video</source>
-      <translation>Open video</translation>
+      <translation>Abrir vídeo</translation>
     </message>
     <message>
       <source>Videos (%1)</source>
-      <translation>Videos (%1)</translation>
+      <translation>Vídeos (%1)</translation>
     </message>
     <message>
       <source>All files (*)</source>
-      <translation>All files (*)</translation>
+      <translation>Todos los archivos (*)</translation>
     </message>
     <message>
       <source>Load subtitle file</source>
-      <translation>Load subtitle file</translation>
+      <translation>Cargar archivo de subtítulos</translation>
     </message>
     <message>
       <source>Subtitles (%1)</source>
-      <translation>Subtitles (%1)</translation>
+      <translation>Subtítulos (%1)</translation>
     </message>
   </context>
   <context>
     <name>PlayerMenu</name>
     <message>
       <source>Playback</source>
-      <translation>Playback</translation>
+      <translation>Reproducción</translation>
     </message>
     <message>
       <source>Play</source>
-      <translation>Play</translation>
+      <translation>Reproducir</translation>
     </message>
     <message>
       <source>Pause</source>
-      <translation>Pause</translation>
+      <translation>Pausa</translation>
     </message>
     <message>
       <source>Forward 5 s</source>
-      <translation>Forward 5 s</translation>
+      <translation>Adelantar 5 s</translation>
     </message>
     <message>
       <source>Back 5 s</source>
-      <translation>Back 5 s</translation>
+      <translation>Retroceder 5 s</translation>
     </message>
     <message>
       <source>Faster</source>
-      <translation>Faster</translation>
+      <translation>Más rápido</translation>
     </message>
     <message>
       <source>Slower</source>
-      <translation>Slower</translation>
+      <translation>Más lento</translation>
     </message>
     <message>
       <source>Audio</source>
@@ -746,200 +746,200 @@
     </message>
     <message>
       <source>Volume up</source>
-      <translation>Volume up</translation>
+      <translation>Subir el volumen</translation>
     </message>
     <message>
       <source>Volume down</source>
-      <translation>Volume down</translation>
+      <translation>Bajar el volumen</translation>
     </message>
     <message>
       <source>Subtitles</source>
-      <translation>Subtitles</translation>
+      <translation>Subtítulos</translation>
     </message>
     <message>
       <source>Off</source>
-      <translation>Off</translation>
+      <translation>Desactivados</translation>
     </message>
     <message>
       <source>file</source>
-      <translation>file</translation>
+      <translation>archivo</translation>
     </message>
     <message>
       <source>Delay</source>
-      <translation>Delay</translation>
+      <translation>Retraso</translation>
     </message>
     <message>
       <source>Show 0.1 s earlier</source>
-      <translation>Show 0.1 s earlier</translation>
+      <translation>Mostrar 0,1 s antes</translation>
     </message>
     <message>
       <source>Show 0.1 s later</source>
-      <translation>Show 0.1 s later</translation>
+      <translation>Mostrar 0,1 s después</translation>
     </message>
     <message>
       <source>Search online…</source>
-      <translation>Search online…</translation>
+      <translation>Buscar en línea…</translation>
     </message>
   </context>
   <context>
     <name>SettingsDialog</name>
     <message>
       <source>Options</source>
-      <translation>Options</translation>
+      <translation>Opciones</translation>
     </message>
     <message>
       <source>Search options</source>
-      <translation>Search options</translation>
+      <translation>Buscar opciones</translation>
     </message>
     <message>
       <source>Close</source>
-      <translation>Close</translation>
+      <translation>Cerrar</translation>
     </message>
     <message>
-      <source>Takes effect the next time you open OpenCinema.</source>
-      <translation>Takes effect the next time you open OpenCinema.</translation>
+      <source>Takes effect the next time you open OpenLumière.</source>
+      <translation>Se aplica la próxima vez que abras OpenLumière.</translation>
     </message>
     <message>
       <source>No option matches “%1”.</source>
-      <translation>No option matches “%1”.</translation>
+      <translation>Ninguna opción coincide con «%1».</translation>
     </message>
   </context>
   <context>
     <name>SidePanel</name>
     <message>
       <source>Playlist</source>
-      <translation>Playlist</translation>
+      <translation>Lista</translation>
     </message>
     <message>
       <source>Subtitles</source>
-      <translation>Subtitles</translation>
+      <translation>Subtítulos</translation>
     </message>
     <message>
       <source>Same folder</source>
-      <translation>Same folder</translation>
+      <translation>Misma carpeta</translation>
     </message>
     <message>
       <source>1 file</source>
-      <translation>1 file</translation>
+      <translation>1 archivo</translation>
     </message>
     <message>
       <source>%1 files</source>
-      <translation>%1 files</translation>
+      <translation>%1 archivos</translation>
     </message>
     <message>
       <source>Paused</source>
-      <translation>Paused</translation>
+      <translation>En pausa</translation>
     </message>
     <message>
       <source>Playing</source>
-      <translation>Playing</translation>
+      <translation>Reproduciendo</translation>
     </message>
     <message>
       <source>Open a video to list the other files in its folder.</source>
-      <translation>Open a video to list the other files in its folder.</translation>
+      <translation>Abre un vídeo para ver aquí los demás archivos de su carpeta.</translation>
     </message>
     <message>
       <source>Tracks</source>
-      <translation>Tracks</translation>
+      <translation>Pistas</translation>
     </message>
     <message>
       <source>Off</source>
-      <translation>Off</translation>
+      <translation>Desactivados</translation>
     </message>
     <message>
       <source>file</source>
-      <translation>file</translation>
+      <translation>archivo</translation>
     </message>
     <message>
       <source>Search online</source>
-      <translation>Search online</translation>
+      <translation>Buscar en línea</translation>
     </message>
     <message>
       <source>Stop</source>
-      <translation>Stop</translation>
+      <translation>Detener</translation>
     </message>
     <message>
       <source>Search</source>
-      <translation>Search</translation>
+      <translation>Buscar</translation>
     </message>
     <message>
       <source>Search again</source>
-      <translation>Search again</translation>
+      <translation>Buscar de nuevo</translation>
     </message>
     <message>
       <source>searching…</source>
-      <translation>searching…</translation>
+      <translation>buscando…</translation>
     </message>
     <message>
       <source>failed</source>
-      <translation>failed</translation>
+      <translation>falló</translation>
     </message>
     <message>
       <source>no answer</source>
-      <translation>no answer</translation>
+      <translation>sin respuesta</translation>
     </message>
     <message>
       <source>stopped</source>
-      <translation>stopped</translation>
+      <translation>detenido</translation>
     </message>
     <message>
       <source>Exact file</source>
-      <translation>Exact file</translation>
+      <translation>Archivo exacto</translation>
     </message>
     <message>
       <source>Same release</source>
-      <translation>Same release</translation>
+      <translation>Misma versión</translation>
     </message>
     <message>
       <source>Title and episode</source>
-      <translation>Title and episode</translation>
+      <translation>Título y episodio</translation>
     </message>
     <message>
       <source>Loaded</source>
-      <translation>Loaded</translation>
+      <translation>Cargado</translation>
     </message>
     <message>
       <source>Loading…</source>
-      <translation>Loading…</translation>
+      <translation>Cargando…</translation>
     </message>
     <message>
       <source>Use</source>
-      <translation>Use</translation>
+      <translation>Usar</translation>
     </message>
     <message>
       <source>Searching…</source>
-      <translation>Searching…</translation>
+      <translation>Buscando…</translation>
     </message>
     <message>
       <source>Search failed: %1</source>
-      <translation>Search failed: %1</translation>
+      <translation>Falló la búsqueda: %1</translation>
     </message>
     <message>
       <source>No subtitles found in these languages.</source>
-      <translation>No subtitles found in these languages.</translation>
+      <translation>No se encontraron subtítulos en estos idiomas.</translation>
     </message>
     <message>
       <source>Delay: right click › Subtitles (Z / X). Out of sync? Right click › Subtitles › Sync with the audio.</source>
-      <translation>Delay: right click › Subtitles (Z / X). Out of sync? Right click › Subtitles › Sync with the audio.</translation>
+      <translation>Retraso: clic derecho › Subtítulos (Z / X). ¿Desincronizados? Clic derecho › Subtítulos › Sincronizar con el audio.</translation>
     </message>
     <message>
       <source>Delay and sync: right click › Subtitles (Z / X).</source>
-      <translation>Delay and sync: right click › Subtitles (Z / X).</translation>
+      <translation>Retraso y sincronización: clic derecho › Subtítulos (Z / X).</translation>
     </message>
   </context>
   <context>
     <name>TitleBar</name>
     <message>
       <source>New version</source>
-      <translation>New version</translation>
+      <translation>Versión nueva</translation>
     </message>
     <message>
-      <source>OpenCinema %1 is available</source>
-      <translation>OpenCinema %1 is available</translation>
+      <source>OpenLumière %1 is available</source>
+      <translation>OpenLumière %1 disponible</translation>
     </message>
     <message>
       <source>Stay on top</source>
-      <translation>Stay on top</translation>
+      <translation>Siempre encima</translation>
     </message>
     <message>
       <source>Normal</source>
@@ -947,50 +947,50 @@
     </message>
     <message>
       <source>While playing</source>
-      <translation>While playing</translation>
+      <translation>Mientras reproduce</translation>
     </message>
     <message>
       <source>Always</source>
-      <translation>Always</translation>
+      <translation>Siempre</translation>
     </message>
     <message>
       <source>Minimize</source>
-      <translation>Minimise</translation>
+      <translation>Minimizar</translation>
     </message>
     <message>
       <source>Restore</source>
-      <translation>Restore</translation>
+      <translation>Restaurar</translation>
     </message>
     <message>
       <source>Maximize</source>
-      <translation>Maximise</translation>
+      <translation>Maximizar</translation>
     </message>
     <message>
       <source>Close</source>
-      <translation>Close</translation>
+      <translation>Cerrar</translation>
     </message>
   </context>
   <context>
     <name>UpdatePrompt</name>
     <message>
-      <source>OpenCinema %1 is available</source>
-      <translation>OpenCinema %1 is available</translation>
+      <source>OpenLumière %1 is available</source>
+      <translation>OpenLumière %1 disponible</translation>
     </message>
     <message>
       <source>You have %1. See what is new and download it from its page.</source>
-      <translation>You have %1. See what is new and download it from its page.</translation>
+      <translation>Tienes la %1. Mira las novedades y descárgala desde su página.</translation>
     </message>
     <message>
       <source>Skip this version</source>
-      <translation>Skip this version</translation>
+      <translation>Omitir esta versión</translation>
     </message>
     <message>
       <source>Not now</source>
-      <translation>Not now</translation>
+      <translation>Ahora no</translation>
     </message>
     <message>
       <source>Download</source>
-      <translation>Download</translation>
+      <translation>Descargar</translation>
     </message>
   </context>
 </TS>

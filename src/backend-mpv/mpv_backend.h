@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -11,7 +11,7 @@
 #include <memory>
 #include <optional>
 
-namespace oc {
+namespace ol {
 
 class MpvHandle;
 class PlayerState;
@@ -75,4 +75,4 @@ private:
     double m_latestPosition = 0.0;
 };
 
-} // namespace oc
+} // namespace ol

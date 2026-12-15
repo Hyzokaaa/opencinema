@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -7,10 +7,10 @@
 
 #include <memory>
 
-namespace oc {
+namespace ol {
 
-// OpenCinema's releases on GitHub, read over HTTPS. Sends nothing but the
+// OpenLumière's releases on GitHub, read over HTTPS. Sends nothing but the
 // request itself (the user agent names the app and its version).
 std::unique_ptr<IReleaseFeed> createReleaseFeed();
 
-} // namespace oc
+} // namespace ol

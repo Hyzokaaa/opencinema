@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -15,7 +15,7 @@
 #include <memory>
 #include <optional>
 
-namespace oc {
+namespace ol {
 
 class JsonRpcPeer;
 
@@ -101,4 +101,4 @@ private:
     QElapsedTimer m_sinceCrash;
 };
 
-} // namespace oc
+} // namespace ol

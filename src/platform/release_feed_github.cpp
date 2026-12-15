@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "release_feed.h"
@@ -10,11 +10,11 @@
 #include <QPromise>
 #include <QUrl>
 
-namespace oc {
+namespace ol {
 
 namespace {
 
-const QUrl kReleasesUrl(QStringLiteral("https://api.github.com/repos/Hyzokaaa/opencinema/releases?per_page=30"));
+const QUrl kReleasesUrl(QStringLiteral("https://api.github.com/repos/Hyzokaaa/openlumiere/releases?per_page=30"));
 constexpr int kTimeoutMs = 20000;
 // The answer is a few hundred kB at most; anything bigger is not it.
 constexpr qint64 kMaxBytes = 4 * 1024 * 1024;
@@ -28,7 +28,7 @@ public:
         promise->start();
         QNetworkRequest request(kReleasesUrl);
         request.setHeader(QNetworkRequest::UserAgentHeader,
-                          QStringLiteral("OpenCinema/%1").arg(QCoreApplication::applicationVersion()));
+                          QStringLiteral("OpenLumiere/%1").arg(QCoreApplication::applicationVersion()));
         request.setRawHeader("Accept", "application/vnd.github+json");
         request.setTransferTimeout(kTimeoutMs);
         // Never leaves HTTPS (QNetworkRequest's default policy already
@@ -60,4 +60,4 @@ std::unique_ptr<IReleaseFeed> createReleaseFeed()
     return std::make_unique<GitHubReleaseFeed>();
 }
 
-} // namespace oc
+} // namespace ol

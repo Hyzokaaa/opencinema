@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.hyzokaaa.OpenCinema</id>
+  <id>io.github.hyzokaaa.OpenLumiere</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
-  <name>OpenCinema</name>
+  <name>OpenLumière</name>
   <summary>Watch videos and find their subtitles</summary>
   <summary xml:lang="es">Mira vídeos y encuentra sus subtítulos</summary>
   <description>
     <p>A fast video player with online subtitle search built in: open a video, pick a subtitle, done.</p>
     <p xml:lang="es">Un reproductor de vídeo rápido con búsqueda de subtítulos en línea integrada: abre un vídeo, elige un subtítulo y listo.</p>
   </description>
-  <launchable type="desktop-id">io.github.hyzokaaa.OpenCinema.desktop</launchable>
-  <url type="homepage">https://github.com/Hyzokaaa/opencinema</url>
-  <url type="bugtracker">https://github.com/Hyzokaaa/opencinema/issues</url>
+  <launchable type="desktop-id">io.github.hyzokaaa.OpenLumiere.desktop</launchable>
+  <url type="homepage">https://github.com/Hyzokaaa/openlumiere</url>
+  <url type="bugtracker">https://github.com/Hyzokaaa/openlumiere/issues</url>
   <developer id="io.github.hyzokaaa">
-    <name>OpenCinema contributors</name>
+    <name>OpenLumière contributors</name>
   </developer>
   <content_rating type="oars-1.1"/>
   <releases>

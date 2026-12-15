@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -13,7 +13,7 @@
 #include <functional>
 #include <optional>
 
-namespace oc {
+namespace ol {
 
 // One thing the user can do. Menus, buttons, shortcuts, the command palette
 // and scripts all go through the same Action by id.
@@ -59,4 +59,4 @@ private:
     QList<Action> m_actions; // few dozen entries: linear lookup is fine
 };
 
-} // namespace oc
+} // namespace ol

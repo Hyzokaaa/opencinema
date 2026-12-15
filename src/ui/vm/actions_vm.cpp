@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "actions_vm.h"
@@ -8,7 +8,7 @@
 
 #include <QKeySequence>
 
-namespace oc {
+namespace ol {
 
 ActionsVm::ActionsVm(ActionRegistry *registry, const Keymap *keymap, QObject *parent)
     : QObject(parent)
@@ -48,4 +48,4 @@ QString ActionsVm::shortcut(const QString &id, const QVariant &arg) const
     return {};
 }
 
-} // namespace oc
+} // namespace ol

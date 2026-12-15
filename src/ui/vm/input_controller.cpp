@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "input_controller.h"
@@ -11,9 +11,9 @@
 #include <QMouseEvent>
 #include <QWheelEvent>
 
-Q_LOGGING_CATEGORY(lcInput, "oc.input")
+Q_LOGGING_CATEGORY(lcInput, "ol.input")
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -96,4 +96,4 @@ bool InputController::eventFilter(QObject *watched, QEvent *event)
     return true;
 }
 
-} // namespace oc
+} // namespace ol

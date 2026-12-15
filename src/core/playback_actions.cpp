@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "playback_actions.h"
@@ -14,7 +14,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -270,4 +270,4 @@ bool PlaybackActions::hasMedia() const
     return m_backend->state()->hasMedia();
 }
 
-} // namespace oc
+} // namespace ol

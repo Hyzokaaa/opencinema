@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // MpvBackend against the real libmpv, headless (vo=null, ao=null), with
@@ -14,7 +14,7 @@
 #include <clocale>
 #include <memory>
 
-using namespace oc;
+using namespace ol;
 
 namespace {
 
@@ -100,7 +100,7 @@ private Q_SLOTS:
     void failsOnMissingFile()
     {
         QSignalSpy failed(m_backend.get(), &IPlayerBackend::playbackFailed);
-        auto future = m_backend->load(MediaSource{QStringLiteral("/nonexistent/opencinema-test.mkv")});
+        auto future = m_backend->load(MediaSource{QStringLiteral("/nonexistent/openlumiere-test.mkv")});
 
         QTRY_VERIFY_WITH_TIMEOUT(future.isFinished(), 10000);
         QVERIFY(!future.result().has_value());

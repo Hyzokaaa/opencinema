@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // View-models that are not about playback: input, OSD, shell, actions.
@@ -18,7 +18,7 @@
 #include <QTest>
 #include <QWheelEvent>
 
-using namespace oc;
+using namespace ol;
 
 class TestUiVm : public QObject
 {

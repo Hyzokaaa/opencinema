@@ -1,10 +1,10 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
-import OpenCinema.Vm
+import OpenLumiere.Vm
 
 // Options, generated from the settings schema: categories on the left, a
 // search that works in any language, one control per kind of setting.
@@ -347,7 +347,7 @@ Popup {
                     Text {
                         visible: row.modelData.restartRequired
                         Layout.leftMargin: 20
-                        text: qsTr("Takes effect the next time you open OpenCinema.")
+                        text: qsTr("Takes effect the next time you open OpenLumière.")
                         color: Theme.textMuted
                         font.pixelSize: 11
                     }

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "app_version.h"
@@ -6,7 +6,7 @@
 
 #include <QTest>
 
-using namespace oc;
+using namespace ol;
 
 class TestAppVersion : public QObject
 {
@@ -55,10 +55,10 @@ private Q_SLOTS:
     {
         const QByteArray json =
             "[{\"tag_name\": \"v0.1.0-beta.2\","
-            "  \"html_url\": \"https://github.com/Hyzokaaa/opencinema/releases/tag/v0.1.0-beta.2\","
+            "  \"html_url\": \"https://github.com/Hyzokaaa/openlumiere/releases/tag/v0.1.0-beta.2\","
             "  \"prerelease\": true, \"draft\": false, \"assets\": []},"
             " {\"tag_name\": \"\", \"html_url\": \"x\"},"
-            " {\"tag_name\": \"v0.0.9\", \"html_url\": \"https://github.com/Hyzokaaa/opencinema/releases/tag/v0.0.9\"}]";
+            " {\"tag_name\": \"v0.0.9\", \"html_url\": \"https://github.com/Hyzokaaa/openlumiere/releases/tag/v0.0.9\"}]";
         const auto releases = parseGitHubReleases(json);
         QVERIFY(releases);
         QCOMPARE(releases->size(), 2);

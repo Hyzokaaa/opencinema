@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "self_test.h"
@@ -16,7 +16,7 @@
 
 #include <cstdio>
 
-namespace oc {
+namespace ol {
 
 int runSelfTest(int timeoutMs)
 {
@@ -73,7 +73,7 @@ int runSelfTest(int timeoutMs)
         engine.insert(QStringLiteral("program"), command->program);
         EngineCommand withData = *command;
         withData.environment << QStringLiteral("SUBHUNTER_DATA_DIR=") + QDir::tempPath()
-                                    + QStringLiteral("/opencinema-self-test-engine");
+                                    + QStringLiteral("/openlumiere-self-test-engine");
         EngineClient client(withData);
         QString engineError;
         client.warmUp().then(&client, [&](const Result<void> &r) {
@@ -97,4 +97,4 @@ int runSelfTest(int timeoutMs)
     return finish(true, {});
 }
 
-} // namespace oc
+} // namespace ol

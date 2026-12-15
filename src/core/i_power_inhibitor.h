@@ -1,9 +1,9 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
 
-namespace oc {
+namespace ol {
 
 // What the system must not do while something plays.
 enum class Inhibition {
@@ -23,4 +23,4 @@ public:
     virtual void setInhibition(Inhibition inhibition) = 0;
 };
 
-} // namespace oc
+} // namespace ol

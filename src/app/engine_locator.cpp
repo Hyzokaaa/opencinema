@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "engine_locator.h"
@@ -8,11 +8,11 @@
 #include <QProcess>
 #include <QStandardPaths>
 
-namespace oc {
+namespace ol {
 
 std::optional<EngineCommand> findSubtitleEngine()
 {
-    if (const QString env = qEnvironmentVariable("OC_SUBTITLE_ENGINE"); !env.isEmpty()) {
+    if (const QString env = qEnvironmentVariable("OL_SUBTITLE_ENGINE"); !env.isEmpty()) {
         QStringList parts = QProcess::splitCommand(env);
         if (!parts.isEmpty()) {
             const QString program = parts.takeFirst();
@@ -37,4 +37,4 @@ std::optional<EngineCommand> findSubtitleEngine()
     return std::nullopt;
 }
 
-} // namespace oc
+} // namespace ol

@@ -1,11 +1,11 @@
-# SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+# SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 # View-models: adapt core state for QML. Depends on core only.
-qt_add_library(oc_ui_vm STATIC)
+qt_add_library(ol_ui_vm STATIC)
 
-qt_add_qml_module(oc_ui_vm
-    URI OpenCinema.Vm
+qt_add_qml_module(ol_ui_vm
+    URI OpenLumiere.Vm
     VERSION 1.0
     SOURCES
         player_vm.h player_vm.cpp
@@ -19,5 +19,5 @@ qt_add_qml_module(oc_ui_vm
         input_controller.h input_controller.cpp
 )
 
-target_include_directories(oc_ui_vm PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(oc_ui_vm PUBLIC oc_core Qt6::Gui Qt6::Qml)
+target_include_directories(ol_ui_vm PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(ol_ui_vm PUBLIC ol_core Qt6::Gui Qt6::Qml)

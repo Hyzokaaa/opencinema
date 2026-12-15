@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -8,7 +8,7 @@
 #include <QList>
 #include <QVariantList>
 
-namespace oc {
+namespace ol {
 
 // In-memory IPlayerBackend for tests. Loads succeed immediately unless the
 // URL contains "missing"; time only moves when the test calls advance().
@@ -48,4 +48,4 @@ private:
     QList<QVariantList> m_rawCommands;
 };
 
-} // namespace oc
+} // namespace ol

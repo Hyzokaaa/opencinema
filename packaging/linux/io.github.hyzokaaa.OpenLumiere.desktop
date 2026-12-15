@@ -1,12 +1,12 @@
 [Desktop Entry]
 Type=Application
-Name=OpenCinema
+Name=OpenLumière
 GenericName=Video Player
 GenericName[es]=Reproductor de vídeo
 Comment=Watch videos and find their subtitles
 Comment[es]=Mira vídeos y encuentra sus subtítulos
-Icon=io.github.hyzokaaa.OpenCinema
-Exec=opencinema %f
+Icon=io.github.hyzokaaa.OpenLumiere
+Exec=openlumiere %f
 Terminal=false
 Categories=AudioVideo;Video;Player;Qt;
 Keywords=video;movie;player;subtitles;mpv;

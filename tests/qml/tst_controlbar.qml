@@ -1,10 +1,10 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick
 import QtTest
-import OpenCinema.Ui
-import OpenCinema.Vm
+import OpenLumiere.Ui
+import OpenLumiere.Vm
 
 Item {
     id: root
@@ -108,7 +108,7 @@ Item {
 
         function test_zzScreenshot() {
             if (fixture.shotsDir.length === 0)
-                skip("OC_QML_SHOTS not set")
+                skip("OL_QML_SHOTS not set")
             const seek = child("seekBar")
             mouseMove(seek, seek.width * 0.64, seek.height / 2)
             wait(150)

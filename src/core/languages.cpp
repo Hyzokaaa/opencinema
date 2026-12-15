@@ -1,11 +1,11 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "languages.h"
 
 #include "settings_store.h"
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -73,4 +73,4 @@ QStringList trackLanguageTags(const QStringList &iso639_3)
     return out;
 }
 
-} // namespace oc
+} // namespace ol

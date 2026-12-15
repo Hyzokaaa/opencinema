@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // QML component tests: the real view-models over FakePlayerBackend.
@@ -33,17 +33,17 @@
 #include <QtQml/qqmlextensionplugin.h>
 #include <QtQuickTest/quicktest.h>
 
-Q_IMPORT_QML_PLUGIN(OpenCinema_VideoPlugin)
-Q_IMPORT_QML_PLUGIN(OpenCinema_VmPlugin)
-Q_IMPORT_QML_PLUGIN(OpenCinema_UiPlugin)
+Q_IMPORT_QML_PLUGIN(OpenLumiere_VideoPlugin)
+Q_IMPORT_QML_PLUGIN(OpenLumiere_VmPlugin)
+Q_IMPORT_QML_PLUGIN(OpenLumiere_UiPlugin)
 
-namespace oc {
+namespace ol {
 
-// Compiled translations; OC_QM_DIR overrides the build-time path when the
+// Compiled translations; OL_QM_DIR overrides the build-time path when the
 // tests run from another place than the build sandbox.
 QString qmDir()
 {
-    return qEnvironmentVariable("OC_QM_DIR", QStringLiteral(QM_DIR));
+    return qEnvironmentVariable("OL_QM_DIR", QStringLiteral(QM_DIR));
 }
 
 // Exposed to QML as `fixture`.
@@ -130,8 +130,8 @@ public:
                                                    QStringLiteral("spa")});
     }
 
-    // Set OC_QML_SHOTS=<dir> to save component screenshots there.
-    QString shotsDir() const { return qEnvironmentVariable("OC_QML_SHOTS"); }
+    // Set OL_QML_SHOTS=<dir> to save component screenshots there.
+    QString shotsDir() const { return qEnvironmentVariable("OL_QML_SHOTS"); }
 
     void expose(QQmlContext *context)
     {
@@ -174,9 +174,9 @@ class Setup : public QObject
 public Q_SLOTS:
     void qmlEngineAvailable(QQmlEngine *engine)
     {
-        // OC_QML_LANG=es: screenshots in that language.
-        if (const QString lang = qEnvironmentVariable("OC_QML_LANG"); !lang.isEmpty()
-            && m_translator.load(QStringLiteral("opencinema_") + lang, qmDir()))
+        // OL_QML_LANG=es: screenshots in that language.
+        if (const QString lang = qEnvironmentVariable("OL_QML_LANG"); !lang.isEmpty()
+            && m_translator.load(QStringLiteral("openlumiere_") + lang, qmDir()))
             QCoreApplication::installTranslator(&m_translator);
         m_fixture = std::make_unique<Fixture>();
         m_fixture->expose(engine->rootContext());
@@ -187,8 +187,8 @@ private:
     std::unique_ptr<Fixture> m_fixture;
 };
 
-} // namespace oc
+} // namespace ol
 
-QUICK_TEST_MAIN_WITH_SETUP(tst_qml, oc::Setup)
+QUICK_TEST_MAIN_WITH_SETUP(tst_qml, ol::Setup)
 
 #include "tst_qml.moc"

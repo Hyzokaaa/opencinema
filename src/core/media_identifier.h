@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -9,7 +9,7 @@
 #include <QString>
 #include <QThreadPool>
 
-namespace oc {
+namespace ol {
 
 // Identity of a media file that survives renames and moves: the OpenSubtitles
 // hash (file size + sum of the first and last 64 KiB as little-endian
@@ -45,4 +45,4 @@ private:
     QThreadPool m_pool;
 };
 
-} // namespace oc
+} // namespace ol

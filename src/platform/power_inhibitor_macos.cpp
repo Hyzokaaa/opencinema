@@ -1,11 +1,11 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "power_inhibitor.h"
 
 #include <IOKit/pwr_mgt/IOPMLib.h>
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -53,4 +53,4 @@ std::unique_ptr<IPowerInhibitor> createPowerInhibitor(const QString &reason)
     return std::make_unique<MacPowerInhibitor>(reason);
 }
 
-} // namespace oc
+} // namespace ol

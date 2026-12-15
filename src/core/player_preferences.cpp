@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "player_preferences.h"
@@ -8,7 +8,7 @@
 #include "player_state.h"
 #include "settings_store.h"
 
-namespace oc {
+namespace ol {
 
 PlayerPreferences::PlayerPreferences(SettingsStore *settings, IPlayerBackend *backend, QObject *parent)
     : QObject(parent)
@@ -31,4 +31,4 @@ void PlayerPreferences::applySubtitleLanguages()
     m_backend->setPreferredSubtitleLanguages(trackLanguageTags(subtitleLanguages(*m_settings)));
 }
 
-} // namespace oc
+} // namespace ol

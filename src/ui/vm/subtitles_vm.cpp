@@ -1,11 +1,11 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "subtitles_vm.h"
 
 #include "subtitle_service.h"
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -104,4 +104,4 @@ bool SubtitlesVm::syncing() const
     return m_service->syncing();
 }
 
-} // namespace oc
+} // namespace ol

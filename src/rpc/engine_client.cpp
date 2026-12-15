@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "engine_client.h"
@@ -18,9 +18,9 @@
 #include <windows.h>
 #endif
 
-Q_LOGGING_CATEGORY(lcEngine, "oc.engine")
+Q_LOGGING_CATEGORY(lcEngine, "ol.engine")
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -193,7 +193,7 @@ void EngineClient::startProcess()
         return;
 
     QJsonObject params{{QStringLiteral("protocolVersion"), kProtocolVersion},
-                       {QStringLiteral("client"), QStringLiteral("OpenCinema %1").arg(QCoreApplication::applicationVersion())},
+                       {QStringLiteral("client"), QStringLiteral("OpenLumière %1").arg(QCoreApplication::applicationVersion())},
                        {QStringLiteral("languages"), QJsonArray::fromStringList(m_options.languages)}};
     m_peer->call(QStringLiteral("initialize"), params).then(this, [this, process](const Result<QJsonValue> &r) {
         if (process == m_process)
@@ -386,4 +386,4 @@ void EngineClient::stop()
     }
 }
 
-} // namespace oc
+} // namespace ol

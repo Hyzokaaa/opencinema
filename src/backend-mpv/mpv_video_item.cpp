@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "mpv_video_item.h"
@@ -27,9 +27,9 @@
 #include <unistd.h>
 #endif
 
-Q_LOGGING_CATEGORY(lcVideo, "oc.video")
+Q_LOGGING_CATEGORY(lcVideo, "ol.video")
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -120,10 +120,10 @@ private:
 #endif
 
         // An LGPL libmpv has no X11 support, so on X11 the only route to
-        // VA-API interop is a DRM render node. OC_DRM_RENDER_NODE overrides
+        // VA-API interop is a DRM render node. OL_DRM_RENDER_NODE overrides
         // the default for multi-GPU machines.
         // TODO(phase 1): pick the node that matches the EGL device.
-        const QByteArray node = qEnvironmentVariable("OC_DRM_RENDER_NODE",
+        const QByteArray node = qEnvironmentVariable("OL_DRM_RENDER_NODE",
                                                      QStringLiteral("/dev/dri/renderD128")).toUtf8();
         m_renderFd = ::open(node.constData(), O_RDWR | O_CLOEXEC);
         mpv_opengl_drm_params_v2 drm{-1, -1, -1, nullptr, m_renderFd};
@@ -258,4 +258,4 @@ void MpvVideoItem::setBackend(QObject *backend)
     update();
 }
 
-} // namespace oc
+} // namespace ol

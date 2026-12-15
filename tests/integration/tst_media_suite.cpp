@@ -1,8 +1,8 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Every file of the reference media suite (tests/media/generate.sh) loads
-// and plays to the end with the real engine. Skipped unless OC_MEDIA_DIR
+// and plays to the end with the real engine. Skipped unless OL_MEDIA_DIR
 // points at the generated files.
 
 #include "mpv_backend.h"
@@ -12,7 +12,7 @@
 #include <QSignalSpy>
 #include <QTest>
 
-using namespace oc;
+using namespace ol;
 
 class TestMediaSuite : public QObject
 {
@@ -22,7 +22,7 @@ private Q_SLOTS:
     void plays_data()
     {
         QTest::addColumn<QString>("path");
-        const QString dir = qEnvironmentVariable("OC_MEDIA_DIR");
+        const QString dir = qEnvironmentVariable("OL_MEDIA_DIR");
         if (dir.isEmpty())
             return;
         const QFileInfoList files = QDir(dir).entryInfoList(QDir::Files, QDir::Name);
@@ -32,8 +32,8 @@ private Q_SLOTS:
 
     void plays()
     {
-        if (qEnvironmentVariableIsEmpty("OC_MEDIA_DIR"))
-            QSKIP("OC_MEDIA_DIR not set (generate with tests/media/generate.sh)");
+        if (qEnvironmentVariableIsEmpty("OL_MEDIA_DIR"))
+            QSKIP("OL_MEDIA_DIR not set (generate with tests/media/generate.sh)");
         QFETCH(QString, path);
 
         MpvBackend::Options options;

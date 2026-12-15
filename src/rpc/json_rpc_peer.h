@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -16,7 +16,7 @@
 #include <functional>
 #include <memory>
 
-namespace oc {
+namespace ol {
 
 // JSON-RPC 2.0 client over newline-delimited JSON. Transport-agnostic: feed
 // it bytes with receive(), it writes through the writer function. Requests
@@ -54,4 +54,4 @@ private:
     QHash<qint64, std::shared_ptr<QPromise<Result<QJsonValue>>>> m_pending;
 };
 
-} // namespace oc
+} // namespace ol

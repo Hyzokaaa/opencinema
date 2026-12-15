@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "subtitle_service.h"
@@ -17,7 +17,7 @@
 
 #include <algorithm>
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -320,4 +320,4 @@ void SubtitleService::reset()
     Q_EMIT changed();
 }
 
-} // namespace oc
+} // namespace ol

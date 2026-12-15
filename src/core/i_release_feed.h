@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -10,9 +10,9 @@
 #include <QList>
 #include <QString>
 
-namespace oc {
+namespace ol {
 
-// One published version of OpenCinema.
+// One published version of OpenLumière.
 struct ReleaseInfo
 {
     QString tag;     // "v0.1.0-beta.2"
@@ -35,4 +35,4 @@ public:
 // Reads the answer of GitHub's "list releases" API.
 Result<QList<ReleaseInfo>> parseGitHubReleases(const QByteArray &json);
 
-} // namespace oc
+} // namespace ol

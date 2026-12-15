@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "action_registry.h"
@@ -7,7 +7,7 @@
 
 #include <algorithm>
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -66,4 +66,4 @@ QList<ActionInfo> ActionRegistry::list() const
     return out;
 }
 
-} // namespace oc
+} // namespace ol

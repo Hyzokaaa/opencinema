@@ -1,11 +1,11 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "app_version.h"
 
 #include <QRegularExpression>
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -78,4 +78,4 @@ std::strong_ordering operator<=>(const AppVersion &a, const AppVersion &b)
     return a.prerelease.size() <=> b.prerelease.size();
 }
 
-} // namespace oc
+} // namespace ol

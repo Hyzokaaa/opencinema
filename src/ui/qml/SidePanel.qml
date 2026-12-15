@@ -1,10 +1,10 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
-import OpenCinema.Vm
+import OpenLumiere.Vm
 
 // Right panel with two pages: playlist (first, the usual one) and subtitles.
 Rectangle {

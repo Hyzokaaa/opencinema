@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "folder_playlist.h"
@@ -19,7 +19,7 @@
 #include <sys/xattr.h>
 #endif
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -222,4 +222,4 @@ void FolderPlaylist::updateCurrentIndex()
     Q_EMIT currentIndexChanged();
 }
 
-} // namespace oc
+} // namespace ol

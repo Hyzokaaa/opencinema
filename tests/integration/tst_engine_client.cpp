@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // EngineClient against fake_engine, a real child process speaking the
@@ -14,7 +14,7 @@
 
 #include <memory>
 
-using namespace oc;
+using namespace ol;
 
 namespace {
 
@@ -147,13 +147,13 @@ private Q_SLOTS:
     }
 
     // Against the real SubHunter engine, by hand (network):
-    //   OC_REAL_ENGINE="python -m subhunter.engine" OC_REAL_VIDEO=/path/video.mkv tst_engine_client realEngine
+    //   OL_REAL_ENGINE="python -m subhunter.engine" OL_REAL_VIDEO=/path/video.mkv tst_engine_client realEngine
     void realEngine()
     {
-        const QString command = qEnvironmentVariable("OC_REAL_ENGINE");
-        const QString video = qEnvironmentVariable("OC_REAL_VIDEO");
+        const QString command = qEnvironmentVariable("OL_REAL_ENGINE");
+        const QString video = qEnvironmentVariable("OL_REAL_VIDEO");
         if (command.isEmpty() || video.isEmpty())
-            QSKIP("OC_REAL_ENGINE / OC_REAL_VIDEO not set");
+            QSKIP("OL_REAL_ENGINE / OL_REAL_VIDEO not set");
         QStringList parts = QProcess::splitCommand(command);
         EngineClient client(EngineCommand{parts.takeFirst(), parts});
         QSignalSpy results(&client, &ISubtitleEngine::resultsFound);

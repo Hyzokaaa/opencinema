@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -8,7 +8,7 @@
 
 #include <functional>
 
-namespace oc {
+namespace ol {
 
 // macOS hands files opened from Finder ("Open with", double click, drop on
 // the Dock icon) to the application as QFileOpenEvent, not as arguments.
@@ -28,4 +28,4 @@ private:
     QUrl m_pending;
 };
 
-} // namespace oc
+} // namespace ol

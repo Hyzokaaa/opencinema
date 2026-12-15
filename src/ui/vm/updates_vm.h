@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -7,11 +7,11 @@
 #include <QString>
 #include <QtQmlIntegration/qqmlintegration.h>
 
-namespace oc {
+namespace ol {
 
 class UpdateChecker;
 
-// Whether a newer OpenCinema is out, for the prompt and the title bar.
+// Whether a newer OpenLumière is out, for the prompt and the title bar.
 class UpdatesVm : public QObject
 {
     Q_OBJECT
@@ -38,4 +38,4 @@ private:
     const UpdateChecker *m_checker;
 };
 
-} // namespace oc
+} // namespace ol

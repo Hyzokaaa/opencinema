@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -11,7 +11,7 @@
 #include <QString>
 #include <QStringList>
 
-namespace oc {
+namespace ol {
 
 // One subtitle found by a provider.
 struct SubtitleResult
@@ -82,11 +82,11 @@ public:
                                                const QString &outputPath) = 0;
 
 Q_SIGNALS:
-    void providerStatusChanged(const QString &searchId, const oc::ProviderStatus &status);
-    void resultsFound(const QString &searchId, const QList<oc::SubtitleResult> &results);
+    void providerStatusChanged(const QString &searchId, const ol::ProviderStatus &status);
+    void resultsFound(const QString &searchId, const QList<ol::SubtitleResult> &results);
     void searchFinished(const QString &searchId, bool cancelled, const QString &error);
-    void syncFinished(const QString &syncId, oc::SyncOutcome outcome, const QString &path, const QString &error);
+    void syncFinished(const QString &syncId, ol::SyncOutcome outcome, const QString &path, const QString &error);
     void availabilityChanged();
 };
 
-} // namespace oc
+} // namespace ol

@@ -1,9 +1,9 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick
 import QtQuick.Controls.Basic
-import OpenCinema.Vm
+import OpenLumiere.Vm
 
 // Menu entry bound to an action: title, shortcut and enabled state come
 // from ActionsVm; triggering goes through it too.

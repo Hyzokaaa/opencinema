@@ -1,11 +1,11 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "osd_vm.h"
 
 #include "osd.h"
 
-namespace oc {
+namespace ol {
 
 OsdVm::OsdVm(Osd *osd, int timeoutMs, QObject *parent)
     : QObject(parent)
@@ -34,4 +34,4 @@ void OsdVm::setVisible(bool visible)
     Q_EMIT visibleChanged();
 }
 
-} // namespace oc
+} // namespace ol

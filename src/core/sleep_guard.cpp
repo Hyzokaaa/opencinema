@@ -1,11 +1,11 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "sleep_guard.h"
 
 #include "player_state.h"
 
-namespace oc {
+namespace ol {
 
 SleepGuard::SleepGuard(const PlayerState *state, IPowerInhibitor *inhibitor, int releaseDelayMs, QObject *parent)
     : QObject(parent)
@@ -57,4 +57,4 @@ void SleepGuard::apply(Inhibition inhibition)
     m_inhibitor->setInhibition(inhibition);
 }
 
-} // namespace oc
+} // namespace ol

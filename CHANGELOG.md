@@ -4,15 +4,17 @@
 
 ### English
 #### New
+- OpenCinema is now called OpenLumière. It installs as a new app: your settings start from scratch and you can uninstall OpenCinema afterwards
 - Your screen no longer dims, locks or goes to sleep while a video plays — it is free again as soon as you pause
-- OpenCinema tells you when a new version is out — a small window, never over a playing video, takes you to the download; you can skip a version or turn the check off in Options › Updates. Nothing is installed without you
-- Subtitle language is now picked from a list, with an optional second language for when there are none in the first one (what you had typed is kept)
+- OpenLumière tells you when a new version is out — a small window, never over a playing video, takes you to the download; you can skip a version or turn the check off in Options › Updates. Nothing is installed without you
+- Subtitle language is now picked from a list, with an optional second language for when there are none in the first one
 
 ### Español
 #### Nuevo
+- OpenCinema ahora se llama OpenLumière. Se instala como una app nueva: tus ajustes empiezan de cero y después puedes desinstalar OpenCinema
 - La pantalla ya no se oscurece, se bloquea ni se suspende mientras ves un vídeo; queda libre en cuanto pausas
-- OpenCinema te avisa cuando sale una versión nueva: una pequeña ventana, nunca encima de un vídeo en marcha, te lleva a la descarga; puedes omitir una versión o desactivar el aviso en Opciones › Actualizaciones. Nunca instala nada por su cuenta
-- El idioma de los subtítulos se elige de una lista, con un segundo idioma opcional para cuando no los haya en el primero (se conserva lo que tuvieras escrito)
+- OpenLumière te avisa cuando sale una versión nueva: una pequeña ventana, nunca encima de un vídeo en marcha, te lleva a la descarga; puedes omitir una versión o desactivar el aviso en Opciones › Actualizaciones. Nunca instala nada por su cuenta
+- El idioma de los subtítulos se elige de una lista, con un segundo idioma opcional para cuando no los haya en el primero
 
 ## [0.1.0-beta.1] - 2026-12-15
 
@@ -26,7 +28,7 @@
 - Stay on top — never, while playing or always, from the pin in the title bar
 - Right-click menu with every action and its keyboard shortcut
 - Open files from the dialog (Ctrl+O), by dragging them onto the window or with "Open with"
-- Starting OpenCinema brings back your last video, paused where you left it
+- Starting OpenLumière brings back your last video, paused where you left it
 - Resume where you left off — position, audio track, subtitles (even ones loaded from a file) and subtitle delay, even after renaming or moving the file
 - Playlist of the other videos in the folder — "3 / 12" next to the title, previous/next, automatic next episode and double-click to switch
 - Subtitles move up so the controls never cover them
@@ -48,7 +50,7 @@
 - Siempre visible: nunca, mientras reproduce o siempre, desde la chincheta de la barra de título
 - Menú de clic derecho con todas las acciones y sus atajos de teclado
 - Abre archivos desde el diálogo (Ctrl+O), arrastrándolos a la ventana o con "Abrir con"
-- Al abrir OpenCinema vuelve el último vídeo, pausado donde lo dejaste
+- Al abrir OpenLumière vuelve el último vídeo, pausado donde lo dejaste
 - Continúa donde lo dejaste (posición, pista de audio, subtítulos, incluso los cargados desde archivo, y su retraso), aunque renombres o muevas el archivo
 - Lista con los demás vídeos de la carpeta, con «3 / 12» junto al título, anterior/siguiente, paso automático al siguiente capítulo y doble clic para cambiar
 - Los subtítulos suben para que los controles nunca los tapen

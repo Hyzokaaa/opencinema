@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+# SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 name: CI
@@ -58,7 +58,7 @@ jobs:
         run: cmake --build build
       - name: Test
         env:
-          OC_MEDIA_DIR: ${{ runner.temp }}/media
+          OL_MEDIA_DIR: ${{ runner.temp }}/media
           # Qt and the GL stack keep allocations until exit: leaks are noise here.
           ASAN_OPTIONS: detect_leaks=0:abort_on_error=1
           UBSAN_OPTIONS: print_stacktrace=1
@@ -81,20 +81,20 @@ jobs:
         run: >
           flatpak-builder --force-clean --ccache --disable-rofiles-fuse
           --install-deps-from=flathub --repo=repo
-          build-flatpak packaging/linux/flatpak/io.github.hyzokaaa.OpenCinema.yml
+          build-flatpak packaging/linux/flatpak/io.github.hyzokaaa.OpenLumiere.yml
       - name: Self-test
-        run: flatpak build build-flatpak opencinema --self-test
-      # Single-file bundle: flatpak install --user OpenCinema.flatpak (the
+        run: flatpak build build-flatpak openlumiere --self-test
+      # Single-file bundle: flatpak install --user OpenLumiere.flatpak (the
       # KDE runtime comes from Flathub).
       - name: Bundle
         run: |
-          flatpak build-bundle repo OpenCinema-linux-x86_64.flatpak io.github.hyzokaaa.OpenCinema \
+          flatpak build-bundle repo OpenLumiere-linux-x86_64.flatpak io.github.hyzokaaa.OpenLumiere \
             --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo
-          du -h OpenCinema-linux-x86_64.flatpak
+          du -h OpenLumiere-linux-x86_64.flatpak
       - uses: actions/upload-artifact@v4
         with:
-          name: opencinema-linux-flatpak-${{ github.sha }}
-          path: OpenCinema-linux-x86_64.flatpak
+          name: openlumiere-linux-flatpak-${{ github.sha }}
+          path: OpenLumiere-linux-x86_64.flatpak
           retention-days: 14
 
   windows:
@@ -126,8 +126,8 @@ jobs:
             Select-String '^\s+\d+\s+[0-9A-F]+\s+[0-9A-F]{8}\s+(\S+)' |
             ForEach-Object { $_.Matches[0].Groups[1].Value }
           if ($exports.Count -lt 50) { throw "only $($exports.Count) exports found" }
-          (@('LIBRARY libmpv-2', 'EXPORTS') + $exports) | Set-Content mpv/opencinema-mpv.def
-          lib /nologo /def:mpv/opencinema-mpv.def /out:mpv/mpv.lib /machine:x64
+          (@('LIBRARY libmpv-2', 'EXPORTS') + $exports) | Set-Content mpv/openlumiere-mpv.def
+          lib /nologo /def:mpv/openlumiere-mpv.def /out:mpv/mpv.lib /machine:x64
           "MPV_DIR=$PWD\mpv" >> $env:GITHUB_ENV
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DMPV_DIR="$env:MPV_DIR"
@@ -143,49 +143,49 @@ jobs:
         shell: pwsh
         run: |
           # GUI-subsystem executable: piping makes PowerShell wait for it.
-          .\build\bin\opencinema.exe --self-test | Out-Host
+          .\build\bin\openlumiere.exe --self-test | Out-Host
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       # Portable zip for manual testing on real hardware (phase 0: hwdec on
       # Windows). Not a release artifact.
       - name: Package
         shell: pwsh
         run: |
-          $dist = "dist\OpenCinema"
+          $dist = "dist\OpenLumiere"
           New-Item -ItemType Directory -Force $dist | Out-Null
-          Copy-Item build\bin\opencinema.exe, "$env:MPV_DIR\libmpv-2.dll", LICENSE $dist
+          Copy-Item build\bin\openlumiere.exe, "$env:MPV_DIR\libmpv-2.dll", LICENSE $dist
           # Only what the player uses: no software OpenGL (llvmpipe, ~20 MB),
           # no QML debugging or network-status plugins (TLS stays: update check); Spanish Qt texts.
           windeployqt --release --qmldir src\ui\qml --translations es --no-opengl-sw --no-system-d3d-compiler `
-            --no-compiler-runtime --skip-plugin-types qmltooling,networkinformation,generic "$dist\opencinema.exe"
+            --no-compiler-runtime --skip-plugin-types qmltooling,networkinformation,generic "$dist\openlumiere.exe"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # App-local MSVC runtime so it runs on machines without vc_redist.
           $crt = Get-ChildItem "$env:VCToolsRedistDir\x64" -Directory -Filter "Microsoft.VC*.CRT" | Select-Object -First 1
           Copy-Item "$($crt.FullName)\*.dll" $dist
-          # Subtitle engine next to the executable (dist\OpenCinema\subhunter-engine).
+          # Subtitle engine next to the executable (dist\OpenLumiere\subhunter-engine).
           Invoke-WebRequest "$env:ENGINE_URL/$env:ENGINE_ZIP_WINDOWS" -OutFile engine.zip
           $hash = (Get-FileHash engine.zip -Algorithm SHA256).Hash.ToLower()
           if ($hash -ne $env:ENGINE_SHA256_WINDOWS) { throw "engine checksum mismatch: $hash" }
           Expand-Archive engine.zip -DestinationPath $dist
           @(
-            'OpenCinema - build de prueba (fase 1). No es una release.'
+            'OpenLumiere - build de prueba (fase 1). No es una release.'
             ''
-            'Uso: abre opencinema.exe y arrastra un video a la ventana (o Ctrl+O).'
+            'Uso: abre openlumiere.exe y arrastra un video a la ventana (o Ctrl+O).'
             'Desde una terminal:'
-            '  opencinema.exe "C:\ruta\al\video.mkv"'
-            '  opencinema.exe --hwdec=d3d11va-copy "C:\ruta\al\video.mkv"'
-            '  opencinema.exe --cycles 100 "C:\ruta\al\video.mkv"'
-            '  opencinema.exe --self-test'
+            '  openlumiere.exe "C:\ruta\al\video.mkv"'
+            '  openlumiere.exe --hwdec=d3d11va-copy "C:\ruta\al\video.mkv"'
+            '  openlumiere.exe --cycles 100 "C:\ruta\al\video.mkv"'
+            '  openlumiere.exe --self-test'
             ''
             'Teclas: espacio pausa, flechas seek, f pantalla completa, l lista,'
             '  s / a pistas, z / x retraso de subtitulos, i estadisticas, q salir.'
             'Clic derecho: menu. Arrastrar el video: mover la ventana.'
-            'Logs: %LOCALAPPDATA%\OpenCinema\OpenCinema\logs\opencinema.log'
+            'Logs: %LOCALAPPDATA%\OpenLumiere\OpenLumiere\logs\openlumiere.log'
             'La linea "hwdec" de las estadisticas dice si decodifica por hardware.'
           ) | Set-Content "$dist\LEEME.txt"
       - name: Package size
         shell: pwsh
         run: |
-          $files = Get-ChildItem dist\OpenCinema -Recurse -File
+          $files = Get-ChildItem dist\OpenLumiere -Recurse -File
           "{0:N1} MB in {1} files" -f (($files | Measure-Object Length -Sum).Sum / 1MB), $files.Count
           $files | Sort-Object Length -Descending | Select-Object -First 15 |
             ForEach-Object { "{0,8:N1} MB  {1}" -f ($_.Length / 1MB), $_.FullName.Substring((Resolve-Path dist).Path.Length + 1) }
@@ -194,15 +194,15 @@ jobs:
         run: |
           $env:PATH = "C:\Windows\System32;C:\Windows"
           Remove-Item Env:QML2_IMPORT_PATH -ErrorAction SilentlyContinue
-          & dist\OpenCinema\opencinema.exe --self-test | Out-Host
+          & dist\OpenLumiere\openlumiere.exe --self-test | Out-Host
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Zip
         shell: pwsh
-        run: Compress-Archive -Path dist\OpenCinema -DestinationPath OpenCinema-windows-x64.zip
+        run: Compress-Archive -Path dist\OpenLumiere -DestinationPath OpenLumiere-windows-x64.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: opencinema-windows-x64-${{ github.sha }}
-          path: OpenCinema-windows-x64.zip
+          name: openlumiere-windows-x64-${{ github.sha }}
+          path: OpenLumiere-windows-x64.zip
           retention-days: 14
 
   macos:
@@ -227,7 +227,7 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
       - name: Self-test
-        run: ./build/bin/OpenCinema.app/Contents/MacOS/OpenCinema --self-test
+        run: ./build/bin/OpenLumiere.app/Contents/MacOS/OpenLumiere --self-test
       # Unsigned (ad-hoc) dmg for testers: right click › Open the first time.
       - name: Package
         run: |
@@ -236,30 +236,30 @@ jobs:
           rm -f "$QT_ROOT_DIR"/plugins/sqldrivers/libqsql{odbc,psql,mimer}.dylib
           # Ad-hoc signatures for Qt's frameworks and plugins (Apple Silicon
           # refuses unsigned code, and macdeployqt rewrites them).
-          macdeployqt build/bin/OpenCinema.app -qmldir=src/ui/qml -always-overwrite -codesign=-
+          macdeployqt build/bin/OpenLumiere.app -qmldir=src/ui/qml -always-overwrite -codesign=-
           # Subtitle engine in Contents/Resources: codesign would take its
           # "*.dist-info" folders for bundles in Contents/MacOS. Its programs
           # come signed from the engine build.
           curl -fsSL -o engine.zip "$ENGINE_URL/$ENGINE_ZIP_MACOS"
           echo "$ENGINE_SHA256_MACOS  engine.zip" | shasum -a 256 -c -
-          ditto -x -k engine.zip build/bin/OpenCinema.app/Contents/Resources/
+          ditto -x -k engine.zip build/bin/OpenLumiere.app/Contents/Resources/
           # Reseal the bundle (no --deep: the frameworks are signed already).
-          codesign --force --sign - build/bin/OpenCinema.app
-          codesign --verify --verbose build/bin/OpenCinema.app
-          du -sh build/bin/OpenCinema.app
+          codesign --force --sign - build/bin/OpenLumiere.app
+          codesign --verify --verbose build/bin/OpenLumiere.app
+          du -sh build/bin/OpenLumiere.app
           mkdir -p dist
-          hdiutil create -volname OpenCinema -srcfolder build/bin/OpenCinema.app -ov -format UDZO dist/OpenCinema-macos-arm64.dmg
-          du -sh dist/OpenCinema-macos-arm64.dmg
+          hdiutil create -volname OpenLumiere -srcfolder build/bin/OpenLumiere.app -ov -format UDZO dist/OpenLumiere-macos-arm64.dmg
+          du -sh dist/OpenLumiere-macos-arm64.dmg
       - name: Self-test packaged app
         run: |
-          hdiutil attach dist/OpenCinema-macos-arm64.dmg -mountpoint /Volumes/OpenCinema -nobrowse
+          hdiutil attach dist/OpenLumiere-macos-arm64.dmg -mountpoint /Volumes/OpenLumiere -nobrowse
           env -u DYLD_LIBRARY_PATH -u QML2_IMPORT_PATH -u QT_PLUGIN_PATH \
-            /Volumes/OpenCinema/OpenCinema.app/Contents/MacOS/OpenCinema --self-test
-          hdiutil detach /Volumes/OpenCinema
+            /Volumes/OpenLumiere/OpenLumiere.app/Contents/MacOS/OpenLumiere --self-test
+          hdiutil detach /Volumes/OpenLumiere
       - uses: actions/upload-artifact@v4
         with:
-          name: opencinema-macos-arm64-${{ github.sha }}
-          path: dist/OpenCinema-macos-arm64.dmg
+          name: openlumiere-macos-arm64-${{ github.sha }}
+          path: dist/OpenLumiere-macos-arm64.dmg
           retention-days: 14
 
   # Tag vX.Y.Z[-beta.N] → GitHub release with the three packages. The tag
@@ -283,8 +283,8 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           cd assets
-          for f in OpenCinema-*; do mv "$f" "${f/OpenCinema-/OpenCinema-$version-}"; done
-          sha256sum OpenCinema-* > SHA256SUMS
+          for f in OpenLumiere-*; do mv "$f" "${f/OpenLumiere-/OpenLumiere-$version-}"; done
+          sha256sum OpenLumiere-* > SHA256SUMS
           cd ..
           # The changelog section of this version, up to the next "## [".
           awk -v v="$version" '$0 ~ "^## \\[" v "\\]" {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md > notes.md
@@ -292,4 +292,4 @@ jobs:
           flags=()
           [[ "$version" == *-* ]] && flags+=(--prerelease)
           gh release create "$GITHUB_REF_NAME" assets/* --repo "$GITHUB_REPOSITORY" \
-            --title "OpenCinema $version" --notes-file notes.md "${flags[@]}"
+            --title "OpenLumière $version" --notes-file notes.md "${flags[@]}"

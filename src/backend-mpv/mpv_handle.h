@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -21,7 +21,7 @@
 
 struct mpv_handle;
 
-namespace oc {
+namespace ol {
 
 // Owns one mpv core. After creation every call is asynchronous: the
 // synchronous client API is deliberately not exposed so nothing can block
@@ -89,4 +89,4 @@ private:
     std::unordered_map<uint64_t, std::shared_ptr<Promise>> m_pending;
 };
 
-} // namespace oc
+} // namespace ol

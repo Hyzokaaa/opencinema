@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -7,7 +7,7 @@
 #include <QPointer>
 #include <QWindow>
 
-namespace oc {
+namespace ol {
 
 // Keeps a window above the others, or stops, right away. X11 applies the
 // Qt flag only when a window is mapped, so there the window manager is
@@ -30,4 +30,4 @@ private:
     QPointer<QWindow> m_window;
 };
 
-} // namespace oc
+} // namespace ol

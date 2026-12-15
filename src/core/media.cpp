@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "media.h"
@@ -9,7 +9,7 @@
 
 #include <algorithm>
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -96,4 +96,4 @@ QString trackShortName(const Track &track)
     return code.toUpper();
 }
 
-} // namespace oc
+} // namespace ol

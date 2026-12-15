@@ -1,10 +1,10 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick
 import QtTest
-import OpenCinema.Ui
-import OpenCinema.Vm
+import OpenLumiere.Ui
+import OpenLumiere.Vm
 
 Item {
     id: root
@@ -47,7 +47,7 @@ Item {
             fixture.announceUpdate()
             tryCompare(bar, "updateVersion", "0.1.0-beta.3")
             verify(button.visible)
-            compare(button.tip, "OpenCinema 0.1.0-beta.3 is available")
+            compare(button.tip, "OpenLumière 0.1.0-beta.3 is available")
             testActions.trigger("updates.dismiss")
             verify(!testUpdates.promptVisible)
             mouseClick(button)
@@ -56,7 +56,7 @@ Item {
 
         function test_zzScreenshot() {
             if (fixture.shotsDir.length === 0)
-                skip("set OC_QML_SHOTS to save screenshots")
+                skip("set OL_QML_SHOTS to save screenshots")
             fixture.announceUpdate()
             tryCompare(bar, "updateVersion", "0.1.0-beta.3")
             waitForRendering(bar)

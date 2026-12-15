@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "mpv_backend.h"
@@ -14,10 +14,10 @@
 
 #include <functional>
 
-Q_LOGGING_CATEGORY(lcMpv, "oc.mpv")
-Q_LOGGING_CATEGORY(lcBackend, "oc.backend")
+Q_LOGGING_CATEGORY(lcMpv, "ol.mpv")
+Q_LOGGING_CATEGORY(lcBackend, "ol.backend")
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -347,4 +347,4 @@ void MpvBackend::flushPosition()
     m_state->setPosition(m_latestPosition);
 }
 
-} // namespace oc
+} // namespace ol

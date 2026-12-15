@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "settings_vm.h"
@@ -13,7 +13,7 @@
 #include <memory>
 #include <vector>
 
-namespace oc {
+namespace ol {
 
 namespace {
 
@@ -153,4 +153,4 @@ QVariantMap SettingsVm::describe(const QString &key) const
     };
 }
 
-} // namespace oc
+} // namespace ol

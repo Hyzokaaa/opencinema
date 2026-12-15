@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "action_registry.h"
@@ -13,7 +13,7 @@
 
 #include <memory>
 
-using namespace oc;
+using namespace ol;
 
 class TestUpdateChecker : public QObject
 {
@@ -66,7 +66,7 @@ private Q_SLOTS:
         m_checker->start(0);
         QTRY_COMPARE(m_checker->availableVersion(), QStringLiteral("0.2.0-beta.1"));
         QCOMPARE(m_checker->releasePage(),
-                 QStringLiteral("https://github.com/Hyzokaaa/opencinema/releases/tag/v0.2.0-beta.1"));
+                 QStringLiteral("https://github.com/Hyzokaaa/openlumiere/releases/tag/v0.2.0-beta.1"));
         QVERIFY(m_checker->promptVisible());
         QVERIFY(m_messages.isEmpty()); // the prompt says it
     }
@@ -130,7 +130,7 @@ private Q_SLOTS:
         make(QStringLiteral("0.2.0-beta.1"));
         QVERIFY(m_actions->trigger(QStringLiteral("updates.check")));
         QTRY_COMPARE(m_messages.size(), 2);
-        QCOMPARE(m_messages.last(), QStringLiteral("OpenCinema is up to date"));
+        QCOMPARE(m_messages.last(), QStringLiteral("OpenLumière is up to date"));
 
         m_feed.answer = fail(Error::Code::Unknown, QStringLiteral("offline"));
         QVERIFY(m_actions->trigger(QStringLiteral("updates.check")));
@@ -199,10 +199,10 @@ private Q_SLOTS:
     {
         const AppVersion current = *AppVersion::parse(u"0.1.0-beta.1");
         QList<ReleaseInfo> releases{
-            {QStringLiteral("v9.0.0"), QStringLiteral("https://github.com/Hyzokaaa/opencinema/releases/tag/v9.0.0"), false, true},
+            {QStringLiteral("v9.0.0"), QStringLiteral("https://github.com/Hyzokaaa/openlumiere/releases/tag/v9.0.0"), false, true},
             {QStringLiteral("v8.0.0"), QStringLiteral("https://example.com/releases/v8.0.0"), false, false},
-            {QStringLiteral("v8.0.0"), QStringLiteral("http://github.com/Hyzokaaa/opencinema/releases/tag/v8.0.0"), false, false},
-            {QStringLiteral("nightly"), QStringLiteral("https://github.com/Hyzokaaa/opencinema/releases/tag/nightly"), false, false},
+            {QStringLiteral("v8.0.0"), QStringLiteral("http://github.com/Hyzokaaa/openlumiere/releases/tag/v8.0.0"), false, false},
+            {QStringLiteral("nightly"), QStringLiteral("https://github.com/Hyzokaaa/openlumiere/releases/tag/nightly"), false, false},
         };
         QVERIFY(!UpdateChecker::newest(releases, current));
         // Numbered as a beta but not flagged as one: still a beta.

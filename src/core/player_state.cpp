@@ -1,9 +1,9 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "player_state.h"
 
-namespace oc {
+namespace ol {
 
 void PlayerState::resetMedia()
 {
@@ -23,4 +23,4 @@ void PlayerState::resetMedia()
     setTracks({});
 }
 
-} // namespace oc
+} // namespace ol

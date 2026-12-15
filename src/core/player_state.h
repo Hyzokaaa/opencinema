@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -8,7 +8,7 @@
 #include <QObject>
 #include <QString>
 
-namespace oc {
+namespace ol {
 
 // Snapshot of what the player is doing. Written only by the backend that
 // owns it; everyone else reads it and listens to the notify signals.
@@ -136,4 +136,4 @@ private:
     TrackList m_tracks;
 };
 
-} // namespace oc
+} // namespace ol

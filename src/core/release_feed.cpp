@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "i_release_feed.h"
@@ -8,7 +8,7 @@
 #include <QJsonObject>
 #include <QJsonParseError>
 
-namespace oc {
+namespace ol {
 
 Result<QList<ReleaseInfo>> parseGitHubReleases(const QByteArray &json)
 {
@@ -29,4 +29,4 @@ Result<QList<ReleaseInfo>> parseGitHubReleases(const QByteArray &json)
     return releases;
 }
 
-} // namespace oc
+} // namespace ol

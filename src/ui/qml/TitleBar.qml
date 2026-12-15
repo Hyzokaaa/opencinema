@@ -1,10 +1,10 @@
-// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
-import OpenCinema.Vm
+import OpenLumiere.Vm
 
 // Top bar drawn over the video: file name, stay-on-top pin and, when the window
 // has no system frame, minimize / maximize / close. Dragging it moves the
@@ -22,7 +22,7 @@ Item {
     // The window draws its own frame: show the window buttons.
     property bool windowButtons: false
     property bool maximized: false
-    // A newer OpenCinema is out ("0.1.0-beta.3"); empty otherwise.
+    // A newer OpenLumière is out ("0.1.0-beta.3"); empty otherwise.
     property string updateVersion: ""
     signal minimizeRequested()
     signal maximizeRequested()
@@ -129,7 +129,7 @@ Item {
             checked: true
             iconPath: Icons.download
             text: qsTr("New version")
-            tip: qsTr("OpenCinema %1 is available").arg(bar.updateVersion)
+            tip: qsTr("OpenLumière %1 is available").arg(bar.updateVersion)
             onClicked: bar.actions.trigger("updates.show")
         }
 
