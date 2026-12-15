@@ -9,8 +9,19 @@ namespace oc {
 
 namespace {
 
+// Qt knows Norwegian only as Bokmål ("nob", "nb"); subtitle sites and
+// most files say "nor" / "no", so that is the code used here.
+QLocale::Language toLanguage(const QString &code)
+{
+    if (code == QLatin1String("nor") || code == QLatin1String("no"))
+        return QLocale::NorwegianBokmal;
+    return QLocale::codeToLanguage(code);
+}
+
 QString part3(QLocale::Language language)
 {
+    if (language == QLocale::NorwegianBokmal)
+        return QStringLiteral("nor");
     return language == QLocale::AnyLanguage || language == QLocale::C
                ? QString()
                : QLocale::languageToCode(language, QLocale::ISO639Part3);
@@ -26,17 +37,22 @@ QLocale interfaceLocale(const SettingsStore &settings)
 
 QStringList subtitleLanguages(const SettingsStore &settings)
 {
-    QStringList out;
-    const QStringList configured =
-        settings.stringValue(settings::kSubtitleLanguages).split(QLatin1Char(','), Qt::SkipEmptyParts);
-    for (const QString &code : configured)
-        if (const QString c = part3(QLocale::codeToLanguage(code.trimmed())); !c.isEmpty() && !out.contains(c))
-            out << c;
-    if (out.isEmpty()) {
-        const QString c = part3(interfaceLocale(settings).language());
-        out << (c.isEmpty() ? QStringLiteral("eng") : c);
+    QString first = settings.stringValue(settings::kSubtitleLanguage);
+    if (first.isEmpty()) {
+        first = part3(interfaceLocale(settings).language());
+        if (first.isEmpty())
+            first = QStringLiteral("eng");
     }
+    QStringList out{first};
+    if (const QString second = settings.stringValue(settings::kSubtitleSecondLanguage);
+        !second.isEmpty() && second != first)
+        out << second;
     return out;
+}
+
+QString languageCode3(const QString &code)
+{
+    return part3(toLanguage(code.trimmed()));
 }
 
 QStringList trackLanguageTags(const QStringList &iso639_3)
@@ -44,7 +60,9 @@ QStringList trackLanguageTags(const QStringList &iso639_3)
     QStringList out;
     for (const QString &code : iso639_3) {
         out << code;
-        const QLocale::Language language = QLocale::codeToLanguage(code);
+        const QLocale::Language language = toLanguage(code);
+        if (language == QLocale::NorwegianBokmal)
+            out << QStringLiteral("no") << QStringLiteral("nob");
         if (const QString two = QLocale::languageToCode(language, QLocale::ISO639Part1); !two.isEmpty())
             out << two;
         // Files also use the bibliographic form ("fre", "ger").

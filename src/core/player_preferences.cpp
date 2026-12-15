@@ -18,7 +18,8 @@ PlayerPreferences::PlayerPreferences(SettingsStore *settings, IPlayerBackend *ba
     m_backend->setVolume(m_settings->doubleValue(settings::kVolume));
     applySubtitleLanguages();
     connect(m_settings, &SettingsStore::changed, this, [this](const QString &key) {
-        if (key == settings::kSubtitleLanguages || key == settings::kUiLanguage)
+        if (key == settings::kSubtitleLanguage || key == settings::kSubtitleSecondLanguage
+            || key == settings::kUiLanguage)
             applySubtitleLanguages();
     });
     connect(m_backend->state(), &PlayerState::volumeChanged, this,

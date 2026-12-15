@@ -211,16 +211,36 @@
       <translation>start, startup, last video, reopen, session, restore</translation>
     </message>
     <message>
-      <source>Preferred subtitle languages</source>
-      <translation>Preferred subtitle languages</translation>
+      <source>Subtitle language</source>
+      <translation>Subtitle language</translation>
     </message>
     <message>
-      <source>Language codes in order of preference, e.g. spa,eng. Empty: the interface language. Used to pick a track and to search online.</source>
-      <translation>Language codes in order of preference, e.g. spa,eng. Empty: the interface language. Used to pick a track and to search online.</translation>
+      <source>Used to pick a subtitle track in the file and to search online.</source>
+      <translation>Used to pick a subtitle track in the file and to search online.</translation>
     </message>
     <message>
       <source>subtitles, language, captions, search, preferred</source>
       <translation>subtitles, language, captions, search, preferred</translation>
+    </message>
+    <message>
+      <source>Same as the interface</source>
+      <translation>Same as the interface</translation>
+    </message>
+    <message>
+      <source>Second subtitle language</source>
+      <translation>Second subtitle language</translation>
+    </message>
+    <message>
+      <source>When there are none in the first one.</source>
+      <translation>When there are none in the first one.</translation>
+    </message>
+    <message>
+      <source>subtitles, language, captions, fallback, second, alternative</source>
+      <translation>subtitles, language, captions, fallback, second, alternative</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>None</translation>
     </message>
     <message>
       <source>Hardware decoding</source>
@@ -247,6 +267,18 @@
       <translation>Off</translation>
     </message>
     <message>
+      <source>Tell me about new versions</source>
+      <translation>Tell me about new versions</translation>
+    </message>
+    <message>
+      <source>Once a day OpenCinema looks at the list of published versions and tells you when there is a newer one. Nothing about you is sent, and nothing is installed without you.</source>
+      <translation>Once a day OpenCinema looks at the list of published versions and tells you when there is a newer one. Nothing about you is sent, and nothing is installed without you.</translation>
+    </message>
+    <message>
+      <source>update, updates, new version, upgrade, check, release, download</source>
+      <translation>update, updates, new version, upgrade, check, release, download</translation>
+    </message>
+    <message>
       <source>Volume</source>
       <translation>Volume</translation>
     </message>
@@ -269,6 +301,10 @@
     <message>
       <source>Audio</source>
       <translation>Audio</translation>
+    </message>
+    <message>
+      <source>Updates</source>
+      <translation>Updates</translation>
     </message>
   </context>
   <context>
@@ -551,6 +587,41 @@
     <message>
       <source>Could not sync the subtitles</source>
       <translation>Could not sync the subtitles</translation>
+    </message>
+  </context>
+  <context>
+    <name>oc::UpdateChecker</name>
+    <message>
+      <source>Checking for updates…</source>
+      <translation>Checking for updates…</translation>
+    </message>
+    <message>
+      <source>Could not check for updates</source>
+      <translation>Could not check for updates</translation>
+    </message>
+    <message>
+      <source>OpenCinema is up to date</source>
+      <translation>OpenCinema is up to date</translation>
+    </message>
+    <message>
+      <source>Check for updates</source>
+      <translation>Check for updates</translation>
+    </message>
+    <message>
+      <source>Show the new version</source>
+      <translation>Show the new version</translation>
+    </message>
+    <message>
+      <source>Download the new version</source>
+      <translation>Download the new version</translation>
+    </message>
+    <message>
+      <source>Not now</source>
+      <translation>Not now</translation>
+    </message>
+    <message>
+      <source>Skip this version</source>
+      <translation>Skip this version</translation>
     </message>
   </context>
   <context>
@@ -859,6 +930,14 @@
   <context>
     <name>TitleBar</name>
     <message>
+      <source>New version</source>
+      <translation>New version</translation>
+    </message>
+    <message>
+      <source>OpenCinema %1 is available</source>
+      <translation>OpenCinema %1 is available</translation>
+    </message>
+    <message>
       <source>Stay on top</source>
       <translation>Stay on top</translation>
     </message>
@@ -889,6 +968,29 @@
     <message>
       <source>Close</source>
       <translation>Close</translation>
+    </message>
+  </context>
+  <context>
+    <name>UpdatePrompt</name>
+    <message>
+      <source>OpenCinema %1 is available</source>
+      <translation>OpenCinema %1 is available</translation>
+    </message>
+    <message>
+      <source>You have %1. See what is new and download it from its page.</source>
+      <translation>You have %1. See what is new and download it from its page.</translation>
+    </message>
+    <message>
+      <source>Skip this version</source>
+      <translation>Skip this version</translation>
+    </message>
+    <message>
+      <source>Not now</source>
+      <translation>Not now</translation>
+    </message>
+    <message>
+      <source>Download</source>
+      <translation>Download</translation>
     </message>
   </context>
 </TS>

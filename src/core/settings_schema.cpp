@@ -11,6 +11,65 @@
 
 namespace oc {
 
+namespace {
+
+// The first entry ("" = same as the interface / none) and then every
+// subtitle language.
+QStringList languageChoices(const QString &first)
+{
+    QStringList out{first};
+    for (const auto &[code, name] : SettingsSchema::subtitleLanguages())
+        out << code;
+    return out;
+}
+
+QStringList languageTitles(const QString &first)
+{
+    QStringList out{first};
+    for (const auto &[code, name] : SettingsSchema::subtitleLanguages())
+        out << name;
+    return out;
+}
+
+} // namespace
+
+const QList<std::pair<QString, QString>> &SettingsSchema::subtitleLanguages()
+{
+    // Names stay in their own language, like the interface languages.
+    static const QList<std::pair<QString, QString>> list{
+        {QStringLiteral("spa"), QStringLiteral("Español")},
+        {QStringLiteral("eng"), QStringLiteral("English")},
+        {QStringLiteral("por"), QStringLiteral("Português")},
+        {QStringLiteral("fra"), QStringLiteral("Français")},
+        {QStringLiteral("deu"), QStringLiteral("Deutsch")},
+        {QStringLiteral("ita"), QStringLiteral("Italiano")},
+        {QStringLiteral("cat"), QStringLiteral("Català")},
+        {QStringLiteral("nld"), QStringLiteral("Nederlands")},
+        {QStringLiteral("pol"), QStringLiteral("Polski")},
+        {QStringLiteral("ron"), QStringLiteral("Română")},
+        {QStringLiteral("ces"), QStringLiteral("Čeština")},
+        {QStringLiteral("hun"), QStringLiteral("Magyar")},
+        {QStringLiteral("swe"), QStringLiteral("Svenska")},
+        {QStringLiteral("dan"), QStringLiteral("Dansk")},
+        {QStringLiteral("nor"), QStringLiteral("Norsk")},
+        {QStringLiteral("fin"), QStringLiteral("Suomi")},
+        {QStringLiteral("tur"), QStringLiteral("Türkçe")},
+        {QStringLiteral("ell"), QStringLiteral("Ελληνικά")},
+        {QStringLiteral("rus"), QStringLiteral("Русский")},
+        {QStringLiteral("ukr"), QStringLiteral("Українська")},
+        {QStringLiteral("heb"), QStringLiteral("עברית")},
+        {QStringLiteral("ara"), QStringLiteral("العربية")},
+        {QStringLiteral("hin"), QStringLiteral("हिन्दी")},
+        {QStringLiteral("ind"), QStringLiteral("Bahasa Indonesia")},
+        {QStringLiteral("vie"), QStringLiteral("Tiếng Việt")},
+        {QStringLiteral("tha"), QStringLiteral("ไทย")},
+        {QStringLiteral("zho"), QStringLiteral("中文")},
+        {QStringLiteral("jpn"), QStringLiteral("日本語")},
+        {QStringLiteral("kor"), QStringLiteral("한국어")},
+    };
+    return list;
+}
+
 const SettingsSchema &SettingsSchema::standard()
 {
     static const SettingsSchema schema({
@@ -72,14 +131,27 @@ const SettingsSchema &SettingsSchema::standard()
             .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "start, startup, last video, reopen, session, restore")),
         },
         {
-            // mpv slang syntax: "spa,eng". Empty: the file's default track.
-            .key = settings::kSubtitleLanguages,
+            // ISO 639-3. Empty: the interface language.
+            .key = settings::kSubtitleLanguage,
             .type = QMetaType::fromType<QString>(),
             .defaultValue = QString(),
+            .choices = languageChoices(QString()),
             .category = QStringLiteral("subtitles"),
-            .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Preferred subtitle languages")),
-            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Language codes in order of preference, e.g. spa,eng. Empty: the interface language. Used to pick a track and to search online.")),
+            .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Subtitle language")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Used to pick a subtitle track in the file and to search online.")),
             .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "subtitles, language, captions, search, preferred")),
+            .choiceTitles = languageTitles(QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Same as the interface"))),
+        },
+        {
+            .key = settings::kSubtitleSecondLanguage,
+            .type = QMetaType::fromType<QString>(),
+            .defaultValue = QString(),
+            .choices = languageChoices(QString()),
+            .category = QStringLiteral("subtitles"),
+            .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Second subtitle language")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "When there are none in the first one.")),
+            .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "subtitles, language, captions, fallback, second, alternative")),
+            .choiceTitles = languageTitles(QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "None"))),
         },
         {
             .key = settings::kHwdec,

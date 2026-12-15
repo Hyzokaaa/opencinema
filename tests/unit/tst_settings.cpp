@@ -76,7 +76,8 @@ private Q_SLOTS:
     {
         SettingsStore a;
         QVERIFY(a.set(settings::kVolume, 55.0));
-        QVERIFY(a.set(settings::kSubtitleLanguages, QStringLiteral("spa,eng")));
+        QVERIFY(a.set(settings::kSubtitleLanguage, QStringLiteral("spa")));
+        QVERIFY(a.set(settings::kSubtitleSecondLanguage, QStringLiteral("eng")));
         QVERIFY(a.set(settings::kResume, false));
 
         SettingsStore b;
@@ -170,11 +171,55 @@ private Q_SLOTS:
         SettingsStore store;
         QVERIFY(store.set(settings::kUiLanguage, QStringLiteral("es")));
         QCOMPARE(subtitleLanguages(store), QStringList{QStringLiteral("spa")});
-        QVERIFY(store.set(settings::kSubtitleLanguages, QStringLiteral("en, ja")));
-        QCOMPARE(subtitleLanguages(store), (QStringList{QStringLiteral("eng"), QStringLiteral("jpn")}));
+        QVERIFY(store.set(settings::kSubtitleSecondLanguage, QStringLiteral("eng")));
+        QCOMPARE(subtitleLanguages(store), (QStringList{QStringLiteral("spa"), QStringLiteral("eng")}));
+        QVERIFY(store.set(settings::kSubtitleLanguage, QStringLiteral("jpn")));
+        QCOMPARE(subtitleLanguages(store), (QStringList{QStringLiteral("jpn"), QStringLiteral("eng")}));
+        // The same twice counts once.
+        QVERIFY(store.set(settings::kSubtitleSecondLanguage, QStringLiteral("jpn")));
+        QCOMPARE(subtitleLanguages(store), QStringList{QStringLiteral("jpn")});
+        // Only the offered languages.
+        QVERIFY(!store.set(settings::kSubtitleLanguage, QStringLiteral("es")));
         QCOMPARE(trackLanguageTags({QStringLiteral("spa"), QStringLiteral("fra")}),
                  (QStringList{QStringLiteral("spa"), QStringLiteral("es"), QStringLiteral("fra"), QStringLiteral("fr"),
                               QStringLiteral("fre")}));
+    }
+
+    // Every offered language is a code the rest of the app understands.
+    void offeredLanguagesAreKnownCodes()
+    {
+        for (const auto &[code, name] : SettingsSchema::subtitleLanguages()) {
+            QVERIFY2(languageCode3(code) == code, qPrintable(code + " → " + languageCode3(code)));
+            QVERIFY(!name.isEmpty());
+        }
+    }
+
+    // Version 1 kept the languages as free text.
+    void oldLanguageListIsMigrated_data()
+    {
+        QTest::addColumn<QString>("stored");
+        QTest::addColumn<QString>("first");
+        QTest::addColumn<QString>("second");
+        QTest::newRow("two-letter") << "es" << "spa" << "";
+        QTest::newRow("list") << "spa, en,es" << "spa" << "eng";
+        QTest::newRow("bibliographic") << "ger,fre" << "deu" << "fra";
+        QTest::newRow("unknown skipped") << "xx,ja" << "jpn" << "";
+        QTest::newRow("empty") << "" << "" << "";
+    }
+    void oldLanguageListIsMigrated()
+    {
+        QFETCH(QString, stored);
+        QFETCH(QString, first);
+        QFETCH(QString, second);
+        const QByteArray json = QStringLiteral("{\"schemaVersion\": 1, \"settings\": {\"subtitles.preferredLanguages\": \"%1\", \"audio.volume\": 70}}")
+                                    .arg(stored).toUtf8();
+        SettingsStore store;
+        const auto warnings = store.loadJson(json);
+        QVERIFY(warnings);
+        QVERIFY2(warnings->isEmpty(), qPrintable(warnings->join(QStringLiteral("; "))));
+        QCOMPARE(store.stringValue(settings::kSubtitleLanguage), first);
+        QCOMPARE(store.stringValue(settings::kSubtitleSecondLanguage), second);
+        QCOMPARE(store.doubleValue(settings::kVolume), 70.0);
     }
 
     void preferredSubtitlesReachThePlayerLive()

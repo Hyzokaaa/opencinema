@@ -4,8 +4,11 @@
 #include "settings_store.h"
 
 #include "action_registry.h"
+#include "languages.h"
 
 #include <QJsonDocument>
+
+#include <algorithm>
 #include <QLoggingCategory>
 #include <QJsonObject>
 
@@ -43,6 +46,26 @@ Result<void> SettingsStore::set(const QString &key, const QVariant &value)
     return {};
 }
 
+// 1 → 2: the free-text list ("es, en") becomes the first and second
+// language, kept when they are among the offered ones.
+void SettingsStore::migrateSubtitleLanguages(QJsonObject &stored)
+{
+    const QString oldKey = QStringLiteral("subtitles.preferredLanguages");
+    const QStringList codes = stored.take(oldKey).toString().split(QLatin1Char(','), Qt::SkipEmptyParts);
+    QStringList kept;
+    for (const QString &code : codes) {
+        const QString c = languageCode3(code);
+        const bool offered = std::ranges::any_of(SettingsSchema::subtitleLanguages(),
+                                                 [&](const auto &language) { return language.first == c; });
+        if (offered && !kept.contains(c))
+            kept << c;
+    }
+    if (kept.size() > 0)
+        stored.insert(settings::kSubtitleLanguage, kept[0]);
+    if (kept.size() > 1)
+        stored.insert(settings::kSubtitleSecondLanguage, kept[1]);
+}
+
 Result<QStringList> SettingsStore::loadJson(const QByteArray &json)
 {
     QJsonParseError parseError;
@@ -58,9 +81,11 @@ Result<QStringList> SettingsStore::loadJson(const QByteArray &json)
                         .arg(version)
                         .arg(SettingsSchema::kVersion));
     // Migrations from older versions go here, oldest first.
+    QJsonObject stored = root.value(kValuesKey).toObject();
+    if (version < 2)
+        migrateSubtitleLanguages(stored);
 
     QStringList warnings;
-    const QJsonObject stored = root.value(kValuesKey).toObject();
     for (auto it = stored.begin(); it != stored.end(); ++it) {
         if (!m_schema.find(it.key())) {
             warnings << QStringLiteral("unknown setting %1 ignored").arg(it.key());

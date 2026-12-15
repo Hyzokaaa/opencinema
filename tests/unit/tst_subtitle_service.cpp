@@ -80,9 +80,11 @@ private Q_SLOTS:
 
     void languagesComeFromTheSetting()
     {
-        QVERIFY(m_settings->set(settings::kSubtitleLanguages, QStringLiteral("es, en,es,xx")));
+        QVERIFY(m_settings->set(settings::kSubtitleLanguage, QStringLiteral("spa")));
+        QVERIFY(m_settings->set(settings::kSubtitleSecondLanguage, QStringLiteral("eng")));
         QCOMPARE(m_service->searchLanguages(), (QStringList{QStringLiteral("spa"), QStringLiteral("eng")}));
-        QVERIFY(m_settings->set(settings::kSubtitleLanguages, QString()));
+        QVERIFY(m_settings->set(settings::kSubtitleLanguage, QString()));
+        QVERIFY(m_settings->set(settings::kSubtitleSecondLanguage, QString()));
         QVERIFY(!m_service->searchLanguages().isEmpty()); // system language, or English
     }
 

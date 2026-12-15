@@ -14,6 +14,8 @@ Popup {
     required property SettingsVm settings
     required property ActionsVm actions
 
+    // Up to this many choices show as buttons; more, as a drop-down list.
+    readonly property int maxButtons: 6
     property string category: settings.categories.length > 0 ? settings.categories[0].id : ""
     readonly property string query: search.text.trim()
     readonly property var items: { settings.revision; return settings.settings(query, category) }
@@ -230,8 +232,86 @@ Popup {
                             }
                         }
                     }
+                    // Many choices (languages): a drop-down list.
+                    ComboBox {
+                        id: combo
+                        objectName: "choiceList"
+                        readonly property var choices: row.modelData.choices || []
+                        visible: row.modelData.kind === "choice" && choices.length > dialog.maxButtons
+                        Layout.leftMargin: 20
+                        Layout.preferredWidth: 280
+                        implicitHeight: 34
+                        focusPolicy: Qt.NoFocus
+                        hoverEnabled: true
+                        model: visible ? choices : []
+                        textRole: "title"
+                        valueRole: "value"
+                        currentIndex: choices.findIndex(c => c.value === row.modelData.value)
+                        onActivated: index => dialog.actions.trigger("settings.set",
+                                                                     { key: row.modelData.key, value: choices[index].value })
+                        background: Rectangle {
+                            radius: 8
+                            color: combo.hovered ? Theme.hover : Theme.control
+                            border.color: combo.popup.visible ? Theme.accent : Theme.track
+                        }
+                        contentItem: Text {
+                            leftPadding: 12
+                            rightPadding: 32
+                            text: combo.displayText
+                            color: Theme.text
+                            font.pixelSize: Theme.fontSize
+                            verticalAlignment: Text.AlignVCenter
+                            elide: Text.ElideRight
+                        }
+                        indicator: SvgIcon {
+                            x: combo.width - width - 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            path: "M7 10l5 5 5 -5"
+                            size: 16
+                            color: Theme.textDim
+                        }
+                        delegate: ItemDelegate {
+                            id: option
+                            required property var modelData
+                            required property int index
+                            width: ListView.view ? ListView.view.width : implicitWidth
+                            implicitHeight: 32
+                            hoverEnabled: true
+                            highlighted: combo.highlightedIndex === index
+                            contentItem: Text {
+                                leftPadding: 6
+                                text: option.modelData.title
+                                color: option.index === combo.currentIndex ? Theme.accent : Theme.text
+                                font.pixelSize: Theme.fontSize
+                                font.weight: option.index === combo.currentIndex ? Font.DemiBold : Font.Normal
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                            background: Rectangle {
+                                radius: 6
+                                color: option.highlighted || option.hovered ? Theme.hover : "transparent"
+                            }
+                        }
+                        popup: Popup {
+                            y: combo.height + 4
+                            width: combo.width
+                            height: Math.min(contentItem.implicitHeight + topPadding + bottomPadding, 320)
+                            padding: 6
+                            contentItem: ListView {
+                                clip: true
+                                implicitHeight: contentHeight
+                                model: combo.popup.visible ? combo.delegateModel : null
+                                currentIndex: combo.highlightedIndex
+                                ScrollIndicator.vertical: ScrollIndicator {}
+                            }
+                            background: Rectangle {
+                                radius: 10
+                                color: Theme.menu
+                                border.color: Theme.track
+                            }
+                        }
+                    }
                     Flow {
-                        visible: row.modelData.kind === "choice"
+                        visible: row.modelData.kind === "choice" && !combo.visible
                         Layout.fillWidth: true
                         Layout.leftMargin: 20
                         Layout.rightMargin: 20

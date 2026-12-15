@@ -42,8 +42,20 @@ Item {
             const search = findChild(dialog.contentItem, "settingsSearch")
             search.text = "idioma"
             const list = findChild(dialog.contentItem, "settingsList")
-            // Interface language and preferred subtitle languages.
-            tryCompare(list, "count", 2)
+            // Interface language and the two subtitle languages.
+            tryCompare(list, "count", 3)
+        }
+
+        function test_longListsAreADropDown() {
+            dialog.category = "subtitles"
+            const combo = findChild(dialog.contentItem, "choiceList")
+            tryVerify(() => combo && combo.visible)
+            compare(combo.currentText, "Same as the interface")
+            combo.currentIndex = 1
+            combo.activated(1)
+            compare(testSettings.settings("", "subtitles")[0].value, "spa")
+            testActions.trigger("settings.set", { key: "subtitles.language", value: "" })
+            dialog.category = "interface"
         }
 
         function test_choosingAChoiceChangesTheSetting() {
@@ -62,6 +74,18 @@ Item {
             findChild(dialog.contentItem, "settingsSearch").text = "bateria"
             wait(150)
             grabImage(root).save(fixture.shotsDir + "/options-search.png")
+            findChild(dialog.contentItem, "settingsSearch").text = ""
+            dialog.category = "updates"
+            wait(150)
+            grabImage(root).save(fixture.shotsDir + "/options-updates.png")
+            dialog.category = "subtitles"
+            wait(150)
+            grabImage(root).save(fixture.shotsDir + "/options-subtitles.png")
+            const combo = findChild(dialog.contentItem, "choiceList")
+            combo.popup.open()
+            wait(250)
+            grabImage(root).save(fixture.shotsDir + "/options-subtitles-open.png")
+            combo.popup.close()
         }
     }
 }

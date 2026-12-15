@@ -19,7 +19,8 @@ namespace oc {
 namespace settings {
 inline const QString kVolume = QStringLiteral("audio.volume");
 inline const QString kHwdec = QStringLiteral("video.hwdec");
-inline const QString kSubtitleLanguages = QStringLiteral("subtitles.preferredLanguages");
+inline const QString kSubtitleLanguage = QStringLiteral("subtitles.language");
+inline const QString kSubtitleSecondLanguage = QStringLiteral("subtitles.secondLanguage");
 inline const QString kResume = QStringLiteral("playback.resume");
 inline const QString kUiLanguage = QStringLiteral("ui.language");
 inline const QString kReopenLast = QStringLiteral("playback.reopenLast");
@@ -61,7 +62,11 @@ class SettingsSchema
 {
 public:
     // Bumped when stored keys change meaning; SettingsStore migrates.
-    static constexpr int kVersion = 1;
+    // 2: "subtitles.preferredLanguages" (free text) became two lists.
+    static constexpr int kVersion = 2;
+
+    // Languages offered for subtitles: ISO 639-3 code and native name.
+    static const QList<std::pair<QString, QString>> &subtitleLanguages();
 
     static const SettingsSchema &standard();
     // Display order of the Options dialog.

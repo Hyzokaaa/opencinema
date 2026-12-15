@@ -7,6 +7,7 @@
 #include "settings_schema.h"
 
 #include <QByteArray>
+#include <QJsonObject>
 #include <QObject>
 #include <QStringList>
 #include <QVariantMap>
@@ -46,6 +47,8 @@ Q_SIGNALS:
     void changed(const QString &key, const QVariant &value);
 
 private:
+    static void migrateSubtitleLanguages(QJsonObject &stored);
+
     const SettingsSchema &m_schema;
     QVariantMap m_values; // every schema key, always
 };
