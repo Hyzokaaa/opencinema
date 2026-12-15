@@ -5,6 +5,7 @@
 qt_add_library(oc_test_fakes STATIC
     fakes/fake_player_backend.h fakes/fake_player_backend.cpp
     fakes/fake_subtitle_engine.h fakes/fake_subtitle_engine.cpp
+    fakes/fake_power_inhibitor.h
 )
 target_include_directories(oc_test_fakes PUBLIC fakes)
 target_link_libraries(oc_test_fakes PUBLIC oc_core)
@@ -31,6 +32,7 @@ oc_add_test(tst_history_store unit/tst_history_store.cpp oc_core)
 oc_add_test(tst_last_session unit/tst_last_session.cpp oc_core)
 oc_add_test(tst_resume_service unit/tst_resume_service.cpp oc_core oc_test_fakes)
 oc_add_test(tst_folder_playlist unit/tst_folder_playlist.cpp oc_core oc_test_fakes)
+oc_add_test(tst_sleep_guard unit/tst_sleep_guard.cpp oc_core oc_test_fakes)
 oc_add_test(tst_subtitle_service unit/tst_subtitle_service.cpp oc_core oc_test_fakes)
 oc_add_test(tst_settings unit/tst_settings.cpp oc_core oc_test_fakes)
 

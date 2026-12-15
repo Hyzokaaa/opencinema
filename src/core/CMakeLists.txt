@@ -21,6 +21,8 @@ qt_add_library(oc_core STATIC
     resume_service.h resume_service.cpp
     last_session.h last_session.cpp
     folder_playlist.h folder_playlist.cpp
+    i_power_inhibitor.h
+    sleep_guard.h sleep_guard.cpp
     i_subtitle_engine.h
     subtitle_service.h subtitle_service.cpp
 )

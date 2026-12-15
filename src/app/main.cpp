@@ -21,6 +21,7 @@
 #include "playback_actions.h"
 #include "player_preferences.h"
 #include "player_vm.h"
+#include "power_inhibitor.h"
 #include "playlist_vm.h"
 #include "resume_service.h"
 #include "self_test.h"
@@ -31,6 +32,7 @@
 #include "subtitle_service.h"
 #include "subtitles_vm.h"
 #include "shell_vm.h"
+#include "sleep_guard.h"
 
 #include <QCommandLineParser>
 #include <QCoreApplication>
@@ -208,6 +210,9 @@ int main(int argc, char **argv)
     oc::PlaybackActions playbackActions(engineBackend, &osd);
     oc::ShellVm shell;
     oc::FolderPlaylist playlist(engineBackend, &actions);
+    // No sleep and no screen blanking while something plays.
+    const auto powerInhibitor = oc::createPowerInhibitor(QStringLiteral("Playing a video"));
+    oc::SleepGuard sleepGuard(engineBackend->state(), powerInhibitor.get());
     auto engineCommand = oc::findSubtitleEngine();
     // The engine's logs and caches live with ours (and stay writable in a
     // sandbox), apart from a standalone SubHunter's ~/.subhunter.
