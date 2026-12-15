@@ -1,35 +1,47 @@
 # Changelog
 
-## [0.1.0-beta.1] - 2026-12-14
+## [0.1.0-beta.1] - 2026-12-15
 
 ### English
 #### New
 - Plays almost any video and audio file — hardware-accelerated decoding where your computer supports it
-- Clean player window with progress bar, time preview on hover, volume, speed, audio and subtitle buttons
-- Drag anywhere on the video to move the window; double-click for fullscreen
+- Clean window with its own title bar — the controls appear when you move the mouse near each edge and get out of the way while you watch
+- Progress bar with time preview on hover, volume and a button to open files
+- Double-click to play or pause (or to pick a video when nothing is loaded); Enter or middle click for fullscreen; Escape leaves fullscreen, then pauses and minimises
+- Drag anywhere on the video to move the window
+- Stay on top — never, while playing or always, from the pin in the title bar
 - Right-click menu with every action and its keyboard shortcut
 - Open files from the dialog (Ctrl+O), by dragging them onto the window or with "Open with"
-- Resume where you left off — position, audio track, subtitles and subtitle delay, even after renaming or moving the file
-- Playlist of the other videos in the same folder, with previous/next and automatic next episode
+- Starting OpenCinema brings back your last video, paused where you left it
+- Resume where you left off — position, audio track, subtitles (even ones loaded from a file) and subtitle delay, even after renaming or moving the file
+- Playlist of the other videos in the folder — "3 / 12" next to the title, previous/next, automatic next episode and double-click to switch
+- Subtitles move up so the controls never cover them
 - Online subtitle search in two clicks — results appear as each source answers, a slow or broken source never holds you up
 - Subtitle sync with the audio, and fine delay adjustment with Z / X
 - Load subtitle files by dropping them onto the video
+- Options window with categories and a search that understands any of the app's languages
+- Interface in English (US and UK) and Spanish — change it any time and it applies at once; subtitles follow your language
 - Remembers your volume between sessions
 - Portable mode: put a "portable.flag" file next to the program and everything stays in its folder
-- Interface in English and Spanish, following your system language
 
 ### Español
 #### Nuevo
 - Reproduce casi cualquier archivo de vídeo y audio, con decodificación por hardware cuando tu equipo lo permite
-- Ventana limpia con barra de progreso, vista del tiempo al pasar el ratón, volumen, velocidad y botones de audio y subtítulos
-- Arrastra el vídeo para mover la ventana; doble clic para pantalla completa
+- Ventana limpia con barra de título propia: los controles aparecen al acercar el ratón a cada borde y se apartan mientras ves
+- Barra de progreso con vista del tiempo al pasar el ratón, volumen y botón para abrir archivos
+- Doble clic para pausar o reanudar (o para elegir un vídeo si no hay ninguno); Enter o clic con la rueda para pantalla completa; Escape sale de pantalla completa y luego pausa y minimiza
+- Arrastra el vídeo para mover la ventana
+- Siempre visible: nunca, mientras reproduce o siempre, desde la chincheta de la barra de título
 - Menú de clic derecho con todas las acciones y sus atajos de teclado
 - Abre archivos desde el diálogo (Ctrl+O), arrastrándolos a la ventana o con "Abrir con"
-- Continúa donde lo dejaste (posición, pista de audio, subtítulos y su retraso), aunque renombres o muevas el archivo
-- Lista con los demás vídeos de la misma carpeta, con anterior/siguiente y paso automático al siguiente capítulo
+- Al abrir OpenCinema vuelve el último vídeo, pausado donde lo dejaste
+- Continúa donde lo dejaste (posición, pista de audio, subtítulos, incluso los cargados desde archivo, y su retraso), aunque renombres o muevas el archivo
+- Lista con los demás vídeos de la carpeta, con «3 / 12» junto al título, anterior/siguiente, paso automático al siguiente capítulo y doble clic para cambiar
+- Los subtítulos suben para que los controles nunca los tapen
 - Búsqueda de subtítulos en línea en dos clics: los resultados aparecen según responde cada fuente, y una fuente lenta o caída nunca te hace esperar
 - Sincronización de subtítulos con el audio y ajuste fino del retraso con Z / X
 - Carga archivos de subtítulos soltándolos sobre el vídeo
+- Ventana de Opciones con categorías y un buscador que entiende cualquiera de los idiomas de la app
+- Interfaz en inglés (EE. UU. y Reino Unido) y en español: cámbiala cuando quieras y se aplica al momento; los subtítulos siguen tu idioma
 - Recuerda tu volumen entre sesiones
 - Modo portable: pon un archivo "portable.flag" junto al programa y todo se queda en su carpeta
-- Interfaz en inglés y español, según el idioma del sistema
