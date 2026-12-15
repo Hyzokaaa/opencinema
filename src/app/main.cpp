@@ -22,6 +22,7 @@
 #include "player_preferences.h"
 #include "player_vm.h"
 #include "power_inhibitor.h"
+#include "release_feed.h"
 #include "playlist_vm.h"
 #include "resume_service.h"
 #include "self_test.h"
@@ -33,9 +34,12 @@
 #include "subtitles_vm.h"
 #include "shell_vm.h"
 #include "sleep_guard.h"
+#include "update_checker.h"
+#include "updates_vm.h"
 
 #include <QCommandLineParser>
 #include <QCoreApplication>
+#include <QDesktopServices>
 #include <QDir>
 #include <QFileInfo>
 #include <QProcess>
@@ -213,6 +217,12 @@ int main(int argc, char **argv)
     // No sleep and no screen blanking while something plays.
     const auto powerInhibitor = oc::createPowerInhibitor(QStringLiteral("Playing a video"));
     oc::SleepGuard sleepGuard(engineBackend->state(), powerInhibitor.get());
+    // Says when a newer version is out; never installs anything.
+    const auto releaseFeed = oc::createReleaseFeed();
+    oc::UpdateChecker updates(releaseFeed.get(), &settings, &osd, engineBackend->state(),
+                             QCoreApplication::applicationVersion());
+    QObject::connect(&updates, &oc::UpdateChecker::openPageRequested, app.get(),
+                     [](const QString &url) { QDesktopServices::openUrl(QUrl(url)); });
     auto engineCommand = oc::findSubtitleEngine();
     // The engine's logs and caches live with ours (and stay writable in a
     // sandbox), apart from a standalone SubHunter's ~/.subhunter.
@@ -223,7 +233,8 @@ int main(int argc, char **argv)
     oc::SubtitleService subtitleService(&subtitleEngine, engineBackend, &settings, &osd,
                                         dataDir + QStringLiteral("/subtitles"));
     for (auto r : {playbackActions.registerInto(actions), shell.registerInto(actions), playlist.registerInto(actions),
-                   subtitleService.registerInto(actions), settings.registerInto(actions)}) {
+                   subtitleService.registerInto(actions), settings.registerInto(actions),
+                   updates.registerInto(actions)}) {
         if (!r) {
             qCCritical(lcApp).noquote() << "action setup:" << r.error().message;
             return 1;
@@ -238,6 +249,7 @@ int main(int argc, char **argv)
     oc::PlaylistVm playlistVm(&playlist);
     oc::SubtitlesVm subtitlesVm(&subtitleService);
     oc::SettingsVm settingsVm(&settings, oc::SettingsSchema::standard());
+    oc::UpdatesVm updatesVm(&updates);
 
     QQmlApplicationEngine engine;
     engine.setInitialProperties({
@@ -248,6 +260,7 @@ int main(int argc, char **argv)
         {QStringLiteral("playlist"), QVariant::fromValue(&playlistVm)},
         {QStringLiteral("subtitles"), QVariant::fromValue(&subtitlesVm)},
         {QStringLiteral("settings"), QVariant::fromValue(&settingsVm)},
+        {QStringLiteral("updates"), QVariant::fromValue(&updatesVm)},
         {QStringLiteral("source"), source},
         {QStringLiteral("cycles"), parser.value(cyclesOpt).toInt()},
     });
@@ -274,6 +287,9 @@ int main(int argc, char **argv)
     // the platform code how.
     if (auto *quickWindow = qobject_cast<QWindow *>(window))
         new oc::StayOnTopWatcher(quickWindow); // owned by the window
+    // Not with --cycles: stress runs stay offline.
+    if (parser.value(cyclesOpt).toInt() == 0)
+        updates.start();
     // No file given: bring back the last one, paused where it was left.
     oc::LastSession lastSession(&history, &settings, &actions);
     if (source.isEmpty() && parser.value(cyclesOpt).toInt() == 0)

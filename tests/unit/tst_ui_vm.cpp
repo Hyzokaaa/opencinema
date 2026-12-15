@@ -112,6 +112,17 @@ private Q_SLOTS:
         QCOMPARE(minimize.count(), 1);
         // Minimizing with Escape pauses.
         QCOMPARE(pauses, 1);
+
+        // An open prompt closes first, and nothing else happens.
+        bool promptOpen = true;
+        QVERIFY(registry.add({QStringLiteral("updates.dismiss"), QStringLiteral("Not now"),
+                              [&](const QVariant &) { promptOpen = false; }, [&] { return promptOpen; }}));
+        QVERIFY(registry.trigger(QStringLiteral("view.toggleFullscreen")));
+        QVERIFY(registry.trigger(QStringLiteral("view.escape")));
+        QVERIFY(!promptOpen);
+        QVERIFY(shell.fullscreen());
+        QVERIFY(registry.trigger(QStringLiteral("view.escape")));
+        QVERIFY(!shell.fullscreen());
     }
 
     void actionsVmReportsState()

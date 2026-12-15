@@ -22,6 +22,8 @@ Item {
     // The window draws its own frame: show the window buttons.
     property bool windowButtons: false
     property bool maximized: false
+    // A newer OpenCinema is out ("0.1.0-beta.3"); empty otherwise.
+    property string updateVersion: ""
     signal minimizeRequested()
     signal maximizeRequested()
     signal closeRequested()
@@ -116,6 +118,19 @@ Item {
                 font.pixelSize: 13
                 font.features: { "tnum": 1 }
             }
+        }
+
+        // A new version is out: opens its prompt again.
+        PillButton {
+            id: updateButton
+            objectName: "updateButton"
+            visible: bar.updateVersion.length > 0
+            Layout.rightMargin: 4
+            checked: true
+            iconPath: Icons.download
+            text: qsTr("New version")
+            tip: qsTr("OpenCinema %1 is available").arg(bar.updateVersion)
+            onClicked: bar.actions.trigger("updates.show")
         }
 
         IconButton {

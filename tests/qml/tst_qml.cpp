@@ -6,6 +6,7 @@
 #include "action_registry.h"
 #include "actions_vm.h"
 #include "fake_player_backend.h"
+#include "fake_release_feed.h"
 #include "fake_subtitle_engine.h"
 #include "folder_playlist.h"
 #include "keymap.h"
@@ -20,6 +21,8 @@
 #include "subtitle_service.h"
 #include "subtitles_vm.h"
 #include "shell_vm.h"
+#include "update_checker.h"
+#include "updates_vm.h"
 
 #include <QDir>
 #include <QFile>
@@ -60,7 +63,10 @@ public:
         , m_subtitleService(&m_engine, &m_backend, &m_settings, &m_osd, QStringLiteral("/tmp/subs"))
         , m_subtitlesVm(&m_subtitleService)
         , m_settingsVm(&m_settings, SettingsSchema::standard(), qmDir())
+        , m_updates(&m_releases, &m_settings, &m_osd, m_backend.state(), QStringLiteral("0.1.0-beta.2"))
+        , m_updatesVm(&m_updates)
     {
+        m_updates.registerInto(m_registry);
         m_settings.registerInto(m_registry);
         m_subtitleService.registerInto(m_registry);
         m_playback.registerInto(m_registry);
@@ -93,6 +99,12 @@ public:
     }
 
     Q_INVOKABLE void unload() { m_backend.stop(); }
+    // A newer version is published and found.
+    Q_INVOKABLE void announceUpdate()
+    {
+        m_releases.answer = QList<ReleaseInfo>{FakeReleaseFeed::release(QStringLiteral("v0.1.0-beta.3"), true)};
+        m_registry.trigger(QStringLiteral("updates.check"));
+    }
     Q_INVOKABLE void advance(double seconds) { m_backend.advance(seconds); }
     // Fake online search: two providers, one slow, results as in a real search.
     Q_INVOKABLE void reportSearch()
@@ -130,6 +142,7 @@ public:
         context->setContextProperty(QStringLiteral("testPlaylist"), &m_playlistVm);
         context->setContextProperty(QStringLiteral("testSubtitles"), &m_subtitlesVm);
         context->setContextProperty(QStringLiteral("testSettings"), &m_settingsVm);
+        context->setContextProperty(QStringLiteral("testUpdates"), &m_updatesVm);
     }
 
 private:
@@ -149,6 +162,9 @@ private:
     SubtitleService m_subtitleService;
     SubtitlesVm m_subtitlesVm;
     SettingsVm m_settingsVm;
+    FakeReleaseFeed m_releases;
+    UpdateChecker m_updates;
+    UpdatesVm m_updatesVm;
 };
 
 class Setup : public QObject

@@ -136,5 +136,6 @@ StyledMenu {
     MenuLine {}
 
     ActionMenuItem { actionId: "app.settings" }
+    ActionMenuItem { actionId: "updates.check" }
     ActionMenuItem { actionId: "app.quit" }
 }

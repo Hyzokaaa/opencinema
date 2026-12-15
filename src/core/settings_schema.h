@@ -25,6 +25,8 @@ inline const QString kUiLanguage = QStringLiteral("ui.language");
 inline const QString kReopenLast = QStringLiteral("playback.reopenLast");
 inline const QString kStayOnTop = QStringLiteral("interface.stayOnTop");
 inline const QString kWindowFrame = QStringLiteral("interface.windowFrame");
+inline const QString kCheckUpdates = QStringLiteral("updates.check");
+inline const QString kSkippedUpdate = QStringLiteral("updates.skipped");
 } // namespace settings
 
 // One preference, declared once: type, default, limits, and everything the

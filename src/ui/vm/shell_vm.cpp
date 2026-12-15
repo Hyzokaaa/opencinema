@@ -16,10 +16,13 @@ Result<void> ShellVm::registerInto(ActionRegistry &registry)
          [this](const QVariant &) { setFullscreen(!m_fullscreen); }, {}},
         {QStringLiteral("view.exitFullscreen"), QStringLiteral(QT_TR_NOOP("Exit fullscreen")),
          [this](const QVariant &) { setFullscreen(false); }, [this] { return m_fullscreen; }},
-        // Escape: out of fullscreen first, then out of the way (minimize).
+        // Escape: closes a prompt (the new-version one) first, then leaves
+        // fullscreen, then gets out of the way (minimize).
         {QStringLiteral("view.escape"), QStringLiteral(QT_TR_NOOP("Leave fullscreen or minimize")),
          [this, &registry](const QVariant &) {
-             if (m_fullscreen) {
+             if (registry.trigger(QStringLiteral("updates.dismiss"))) {
+                 return;
+             } else if (m_fullscreen) {
                  setFullscreen(false);
              } else {
                  // Out of sight, out of play: minimizing with Escape pauses.

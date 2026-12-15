@@ -1,0 +1,77 @@
+// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import QtQuick
+import QtTest
+import OpenCinema.Ui
+import OpenCinema.Vm
+
+Item {
+    id: root
+    width: 900
+    height: 300
+
+    // Stand-in for a video frame behind the card.
+    Rectangle {
+        anchors.fill: parent
+        gradient: Gradient {
+            GradientStop { position: 0; color: "#3a4a5c" }
+            GradientStop { position: 1; color: "#1c2230" }
+        }
+    }
+
+    Component {
+        id: promptComponent
+        UpdatePrompt {
+            anchors { right: parent.right; top: parent.top; margins: 20; topMargin: 56 }
+            actions: testActions
+            updates: testUpdates
+        }
+    }
+
+    TestCase {
+        name: "UpdatePrompt"
+        when: windowShown
+
+        property var card
+
+        function init() {
+            fixture.reset()
+            card = createTemporaryObject(promptComponent, root)
+            verify(card)
+        }
+
+        function child(name) {
+            const item = findChild(card, name)
+            verify(item, name)
+            return item
+        }
+
+        function test_showsAndCloses() {
+            verify(!card.visible)
+            fixture.announceUpdate()
+            tryVerify(() => card.visible && card.opacity === 1)
+            compare(child("updateTitle").text, "OpenCinema 0.1.0-beta.3 is available")
+            mouseClick(child("notNowButton"))
+            verify(!testUpdates.promptVisible)
+            compare(testUpdates.version, "0.1.0-beta.3") // the title bar button stays
+        }
+
+        function test_skip() {
+            fixture.announceUpdate()
+            tryVerify(() => card.visible)
+            mouseClick(child("skipLink"))
+            verify(!testUpdates.promptVisible)
+            compare(testUpdates.version, "")
+        }
+
+        function test_zzScreenshot() {
+            if (fixture.shotsDir.length === 0)
+                skip("OC_QML_SHOTS not set")
+            fixture.announceUpdate()
+            tryVerify(() => card.opacity === 1)
+            waitForRendering(card)
+            grabImage(root).save(fixture.shotsDir + "/update-prompt.png")
+        }
+    }
+}

@@ -94,6 +94,24 @@ const SettingsSchema &SettingsSchema::standard()
             .restartRequired = true,
         },
         {
+            .key = settings::kCheckUpdates,
+            .type = QMetaType::fromType<bool>(),
+            .defaultValue = true,
+            .category = QStringLiteral("updates"),
+            .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Tell me about new versions")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Once a day OpenCinema looks at the list of published versions and tells you when there is a newer one. Nothing about you is sent, and nothing is installed without you.")),
+            .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "update, updates, new version, upgrade, check, release, download")),
+        },
+        {
+            // A version the user chose not to hear about again.
+            .key = settings::kSkippedUpdate,
+            .type = QMetaType::fromType<QString>(),
+            .defaultValue = QString(),
+            .category = QStringLiteral("updates"),
+            .title = QStringLiteral("Skipped version"),
+            .hidden = true,
+        },
+        {
             .key = settings::kVolume,
             .type = QMetaType::fromType<double>(),
             .defaultValue = 100.0,
@@ -115,6 +133,7 @@ const QList<SettingCategory> &SettingsSchema::categories()
         {QStringLiteral("subtitles"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Subtitles"))},
         {QStringLiteral("video"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Video"))},
         {QStringLiteral("audio"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Audio"))},
+        {QStringLiteral("updates"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Updates"))},
     };
     return list;
 }

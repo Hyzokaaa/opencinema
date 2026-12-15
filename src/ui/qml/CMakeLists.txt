@@ -28,6 +28,7 @@ qt_add_qml_module(oc_ui_qml
         PlayerMenu.qml
         SettingsDialog.qml
         TitleBar.qml
+        UpdatePrompt.qml
         ResizeEdges.qml
     IMPORTS OpenCinema.Vm OpenCinema.Video
 )

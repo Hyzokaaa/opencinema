@@ -154,9 +154,9 @@ jobs:
           New-Item -ItemType Directory -Force $dist | Out-Null
           Copy-Item build\bin\opencinema.exe, "$env:MPV_DIR\libmpv-2.dll", LICENSE $dist
           # Only what the player uses: no software OpenGL (llvmpipe, ~20 MB),
-          # no QML debugging or network plugins; Spanish Qt texts.
+          # no QML debugging or network-status plugins (TLS stays: update check); Spanish Qt texts.
           windeployqt --release --qmldir src\ui\qml --translations es --no-opengl-sw --no-system-d3d-compiler `
-            --no-compiler-runtime --skip-plugin-types qmltooling,networkinformation,tls,generic "$dist\opencinema.exe"
+            --no-compiler-runtime --skip-plugin-types qmltooling,networkinformation,generic "$dist\opencinema.exe"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # App-local MSVC runtime so it runs on machines without vc_redist.
           $crt = Get-ChildItem "$env:VCToolsRedistDir\x64" -Directory -Filter "Microsoft.VC*.CRT" | Select-Object -First 1

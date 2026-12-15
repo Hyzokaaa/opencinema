@@ -23,6 +23,9 @@ qt_add_library(oc_core STATIC
     folder_playlist.h folder_playlist.cpp
     i_power_inhibitor.h
     sleep_guard.h sleep_guard.cpp
+    app_version.h app_version.cpp
+    i_release_feed.h release_feed.cpp
+    update_checker.h update_checker.cpp
     i_subtitle_engine.h
     subtitle_service.h subtitle_service.cpp
 )

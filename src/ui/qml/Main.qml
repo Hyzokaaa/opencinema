@@ -22,6 +22,7 @@ Window {
     required property PlaylistVm playlist
     required property SubtitlesVm subtitles
     required property SettingsVm settings
+    required property UpdatesVm updates
     required property url source
     // > 0: open/close stress test, quits when done.
     required property int cycles
@@ -276,11 +277,23 @@ Window {
                 }
             }
 
+            // A new version is out (never over a playing video).
+            UpdatePrompt {
+                id: updatePrompt
+                objectName: "updatePrompt"
+                z: 3
+                anchors { right: parent.right; top: parent.top; margins: 20; topMargin: 56 }
+                actions: root.actions
+                updates: root.updates
+            }
+
             // Transient messages: volume, speed, tracks…
             Rectangle {
                 id: osdBox
-                // Below the title line, so a long message never covers it.
-                anchors { right: parent.right; top: parent.top; margins: 20; topMargin: 56 }
+                // Below the title line, so a long message never covers it;
+                // below the update prompt when it shows.
+                anchors { right: parent.right; top: parent.top; margins: 20
+                          topMargin: updatePrompt.visible ? 56 + updatePrompt.height + 12 : 56 }
                 width: osdText.implicitWidth + 28
                 height: osdText.implicitHeight + 16
                 radius: 8
@@ -312,6 +325,7 @@ Window {
                       ? (root.playlist.currentIndex + 1) + " / " + root.playlist.count : ""
             stayOnTop: root.stayOnTop
             windowButtons: root.ownFrame
+            updateVersion: root.updates.version
             maximized: root.visibility === Window.Maximized
             opacity: root.topShown ? 1 : 0
             visible: opacity > 0

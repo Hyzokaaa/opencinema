@@ -1,0 +1,41 @@
+// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#pragma once
+
+#include <QObject>
+#include <QString>
+#include <QtQmlIntegration/qqmlintegration.h>
+
+namespace oc {
+
+class UpdateChecker;
+
+// Whether a newer OpenCinema is out, for the prompt and the title bar.
+class UpdatesVm : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("Created by the application")
+
+    Q_PROPERTY(bool available READ available NOTIFY changed)
+    Q_PROPERTY(QString version READ version NOTIFY changed)
+    Q_PROPERTY(QString currentVersion READ currentVersion CONSTANT)
+    Q_PROPERTY(bool promptVisible READ promptVisible NOTIFY changed)
+
+public:
+    explicit UpdatesVm(const UpdateChecker *checker, QObject *parent = nullptr);
+
+    bool available() const { return !version().isEmpty(); }
+    QString version() const;
+    QString currentVersion() const;
+    bool promptVisible() const;
+
+Q_SIGNALS:
+    void changed();
+
+private:
+    const UpdateChecker *m_checker;
+};
+
+} // namespace oc
