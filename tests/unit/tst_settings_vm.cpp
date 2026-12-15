@@ -91,8 +91,20 @@ private Q_SLOTS:
         QCOMPARE(language.value(QStringLiteral("kind")).toString(), QStringLiteral("choice"));
         QVERIFY(!language.value(QStringLiteral("restartRequired")).toBool()); // applies live
         const QVariantList choices = language.value(QStringLiteral("choices")).toList();
-        QCOMPARE(choices.size(), 3);
-        QCOMPARE(choices[2].toMap().value(QStringLiteral("title")).toString(), QStringLiteral("Español"));
+        QCOMPARE(choices.size(), 4);
+        QCOMPARE(choices[2].toMap().value(QStringLiteral("value")).toString(), QStringLiteral("en_GB"));
+        QCOMPARE(choices[2].toMap().value(QStringLiteral("title")).toString(), QStringLiteral("English (UK)"));
+        QCOMPARE(choices[3].toMap().value(QStringLiteral("title")).toString(), QStringLiteral("Español"));
+    }
+
+    void findsBritishSpellings()
+    {
+        // The British English keywords are searched too.
+        SettingsStore store;
+        SettingsVm vm(&store, SettingsSchema::standard(), QStringLiteral(QM_DIR));
+        const QVariantList found = vm.settings(QStringLiteral("minimise"), {});
+        QCOMPARE(found.size(), 1);
+        QCOMPARE(found.first().toMap().value(QStringLiteral("key")).toString(), settings::kWindowFrame);
     }
 
     void changesGoThroughTheActionAndRefresh()

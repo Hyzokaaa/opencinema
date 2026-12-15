@@ -1,0 +1,894 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="en_GB">
+  <context>
+    <name>Languages</name>
+    <message>
+      <source>Arabic</source>
+      <translation>Arabic</translation>
+    </message>
+    <message>
+      <source>Basque</source>
+      <translation>Basque</translation>
+    </message>
+    <message>
+      <source>Catalan</source>
+      <translation>Catalan</translation>
+    </message>
+    <message>
+      <source>Chinese</source>
+      <translation>Chinese</translation>
+    </message>
+    <message>
+      <source>Czech</source>
+      <translation>Czech</translation>
+    </message>
+    <message>
+      <source>Danish</source>
+      <translation>Danish</translation>
+    </message>
+    <message>
+      <source>Dutch</source>
+      <translation>Dutch</translation>
+    </message>
+    <message>
+      <source>English</source>
+      <translation>English</translation>
+    </message>
+    <message>
+      <source>Finnish</source>
+      <translation>Finnish</translation>
+    </message>
+    <message>
+      <source>French</source>
+      <translation>French</translation>
+    </message>
+    <message>
+      <source>Galician</source>
+      <translation>Galician</translation>
+    </message>
+    <message>
+      <source>German</source>
+      <translation>German</translation>
+    </message>
+    <message>
+      <source>Greek</source>
+      <translation>Greek</translation>
+    </message>
+    <message>
+      <source>Hebrew</source>
+      <translation>Hebrew</translation>
+    </message>
+    <message>
+      <source>Hindi</source>
+      <translation>Hindi</translation>
+    </message>
+    <message>
+      <source>Hungarian</source>
+      <translation>Hungarian</translation>
+    </message>
+    <message>
+      <source>Indonesian</source>
+      <translation>Indonesian</translation>
+    </message>
+    <message>
+      <source>Italian</source>
+      <translation>Italian</translation>
+    </message>
+    <message>
+      <source>Japanese</source>
+      <translation>Japanese</translation>
+    </message>
+    <message>
+      <source>Korean</source>
+      <translation>Korean</translation>
+    </message>
+    <message>
+      <source>Polish</source>
+      <translation>Polish</translation>
+    </message>
+    <message>
+      <source>Portuguese</source>
+      <translation>Portuguese</translation>
+    </message>
+    <message>
+      <source>Romanian</source>
+      <translation>Romanian</translation>
+    </message>
+    <message>
+      <source>Russian</source>
+      <translation>Russian</translation>
+    </message>
+    <message>
+      <source>Spanish</source>
+      <translation>Spanish</translation>
+    </message>
+    <message>
+      <source>Swedish</source>
+      <translation>Swedish</translation>
+    </message>
+    <message>
+      <source>Thai</source>
+      <translation>Thai</translation>
+    </message>
+    <message>
+      <source>Turkish</source>
+      <translation>Turkish</translation>
+    </message>
+    <message>
+      <source>Ukrainian</source>
+      <translation>Ukrainian</translation>
+    </message>
+    <message>
+      <source>Vietnamese</source>
+      <translation>Vietnamese</translation>
+    </message>
+  </context>
+  <context>
+    <name>SettingsSchema</name>
+    <message>
+      <source>Language</source>
+      <translation>Language</translation>
+    </message>
+    <message>
+      <source>Language of menus, buttons and messages.</source>
+      <translation>Language of menus, buttons and messages.</translation>
+    </message>
+    <message>
+      <source>language, translation, interface language, locale</source>
+      <translation>language, translation, interface language, locale</translation>
+    </message>
+    <message>
+      <source>Same as the system</source>
+      <translation>Same as the system</translation>
+    </message>
+    <message>
+      <source>Stay on top</source>
+      <translation>Stay on top</translation>
+    </message>
+    <message>
+      <source>Keep the player above other windows.</source>
+      <translation>Keep the player above other windows.</translation>
+    </message>
+    <message>
+      <source>on top, always on top, pin, float, above other windows, topmost</source>
+      <translation>on top, always on top, pin, float, above other windows, topmost</translation>
+    </message>
+    <message>
+      <source>Normal</source>
+      <translation>Normal</translation>
+    </message>
+    <message>
+      <source>While playing</source>
+      <translation>While playing</translation>
+    </message>
+    <message>
+      <source>Always</source>
+      <translation>Always</translation>
+    </message>
+    <message>
+      <source>Window title bar</source>
+      <translation>Window title bar</translation>
+    </message>
+    <message>
+      <source>OpenCinema's own bar, which hides while you watch, or the one of your desktop.</source>
+      <translation>OpenCinema's own bar, which hides while you watch, or the one of your desktop.</translation>
+    </message>
+    <message>
+      <source>title bar, window frame, decorations, borders, minimize, maximize, close</source>
+      <translation>title bar, window frame, decorations, borders, minimise, maximise, minimize, maximize, close</translation>
+    </message>
+    <message>
+      <source>OpenCinema</source>
+      <translation>OpenCinema</translation>
+    </message>
+    <message>
+      <source>System</source>
+      <translation>System</translation>
+    </message>
+    <message>
+      <source>Resume where you left off</source>
+      <translation>Resume where you left off</translation>
+    </message>
+    <message>
+      <source>Opening a video you started continues from the same point, with the same audio and subtitles.</source>
+      <translation>Opening a video you started continues from the same point, with the same audio and subtitles.</translation>
+    </message>
+    <message>
+      <source>resume, continue, remember position, last position, history</source>
+      <translation>resume, continue, remember position, last position, history</translation>
+    </message>
+    <message>
+      <source>Open the last video on start</source>
+      <translation>Open the last video on start</translation>
+    </message>
+    <message>
+      <source>Starting OpenCinema without a file brings back the last video, paused where you left it.</source>
+      <translation>Starting OpenCinema without a file brings back the last video, paused where you left it.</translation>
+    </message>
+    <message>
+      <source>start, startup, last video, reopen, session, restore</source>
+      <translation>start, startup, last video, reopen, session, restore</translation>
+    </message>
+    <message>
+      <source>Preferred subtitle languages</source>
+      <translation>Preferred subtitle languages</translation>
+    </message>
+    <message>
+      <source>Language codes in order of preference, e.g. spa,eng. Empty: the interface language. Used to pick a track and to search online.</source>
+      <translation>Language codes in order of preference, e.g. spa,eng. Empty: the interface language. Used to pick a track and to search online.</translation>
+    </message>
+    <message>
+      <source>subtitles, language, captions, search, preferred</source>
+      <translation>subtitles, language, captions, search, preferred</translation>
+    </message>
+    <message>
+      <source>Hardware decoding</source>
+      <translation>Hardware decoding</translation>
+    </message>
+    <message>
+      <source>Let the graphics card decode video: smoother and lighter on the battery. Turn it off if the picture looks wrong.</source>
+      <translation>Let the graphics card decode video: smoother and lighter on the battery. Turn it off if the picture looks wrong.</translation>
+    </message>
+    <message>
+      <source>hardware, gpu, graphics card, acceleration, decoding, performance, battery</source>
+      <translation>hardware, gpu, graphics card, acceleration, decoding, performance, battery</translation>
+    </message>
+    <message>
+      <source>Automatic (safe)</source>
+      <translation>Automatic (safe)</translation>
+    </message>
+    <message>
+      <source>Automatic (all)</source>
+      <translation>Automatic (all)</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Off</translation>
+    </message>
+    <message>
+      <source>Volume</source>
+      <translation>Volume</translation>
+    </message>
+    <message>
+      <source>Interface</source>
+      <translation>Interface</translation>
+    </message>
+    <message>
+      <source>Playback</source>
+      <translation>Playback</translation>
+    </message>
+    <message>
+      <source>Subtitles</source>
+      <translation>Subtitles</translation>
+    </message>
+    <message>
+      <source>Video</source>
+      <translation>Video</translation>
+    </message>
+    <message>
+      <source>Audio</source>
+      <translation>Audio</translation>
+    </message>
+  </context>
+  <context>
+    <name>oc::FolderPlaylist</name>
+    <message>
+      <source>Next file</source>
+      <translation>Next file</translation>
+    </message>
+    <message>
+      <source>Previous file</source>
+      <translation>Previous file</translation>
+    </message>
+    <message>
+      <source>Play from the list</source>
+      <translation>Play from the list</translation>
+    </message>
+  </context>
+  <context>
+    <name>oc::PlaybackActions</name>
+    <message>
+      <source>Open</source>
+      <translation>Open</translation>
+    </message>
+    <message>
+      <source>Play/Pause or open</source>
+      <translation>Play/Pause or open</translation>
+    </message>
+    <message>
+      <source>Play/Pause</source>
+      <translation>Play/Pause</translation>
+    </message>
+    <message>
+      <source>Paused</source>
+      <translation>Paused</translation>
+    </message>
+    <message>
+      <source>Playing</source>
+      <translation>Playing</translation>
+    </message>
+    <message>
+      <source>Pause</source>
+      <translation>Pause</translation>
+    </message>
+    <message>
+      <source>Seek</source>
+      <translation>Seek</translation>
+    </message>
+    <message>
+      <source>Go to time</source>
+      <translation>Go to time</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Stop</translation>
+    </message>
+    <message>
+      <source>Change speed</source>
+      <translation>Change speed</translation>
+    </message>
+    <message>
+      <source>Normal speed</source>
+      <translation>Normal speed</translation>
+    </message>
+    <message>
+      <source>Speed</source>
+      <translation>Speed</translation>
+    </message>
+    <message>
+      <source>Volume</source>
+      <translation>Volume</translation>
+    </message>
+    <message>
+      <source>Change volume</source>
+      <translation>Change volume</translation>
+    </message>
+    <message>
+      <source>Mute</source>
+      <translation>Mute</translation>
+    </message>
+    <message>
+      <source>Next audio track</source>
+      <translation>Next audio track</translation>
+    </message>
+    <message>
+      <source>Next subtitle track</source>
+      <translation>Next subtitle track</translation>
+    </message>
+    <message>
+      <source>Audio track</source>
+      <translation>Audio track</translation>
+    </message>
+    <message>
+      <source>Subtitle track</source>
+      <translation>Subtitle track</translation>
+    </message>
+    <message>
+      <source>Load subtitle file</source>
+      <translation>Load subtitle file</translation>
+    </message>
+    <message>
+      <source>Subtitle delay</source>
+      <translation>Subtitle delay</translation>
+    </message>
+    <message>
+      <source>Reset subtitle delay</source>
+      <translation>Reset subtitle delay</translation>
+    </message>
+    <message>
+      <source>Nothing to open</source>
+      <translation>Nothing to open</translation>
+    </message>
+    <message>
+      <source>Open a video before its subtitles</source>
+      <translation>Open a video before its subtitles</translation>
+    </message>
+    <message>
+      <source>Cannot open %1: %2</source>
+      <translation>Cannot open %1: %2</translation>
+    </message>
+    <message>
+      <source>Subtitles: %1</source>
+      <translation>Subtitles: %1</translation>
+    </message>
+    <message>
+      <source>Volume %1%</source>
+      <translation>Volume %1%</translation>
+    </message>
+    <message>
+      <source>Muted</source>
+      <translation>Muted</translation>
+    </message>
+    <message>
+      <source>Speed %1×</source>
+      <translation>Speed %1×</translation>
+    </message>
+    <message>
+      <source>No audio tracks</source>
+      <translation>No audio tracks</translation>
+    </message>
+    <message>
+      <source>Audio: %1</source>
+      <translation>Audio: %1</translation>
+    </message>
+    <message>
+      <source>No subtitles</source>
+      <translation>No subtitles</translation>
+    </message>
+    <message>
+      <source>Subtitles: off</source>
+      <translation>Subtitles: off</translation>
+    </message>
+    <message>
+      <source>Subtitle delay %1</source>
+      <translation>Subtitle delay %1</translation>
+    </message>
+  </context>
+  <context>
+    <name>oc::ResumeService</name>
+    <message>
+      <source>Resumed at %1</source>
+      <translation>Resumed at %1</translation>
+    </message>
+  </context>
+  <context>
+    <name>oc::SettingsStore</name>
+    <message>
+      <source>Change a setting</source>
+      <translation>Change a setting</translation>
+    </message>
+  </context>
+  <context>
+    <name>oc::ShellVm</name>
+    <message>
+      <source>Fullscreen</source>
+      <translation>Fullscreen</translation>
+    </message>
+    <message>
+      <source>Exit fullscreen</source>
+      <translation>Exit fullscreen</translation>
+    </message>
+    <message>
+      <source>Leave fullscreen or minimize</source>
+      <translation>Leave fullscreen or minimise</translation>
+    </message>
+    <message>
+      <source>Maximize</source>
+      <translation>Maximise</translation>
+    </message>
+    <message>
+      <source>Minimize</source>
+      <translation>Minimise</translation>
+    </message>
+    <message>
+      <source>Statistics</source>
+      <translation>Statistics</translation>
+    </message>
+    <message>
+      <source>Playlist</source>
+      <translation>Playlist</translation>
+    </message>
+    <message>
+      <source>Subtitles panel</source>
+      <translation>Subtitles panel</translation>
+    </message>
+    <message>
+      <source>Close panel</source>
+      <translation>Close panel</translation>
+    </message>
+    <message>
+      <source>Open file…</source>
+      <translation>Open file…</translation>
+    </message>
+    <message>
+      <source>Load subtitle file…</source>
+      <translation>Load subtitle file…</translation>
+    </message>
+    <message>
+      <source>Options…</source>
+      <translation>Options…</translation>
+    </message>
+    <message>
+      <source>Quit</source>
+      <translation>Quit</translation>
+    </message>
+  </context>
+  <context>
+    <name>oc::SubtitleService</name>
+    <message>
+      <source>Search subtitles online</source>
+      <translation>Search subtitles online</translation>
+    </message>
+    <message>
+      <source>Stop searching</source>
+      <translation>Stop searching</translation>
+    </message>
+    <message>
+      <source>Use subtitle</source>
+      <translation>Use subtitle</translation>
+    </message>
+    <message>
+      <source>Sync subtitles with the audio</source>
+      <translation>Sync subtitles with the audio</translation>
+    </message>
+    <message>
+      <source>Online search is not installed</source>
+      <translation>Online search is not installed</translation>
+    </message>
+    <message>
+      <source>Online search needs a local file</source>
+      <translation>Online search needs a local file</translation>
+    </message>
+    <message>
+      <source>No subtitles found</source>
+      <translation>No subtitles found</translation>
+    </message>
+    <message>
+      <source>Download failed: %1</source>
+      <translation>Download failed: %1</translation>
+    </message>
+    <message>
+      <source>Subtitles: %1</source>
+      <translation>Subtitles: %1</translation>
+    </message>
+    <message>
+      <source>Syncing subtitles…</source>
+      <translation>Syncing subtitles…</translation>
+    </message>
+    <message>
+      <source>Sync failed: %1</source>
+      <translation>Sync failed: %1</translation>
+    </message>
+    <message>
+      <source>Subtitles synced</source>
+      <translation>Subtitles synced</translation>
+    </message>
+    <message>
+      <source>Subtitles were already in sync</source>
+      <translation>Subtitles were already in sync</translation>
+    </message>
+    <message>
+      <source>Could not sync the subtitles</source>
+      <translation>Could not sync the subtitles</translation>
+    </message>
+  </context>
+  <context>
+    <name>ControlBar</name>
+    <message>
+      <source>Play</source>
+      <translation>Play</translation>
+    </message>
+    <message>
+      <source>Pause</source>
+      <translation>Pause</translation>
+    </message>
+    <message>
+      <source>Previous</source>
+      <translation>Previous</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Stop</translation>
+    </message>
+    <message>
+      <source>Next</source>
+      <translation>Next</translation>
+    </message>
+    <message>
+      <source>Unmute</source>
+      <translation>Unmute</translation>
+    </message>
+    <message>
+      <source>Mute</source>
+      <translation>Mute</translation>
+    </message>
+    <message>
+      <source>More options</source>
+      <translation>More options</translation>
+    </message>
+    <message>
+      <source>Playlist</source>
+      <translation>Playlist</translation>
+    </message>
+    <message>
+      <source>Exit fullscreen</source>
+      <translation>Exit fullscreen</translation>
+    </message>
+    <message>
+      <source>Fullscreen</source>
+      <translation>Fullscreen</translation>
+    </message>
+  </context>
+  <context>
+    <name>Main</name>
+    <message>
+      <source>Could not play the file</source>
+      <translation>Could not play the file</translation>
+    </message>
+    <message>
+      <source>Open a video</source>
+      <translation>Open a video</translation>
+    </message>
+    <message>
+      <source>Drop a file here or press %1.</source>
+      <translation>Drop a file here or press %1.</translation>
+    </message>
+    <message>
+      <source>Drop to open</source>
+      <translation>Drop to open</translation>
+    </message>
+    <message>
+      <source>Open video</source>
+      <translation>Open video</translation>
+    </message>
+    <message>
+      <source>Videos (%1)</source>
+      <translation>Videos (%1)</translation>
+    </message>
+    <message>
+      <source>All files (*)</source>
+      <translation>All files (*)</translation>
+    </message>
+    <message>
+      <source>Load subtitle file</source>
+      <translation>Load subtitle file</translation>
+    </message>
+    <message>
+      <source>Subtitles (%1)</source>
+      <translation>Subtitles (%1)</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlayerMenu</name>
+    <message>
+      <source>Playback</source>
+      <translation>Playback</translation>
+    </message>
+    <message>
+      <source>Play</source>
+      <translation>Play</translation>
+    </message>
+    <message>
+      <source>Pause</source>
+      <translation>Pause</translation>
+    </message>
+    <message>
+      <source>Forward 5 s</source>
+      <translation>Forward 5 s</translation>
+    </message>
+    <message>
+      <source>Back 5 s</source>
+      <translation>Back 5 s</translation>
+    </message>
+    <message>
+      <source>Faster</source>
+      <translation>Faster</translation>
+    </message>
+    <message>
+      <source>Slower</source>
+      <translation>Slower</translation>
+    </message>
+    <message>
+      <source>Audio</source>
+      <translation>Audio</translation>
+    </message>
+    <message>
+      <source>Volume up</source>
+      <translation>Volume up</translation>
+    </message>
+    <message>
+      <source>Volume down</source>
+      <translation>Volume down</translation>
+    </message>
+    <message>
+      <source>Subtitles</source>
+      <translation>Subtitles</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Off</translation>
+    </message>
+    <message>
+      <source>file</source>
+      <translation>file</translation>
+    </message>
+    <message>
+      <source>Delay</source>
+      <translation>Delay</translation>
+    </message>
+    <message>
+      <source>Show 0.1 s earlier</source>
+      <translation>Show 0.1 s earlier</translation>
+    </message>
+    <message>
+      <source>Show 0.1 s later</source>
+      <translation>Show 0.1 s later</translation>
+    </message>
+    <message>
+      <source>Search online…</source>
+      <translation>Search online…</translation>
+    </message>
+  </context>
+  <context>
+    <name>SettingsDialog</name>
+    <message>
+      <source>Options</source>
+      <translation>Options</translation>
+    </message>
+    <message>
+      <source>Search options</source>
+      <translation>Search options</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Close</translation>
+    </message>
+    <message>
+      <source>Takes effect the next time you open OpenCinema.</source>
+      <translation>Takes effect the next time you open OpenCinema.</translation>
+    </message>
+    <message>
+      <source>No option matches “%1”.</source>
+      <translation>No option matches “%1”.</translation>
+    </message>
+  </context>
+  <context>
+    <name>SidePanel</name>
+    <message>
+      <source>Playlist</source>
+      <translation>Playlist</translation>
+    </message>
+    <message>
+      <source>Subtitles</source>
+      <translation>Subtitles</translation>
+    </message>
+    <message>
+      <source>Same folder</source>
+      <translation>Same folder</translation>
+    </message>
+    <message>
+      <source>1 file</source>
+      <translation>1 file</translation>
+    </message>
+    <message>
+      <source>%1 files</source>
+      <translation>%1 files</translation>
+    </message>
+    <message>
+      <source>Paused</source>
+      <translation>Paused</translation>
+    </message>
+    <message>
+      <source>Playing</source>
+      <translation>Playing</translation>
+    </message>
+    <message>
+      <source>Open a video to list the other files in its folder.</source>
+      <translation>Open a video to list the other files in its folder.</translation>
+    </message>
+    <message>
+      <source>Tracks</source>
+      <translation>Tracks</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Off</translation>
+    </message>
+    <message>
+      <source>file</source>
+      <translation>file</translation>
+    </message>
+    <message>
+      <source>Search online</source>
+      <translation>Search online</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Stop</translation>
+    </message>
+    <message>
+      <source>Search</source>
+      <translation>Search</translation>
+    </message>
+    <message>
+      <source>Search again</source>
+      <translation>Search again</translation>
+    </message>
+    <message>
+      <source>searching…</source>
+      <translation>searching…</translation>
+    </message>
+    <message>
+      <source>failed</source>
+      <translation>failed</translation>
+    </message>
+    <message>
+      <source>no answer</source>
+      <translation>no answer</translation>
+    </message>
+    <message>
+      <source>stopped</source>
+      <translation>stopped</translation>
+    </message>
+    <message>
+      <source>Exact file</source>
+      <translation>Exact file</translation>
+    </message>
+    <message>
+      <source>Same release</source>
+      <translation>Same release</translation>
+    </message>
+    <message>
+      <source>Title and episode</source>
+      <translation>Title and episode</translation>
+    </message>
+    <message>
+      <source>Loaded</source>
+      <translation>Loaded</translation>
+    </message>
+    <message>
+      <source>Loading…</source>
+      <translation>Loading…</translation>
+    </message>
+    <message>
+      <source>Use</source>
+      <translation>Use</translation>
+    </message>
+    <message>
+      <source>Searching…</source>
+      <translation>Searching…</translation>
+    </message>
+    <message>
+      <source>Search failed: %1</source>
+      <translation>Search failed: %1</translation>
+    </message>
+    <message>
+      <source>No subtitles found in these languages.</source>
+      <translation>No subtitles found in these languages.</translation>
+    </message>
+    <message>
+      <source>Delay: right click › Subtitles (Z / X). Out of sync? Right click › Subtitles › Sync with the audio.</source>
+      <translation>Delay: right click › Subtitles (Z / X). Out of sync? Right click › Subtitles › Sync with the audio.</translation>
+    </message>
+    <message>
+      <source>Delay and sync: right click › Subtitles (Z / X).</source>
+      <translation>Delay and sync: right click › Subtitles (Z / X).</translation>
+    </message>
+  </context>
+  <context>
+    <name>TitleBar</name>
+    <message>
+      <source>Stay on top</source>
+      <translation>Stay on top</translation>
+    </message>
+    <message>
+      <source>Normal</source>
+      <translation>Normal</translation>
+    </message>
+    <message>
+      <source>While playing</source>
+      <translation>While playing</translation>
+    </message>
+    <message>
+      <source>Always</source>
+      <translation>Always</translation>
+    </message>
+    <message>
+      <source>Minimize</source>
+      <translation>Minimise</translation>
+    </message>
+    <message>
+      <source>Restore</source>
+      <translation>Restore</translation>
+    </message>
+    <message>
+      <source>Maximize</source>
+      <translation>Maximise</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Close</translation>
+    </message>
+  </context>
+</TS>

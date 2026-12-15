@@ -18,13 +18,14 @@ const SettingsSchema &SettingsSchema::standard()
             .key = settings::kUiLanguage,
             .type = QMetaType::fromType<QString>(),
             .defaultValue = QString(),
-            .choices = {QString(), QStringLiteral("en"), QStringLiteral("es")},
+            .choices = {QString(), QStringLiteral("en"), QStringLiteral("en_GB"), QStringLiteral("es")},
             .category = QStringLiteral("interface"),
             .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Language")),
             .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Language of menus, buttons and messages.")),
             .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "language, translation, interface language, locale")),
             // Language names stay in their own language.
-            .choiceTitles = {QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Same as the system")), QStringLiteral("English"), QStringLiteral("Español")},
+            .choiceTitles = {QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Same as the system")), QStringLiteral("English (US)"),
+                             QStringLiteral("English (UK)"), QStringLiteral("Español")},
         },
         {
             .key = settings::kStayOnTop,
