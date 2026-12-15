@@ -1,0 +1,39 @@
+// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include "last_session.h"
+
+#include "action_registry.h"
+#include "history_store.h"
+#include "settings_store.h"
+
+#include <QVariantMap>
+
+namespace oc {
+
+LastSession::LastSession(HistoryStore *history, SettingsStore *settings, ActionRegistry *actions, QObject *parent)
+    : QObject(parent)
+    , m_history(history)
+    , m_settings(settings)
+    , m_actions(actions)
+{
+}
+
+void LastSession::restore()
+{
+    if (!m_settings->boolValue(settings::kReopenLast)) {
+        Q_EMIT finished(false);
+        return;
+    }
+    m_history->lastOpened().then(this, [this](const Result<std::optional<QString>> &last) {
+        if (!last || !last->has_value()) {
+            Q_EMIT finished(false);
+            return;
+        }
+        m_actions->trigger(QStringLiteral("file.open"),
+                           QVariantMap{{QStringLiteral("location"), **last}, {QStringLiteral("paused"), true}});
+        Q_EMIT finished(true);
+    });
+}
+
+} // namespace oc

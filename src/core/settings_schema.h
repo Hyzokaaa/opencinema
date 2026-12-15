@@ -22,22 +22,37 @@ inline const QString kHwdec = QStringLiteral("video.hwdec");
 inline const QString kSubtitleLanguages = QStringLiteral("subtitles.preferredLanguages");
 inline const QString kResume = QStringLiteral("playback.resume");
 inline const QString kUiLanguage = QStringLiteral("ui.language");
+inline const QString kReopenLast = QStringLiteral("playback.reopenLast");
+inline const QString kStayOnTop = QStringLiteral("interface.stayOnTop");
+inline const QString kWindowFrame = QStringLiteral("interface.windowFrame");
 } // namespace settings
 
-// One preference, declared once: type, default, limits and where it shows up
-// in the (future, generated) settings UI.
+// One preference, declared once: type, default, limits, and everything the
+// generated Options dialog shows and searches. Texts are English sources,
+// translated on display (context "SettingsSchema").
 struct SettingDef
 {
     QString key;
     QMetaType type;
     QVariant defaultValue;
-    QVariant minimum;     // numbers only; invalid = no limit
+    QVariant minimum;          // numbers only; invalid = no limit
     QVariant maximum;
-    QStringList choices;  // strings only; empty = free text
-    QString category;     // "audio", "video"… for the settings UI
-    QString title;        // English; shown through displayTitle()
+    QStringList choices;       // strings only; empty = free text
+    QString category;          // id from SettingsSchema::categories()
+    QString title;
+    QString description;
+    QString keywords;          // comma separated, translatable: what people may search for
+    QStringList choiceTitles;  // one per choice
+    bool hidden = false;       // kept by the app itself, not shown in Options
+    bool restartRequired = false;
 
     QString displayTitle() const;
+};
+
+struct SettingCategory
+{
+    QString id;
+    QString title; // English source
 };
 
 class SettingsSchema
@@ -47,6 +62,10 @@ public:
     static constexpr int kVersion = 1;
 
     static const SettingsSchema &standard();
+    // Display order of the Options dialog.
+    static const QList<SettingCategory> &categories();
+    // Translated text of a schema string (titles, descriptions, keywords…).
+    static QString tr(const QString &source);
 
     explicit SettingsSchema(QList<SettingDef> defs);
 

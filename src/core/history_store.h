@@ -23,6 +23,7 @@ struct PlaybackMemory
     double duration = 0.0;
     int audioId = 0;           // 0 = not recorded
     int subtitleId = 0;        // -1 = subtitles off, 0 = not recorded
+    QString subtitleFile;      // the selected subtitle was this external file
     double subtitleDelay = 0.0;
     QDateTime updatedAt;
 
@@ -37,7 +38,7 @@ class HistoryStore final : public QObject
     Q_OBJECT
 
 public:
-    static constexpr int kSchemaVersion = 1;
+    static constexpr int kSchemaVersion = 2;
 
     // path ":memory:" keeps everything in RAM (tests).
     explicit HistoryStore(QString path, QObject *parent = nullptr);
@@ -48,6 +49,8 @@ public:
     QFuture<Result<void>> recordOpened(const MediaKey &key, const QString &location, const QString &title);
     QFuture<Result<void>> saveMemory(const MediaKey &key, const PlaybackMemory &memory);
     QFuture<Result<std::optional<PlaybackMemory>>> memory(const MediaKey &key);
+    // Where the most recently opened file is now, if it still exists there.
+    QFuture<Result<std::optional<QString>>> lastOpened();
     // Schema version actually in the database (tests, diagnostics).
     QFuture<Result<int>> schemaVersion();
 

@@ -98,6 +98,20 @@ private Q_SLOTS:
 
         QVERIFY(registry.trigger(QStringLiteral("view.toggleStats")));
         QVERIFY(shell.statsVisible());
+
+        // Escape: fullscreen → window → minimized.
+        QSignalSpy minimize(&shell, &ShellVm::minimizeRequested);
+        QVERIFY(registry.trigger(QStringLiteral("view.toggleFullscreen")));
+        QVERIFY(registry.trigger(QStringLiteral("view.escape")));
+        QVERIFY(!shell.fullscreen());
+        QCOMPARE(minimize.count(), 0);
+        int pauses = 0;
+        QVERIFY(registry.add({QStringLiteral("playback.pause"), QStringLiteral("Pause"),
+                              [&](const QVariant &) { ++pauses; }, {}}));
+        QVERIFY(registry.trigger(QStringLiteral("view.escape")));
+        QCOMPARE(minimize.count(), 1);
+        // Minimizing with Escape pauses.
+        QCOMPARE(pauses, 1);
     }
 
     void actionsVmReportsState()

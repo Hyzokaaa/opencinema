@@ -39,6 +39,9 @@ public:
     static void naturalSort(QStringList &paths);
     // <0, 0, >0 like strcmp; numbers compare by value, letters ignore case.
     static int naturalCompare(QStringView a, QStringView b);
+    // The real path behind a Flatpak document portal path, if the sandbox
+    // can read it; empty otherwise. Touches the disk: call off the GUI thread.
+    static QString portalHostPath(const QString &location);
 
 Q_SIGNALS:
     void itemsChanged();
@@ -54,6 +57,9 @@ private:
     ActionRegistry *m_actions;
     QStringList m_items;
     QString m_folder;
+    // The playing file came through the document portal: its real path.
+    QString m_portalLocation;
+    QString m_hostLocation;
     int m_currentIndex = -1;
     quint64 m_generation = 0;
     QThreadPool m_scanner;

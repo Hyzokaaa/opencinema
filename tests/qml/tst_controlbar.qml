@@ -12,6 +12,11 @@ Item {
     height: 120
 
     Component {
+        id: signalSpy
+        SignalSpy {}
+    }
+
+    Component {
         id: barComponent
         ControlBar {
             width: root.width
@@ -68,20 +73,16 @@ Item {
             compare(findChild(seek, "timeTipText").text, "0:30")
         }
 
-        function test_subtitleButtonOpensSubtitlesPanel() {
-            const button = child("subtitleButton")
-            compare(button.text, "ES")
-            mouseClick(button)
-            compare(testShell.panel, ShellVm.Subtitles)
-            verify(button.checked)
-            mouseClick(button)
-            compare(testShell.panel, ShellVm.None)
-        }
-
-        function test_playlistButtonOpensPlaylist() {
+        function test_playlistButtonOpensAndClosesThePanel() {
             mouseClick(child("playlistButton"))
             compare(testShell.panel, ShellVm.Playlist)
             verify(child("playlistButton").checked)
+            // Any page open: the same button closes the panel.
+            testActions.trigger("view.toggleSubtitlePanel")
+            compare(testShell.panel, ShellVm.Subtitles)
+            mouseClick(child("playlistButton"))
+            compare(testShell.panel, ShellVm.None)
+            verify(!child("playlistButton").checked)
         }
 
         function test_nextAndPreviousFollowTheFolder() {
@@ -91,6 +92,12 @@ Item {
             mouseClick(child("nextButton"))
             tryCompare(testPlaylist, "currentIndex", 1)
             verify(child("previousButton").enabled)
+        }
+
+        function test_openButtonAsksForAFile() {
+            const opened = signalSpy.createObject(root, { target: testShell, signalName: "openFileRequested" })
+            mouseClick(child("openButton"))
+            compare(opened.count, 1)
         }
 
         function test_withoutMediaTransportIsDisabled() {

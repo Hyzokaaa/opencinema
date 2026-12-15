@@ -44,6 +44,9 @@ public:
     virtual void setSpeed(double factor) = 0;
     // Seconds; positive shows subtitles later.
     virtual void setSubtitleDelay(double seconds) = 0;
+    // Track language tags preferred when a file picks its subtitle track
+    // ("spa", "es"…), first match wins. Applies to files opened afterwards.
+    virtual void setPreferredSubtitleLanguages(const QStringList &tags) = 0;
     // Adds an external subtitle file to the current media and selects it.
     virtual void addSubtitle(const MediaSource &source) = 0;
 

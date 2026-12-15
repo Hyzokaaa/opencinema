@@ -80,6 +80,27 @@ private Q_SLOTS:
         QVERIFY(trigger("audio.volumeStep", -5.0));
     }
 
+    void activatePausesOrAsksForAFile()
+    {
+        int dialogs = 0;
+        QVERIFY(m_registry->add({QStringLiteral("file.openDialog"), QStringLiteral("Open"),
+                                 [&](const QVariant &) { ++dialogs; }, {}}));
+        QVERIFY(trigger("playback.activate"));
+        QVERIFY(state().paused());
+        QCOMPARE(dialogs, 0);
+        m_backend->stop();
+        QVERIFY(trigger("playback.activate"));
+        QCOMPARE(dialogs, 1);
+    }
+
+    void pauseOnlyPauses()
+    {
+        QVERIFY(trigger("playback.pause"));
+        QVERIFY(state().paused());
+        QVERIFY(trigger("playback.pause"));
+        QVERIFY(state().paused());
+    }
+
     void togglePauseAnnounces()
     {
         QSignalSpy osd(m_osd.get(), &Osd::message);
@@ -195,6 +216,17 @@ private Q_SLOTS:
         QVERIFY(trigger("file.open", QStringLiteral("/subs/movie.srt")));
         QCOMPARE(m_backend->loadCount(), 1);
         QCOMPARE(osd.last().at(0).toString(), QStringLiteral("Open a video before its subtitles"));
+    }
+
+    void openCanStartPaused()
+    {
+        QVERIFY(trigger("file.open", QVariantMap{{QStringLiteral("location"), QStringLiteral("/videos/a.mkv")},
+                                                 {QStringLiteral("paused"), true}}));
+        QCOMPARE(state().mediaTitle(), QStringLiteral("a.mkv"));
+        QVERIFY(state().paused());
+        // A plain open plays, whatever the previous file was doing.
+        QVERIFY(trigger("file.open", QStringLiteral("/videos/b.mkv")));
+        QVERIFY(!state().paused());
     }
 
     void openFailureIsAnnounced()

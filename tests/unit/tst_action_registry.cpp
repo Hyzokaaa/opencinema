@@ -5,6 +5,7 @@
 
 #include <QSignalSpy>
 #include <QTest>
+#include <QTranslator>
 
 using namespace oc;
 
@@ -13,6 +14,26 @@ class TestActionRegistry : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    void titlesWithAContextAreTranslatedWhenRead()
+    {
+        // A translator that turns "Quit" into "Salir" in context "Ctx".
+        class Fake : public QTranslator
+        {
+        public:
+            QString translate(const char *context, const char *source, const char *, int) const override
+            {
+                return QByteArray(context) == "Ctx" && QByteArray(source) == "Quit" ? QStringLiteral("Salir") : QString();
+            }
+            bool isEmpty() const override { return false; }
+        } fake;
+        ActionRegistry registry;
+        QVERIFY(registry.add({QStringLiteral("app.quit"), QStringLiteral("Quit"), [](const QVariant &) {}, {}, "Ctx"}));
+        QCOMPARE(registry.info(QStringLiteral("app.quit"))->title, QStringLiteral("Quit"));
+        QCoreApplication::installTranslator(&fake);
+        QCOMPARE(registry.info(QStringLiteral("app.quit"))->title, QStringLiteral("Salir")); // no re-registration
+        QCoreApplication::removeTranslator(&fake);
+    }
+
     void triggersWithArgument()
     {
         ActionRegistry registry;

@@ -59,6 +59,18 @@ Result<MediaKey> MediaIdentifier::computeNow(const QString &location)
     return MediaKey{QStringLiteral("%1").arg(hash, 16, 16, QLatin1Char('0')), size};
 }
 
+QFuture<bool> MediaIdentifier::ifExists(const QString &path)
+{
+    auto promise = std::make_shared<QPromise<bool>>();
+    QFuture<bool> future = promise->future();
+    promise->start();
+    m_pool.start([promise, path] {
+        promise->addResult(QFile::exists(path));
+        promise->finish();
+    });
+    return future;
+}
+
 QFuture<Result<MediaKey>> MediaIdentifier::identify(const QString &location)
 {
     auto promise = std::make_shared<QPromise<Result<MediaKey>>>();

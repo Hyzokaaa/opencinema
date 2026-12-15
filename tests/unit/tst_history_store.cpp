@@ -3,6 +3,7 @@
 
 #include "history_store.h"
 
+#include <QFile>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTemporaryDir>
@@ -115,6 +116,61 @@ private Q_SLOTS:
         HistoryStore again(path);
         QCOMPARE(await(again.memory(kEpisode)).value().value(), sample());
         QCOMPARE(await(again.schemaVersion()).value(), HistoryStore::kSchemaVersion);
+    }
+
+    void lastOpenedIsTheNewestThatStillExists()
+    {
+        QTemporaryDir dir;
+        const QString a = dir.filePath(QStringLiteral("a.mkv"));
+        const QString b = dir.filePath(QStringLiteral("b.mkv"));
+        for (const QString &p : {a, b}) {
+            QFile f(p);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+        }
+        HistoryStore store(QStringLiteral(":memory:"));
+        QVERIFY(!await(store.lastOpened()).value().has_value()); // empty history
+        QVERIFY(await(store.recordOpened(kEpisode, a, {})));
+        QVERIFY(await(store.recordOpened(kOther, b, {})));
+        QCOMPARE(await(store.lastOpened()).value().value(), b);
+        QVERIFY(QFile::remove(b));
+        QVERIFY(!await(store.lastOpened()).value().has_value()); // gone: nothing, not a broken open
+    }
+
+    void migratesFromVersion1()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("old.sqlite"));
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("v1"));
+            db.setDatabaseName(path);
+            QVERIFY(db.open());
+            for (const char *sql : {
+                     "CREATE TABLE media (id INTEGER PRIMARY KEY, hash TEXT NOT NULL UNIQUE, size INTEGER NOT NULL,"
+                     " last_location TEXT NOT NULL, title TEXT NOT NULL DEFAULT '')",
+                     "CREATE TABLE playback_state (media_id INTEGER PRIMARY KEY, position REAL NOT NULL,"
+                     " duration REAL NOT NULL, aid INTEGER NOT NULL, sid INTEGER NOT NULL, sub_delay REAL NOT NULL,"
+                     " updated_at INTEGER NOT NULL)",
+                     "CREATE TABLE history (id INTEGER PRIMARY KEY, media_id INTEGER NOT NULL, opened_at INTEGER NOT NULL)",
+                     "INSERT INTO media VALUES (1, '8e245d9679d31e12', 12909756, '/a.mkv', '')",
+                     "INSERT INTO playback_state VALUES (1, 300.0, 1400.0, 2, 1, 0.5, 1797000000)",
+                     "PRAGMA user_version = 1"}) {
+                QSqlQuery q(db);
+                QVERIFY2(q.exec(QString::fromLatin1(sql)), sql);
+            }
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(QStringLiteral("v1"));
+
+        HistoryStore store(path);
+        QCOMPARE(await(store.schemaVersion()).value(), 2);
+        const auto m = await(store.memory(kEpisode)).value();
+        QVERIFY(m.has_value());
+        QCOMPARE(m->position, 300.0); // kept across the migration
+        QVERIFY(m->subtitleFile.isEmpty());
+        PlaybackMemory withFile = *m;
+        withFile.subtitleFile = QStringLiteral("/subs/a.spa.srt");
+        QVERIFY(await(store.saveMemory(kEpisode, withFile)));
+        QCOMPARE(await(store.memory(kEpisode)).value()->subtitleFile, QStringLiteral("/subs/a.spa.srt"));
     }
 
     void refusesNewerSchema()

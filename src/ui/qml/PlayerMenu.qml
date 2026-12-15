@@ -106,7 +106,12 @@ StyledMenu {
         ActionMenuItem { actionId: "subtitles.delayReset" }
         MenuLine {}
         ActionMenuItem { actionId: "subtitles.loadDialog" }
-        ActionMenuItem { actionId: "subtitles.search" }
+        ActionMenuItem {
+            // Opening the panel starts the search.
+            actionId: "view.toggleSubtitlePanel"
+            label: qsTr("Search online…")
+            shortcutText: ""
+        }
         ActionMenuItem { actionId: "subtitles.syncAudio" }
     }
 
@@ -130,5 +135,6 @@ StyledMenu {
 
     MenuLine {}
 
+    ActionMenuItem { actionId: "app.settings" }
     ActionMenuItem { actionId: "app.quit" }
 }

@@ -92,6 +92,12 @@ private Q_SLOTS:
         QCOMPARE(FolderPlaylist::naturalCompare(u"Ep 007", u"ep 7"), 0);
     }
 
+    void plainPathsAreNotPortalPaths()
+    {
+        QVERIFY(FolderPlaylist::portalHostPath(path(QStringLiteral("Ep 1.mkv"))).isEmpty());
+        QVERIFY(FolderPlaylist::portalHostPath(QStringLiteral("/run/user/1000/doc/missing/x.mkv")).isEmpty());
+    }
+
     void listsTheFolderInNaturalOrder()
     {
         openAndScan(QStringLiteral("Show - 2.mkv"));

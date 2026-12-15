@@ -52,13 +52,19 @@ Item {
             compare(testShell.panel, ShellVm.Playlist)
         }
 
-        function test_listShowsTheFolderAndPlaysOnClick() {
+        function test_listShowsTheFolderAndPlaysOnDoubleClick() {
             const view = findChild(panel, "playlistView")
             tryCompare(view, "count", 3)
             tryCompare(testPlaylist, "currentIndex", 0)
             const third = view.itemAtIndex(2)
             verify(third)
+            // One click selects the row but does not change the file.
             mouseClick(third)
+            verify(third.selected)
+            // Past the double-click interval, or the next two make a triple.
+            wait(Qt.styleHints.mouseDoubleClickInterval + 100)
+            compare(testPlaylist.currentIndex, 0)
+            mouseDoubleClickSequence(third)
             tryCompare(testPlaylist, "currentIndex", 2)
             compare(testPlayer.title, "Heavenly Delusion 03")
         }

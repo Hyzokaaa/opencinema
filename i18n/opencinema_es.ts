@@ -127,24 +127,148 @@
   <context>
     <name>SettingsSchema</name>
     <message>
-      <source>Volume</source>
-      <translation>Volumen</translation>
+      <source>Language</source>
+      <translation>Idioma</translation>
     </message>
     <message>
-      <source>Hardware decoding</source>
-      <translation>Decodificación por hardware</translation>
+      <source>Language of menus, buttons and messages.</source>
+      <translation>Idioma de los menús, botones y mensajes.</translation>
     </message>
     <message>
-      <source>Preferred subtitle languages</source>
-      <translation>Idiomas de subtítulos preferidos</translation>
+      <source>language, translation, interface language, locale</source>
+      <translation>idioma, lengua, lenguaje, traducción, idioma de la interfaz, español, inglés</translation>
+    </message>
+    <message>
+      <source>Same as the system</source>
+      <translation>El del sistema</translation>
+    </message>
+    <message>
+      <source>Stay on top</source>
+      <translation>Siempre encima</translation>
+    </message>
+    <message>
+      <source>Keep the player above other windows.</source>
+      <translation>Mantiene el reproductor por encima de las demás ventanas.</translation>
+    </message>
+    <message>
+      <source>on top, always on top, pin, float, above other windows, topmost</source>
+      <translation>encima, siempre encima, primer plano, siempre en primer plano, fijar, flotante, sobre otras ventanas</translation>
+    </message>
+    <message>
+      <source>Normal</source>
+      <translation>Normal</translation>
+    </message>
+    <message>
+      <source>While playing</source>
+      <translation>Mientras reproduce</translation>
+    </message>
+    <message>
+      <source>Always</source>
+      <translation>Siempre</translation>
+    </message>
+    <message>
+      <source>Window title bar</source>
+      <translation>Barra de la ventana</translation>
+    </message>
+    <message>
+      <source>OpenCinema's own bar, which hides while you watch, or the one of your desktop.</source>
+      <translation>La barra de OpenCinema, que se oculta mientras ves, o la de tu escritorio.</translation>
+    </message>
+    <message>
+      <source>title bar, window frame, decorations, borders, minimize, maximize, close</source>
+      <translation>barra de título, barra superior, marco de la ventana, decoraciones, bordes, minimizar, maximizar, cerrar</translation>
+    </message>
+    <message>
+      <source>OpenCinema</source>
+      <translation>OpenCinema</translation>
+    </message>
+    <message>
+      <source>System</source>
+      <translation>Sistema</translation>
     </message>
     <message>
       <source>Resume where you left off</source>
       <translation>Continuar donde lo dejaste</translation>
     </message>
     <message>
-      <source>Language</source>
-      <translation>Idioma</translation>
+      <source>Opening a video you started continues from the same point, with the same audio and subtitles.</source>
+      <translation>Al abrir un vídeo que ya empezaste, sigue en el mismo punto, con el mismo audio y subtítulos.</translation>
+    </message>
+    <message>
+      <source>resume, continue, remember position, last position, history</source>
+      <translation>continuar, reanudar, seguir viendo, recordar posición, última posición, historial</translation>
+    </message>
+    <message>
+      <source>Open the last video on start</source>
+      <translation>Abrir el último vídeo al iniciar</translation>
+    </message>
+    <message>
+      <source>Starting OpenCinema without a file brings back the last video, paused where you left it.</source>
+      <translation>Al abrir OpenCinema sin un archivo, vuelve el último vídeo, en pausa donde lo dejaste.</translation>
+    </message>
+    <message>
+      <source>start, startup, last video, reopen, session, restore</source>
+      <translation>inicio, arranque, último vídeo, reabrir, sesión, restaurar, al abrir</translation>
+    </message>
+    <message>
+      <source>Preferred subtitle languages</source>
+      <translation>Idiomas de subtítulos preferidos</translation>
+    </message>
+    <message>
+      <source>Language codes in order of preference, e.g. spa,eng. Empty: the interface language. Used to pick a track and to search online.</source>
+      <translation>Códigos de idioma por orden de preferencia, p. ej. spa,eng. Vacío: el idioma de la interfaz. Sirven para elegir la pista y para buscar en línea.</translation>
+    </message>
+    <message>
+      <source>subtitles, language, captions, search, preferred</source>
+      <translation>subtítulos, idioma, leyendas, buscar, preferido</translation>
+    </message>
+    <message>
+      <source>Hardware decoding</source>
+      <translation>Decodificación por hardware</translation>
+    </message>
+    <message>
+      <source>Let the graphics card decode video: smoother and lighter on the battery. Turn it off if the picture looks wrong.</source>
+      <translation>La tarjeta gráfica decodifica el vídeo: va más fluido y gasta menos batería. Desactívalo si la imagen se ve mal.</translation>
+    </message>
+    <message>
+      <source>hardware, gpu, graphics card, acceleration, decoding, performance, battery</source>
+      <translation>hardware, gpu, tarjeta gráfica, aceleración, decodificación, rendimiento, batería</translation>
+    </message>
+    <message>
+      <source>Automatic (safe)</source>
+      <translation>Automática (segura)</translation>
+    </message>
+    <message>
+      <source>Automatic (all)</source>
+      <translation>Automática (todas)</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Desactivada</translation>
+    </message>
+    <message>
+      <source>Volume</source>
+      <translation>Volumen</translation>
+    </message>
+    <message>
+      <source>Interface</source>
+      <translation>Interfaz</translation>
+    </message>
+    <message>
+      <source>Playback</source>
+      <translation>Reproducción</translation>
+    </message>
+    <message>
+      <source>Subtitles</source>
+      <translation>Subtítulos</translation>
+    </message>
+    <message>
+      <source>Video</source>
+      <translation>Vídeo</translation>
+    </message>
+    <message>
+      <source>Audio</source>
+      <translation>Audio</translation>
     </message>
   </context>
   <context>
@@ -169,6 +293,10 @@
       <translation>Abrir</translation>
     </message>
     <message>
+      <source>Play/Pause or open</source>
+      <translation>Reproducir/Pausa o abrir</translation>
+    </message>
+    <message>
       <source>Play/Pause</source>
       <translation>Reproducir/Pausa</translation>
     </message>
@@ -179,6 +307,10 @@
     <message>
       <source>Playing</source>
       <translation>Reproduciendo</translation>
+    </message>
+    <message>
+      <source>Pause</source>
+      <translation>Pausar</translation>
     </message>
     <message>
       <source>Seek</source>
@@ -301,6 +433,13 @@
     </message>
   </context>
   <context>
+    <name>oc::SettingsStore</name>
+    <message>
+      <source>Change a setting</source>
+      <translation>Cambiar una opción</translation>
+    </message>
+  </context>
+  <context>
     <name>oc::ShellVm</name>
     <message>
       <source>Fullscreen</source>
@@ -309,6 +448,18 @@
     <message>
       <source>Exit fullscreen</source>
       <translation>Salir de pantalla completa</translation>
+    </message>
+    <message>
+      <source>Leave fullscreen or minimize</source>
+      <translation>Salir de pantalla completa o minimizar</translation>
+    </message>
+    <message>
+      <source>Maximize</source>
+      <translation>Maximizar</translation>
+    </message>
+    <message>
+      <source>Minimize</source>
+      <translation>Minimizar</translation>
     </message>
     <message>
       <source>Statistics</source>
@@ -333,6 +484,10 @@
     <message>
       <source>Load subtitle file…</source>
       <translation>Cargar archivo de subtítulos…</translation>
+    </message>
+    <message>
+      <source>Options…</source>
+      <translation>Opciones…</translation>
     </message>
     <message>
       <source>Quit</source>
@@ -421,36 +576,12 @@
       <translation>Siguiente</translation>
     </message>
     <message>
-      <source>Audio track</source>
-      <translation>Pista de audio</translation>
-    </message>
-    <message>
-      <source>Subtitles</source>
-      <translation>Subtítulos</translation>
-    </message>
-    <message>
-      <source>Off</source>
-      <translation>No</translation>
-    </message>
-    <message>
-      <source>Speed</source>
-      <translation>Velocidad</translation>
-    </message>
-    <message>
       <source>Unmute</source>
       <translation>Activar el sonido</translation>
     </message>
     <message>
       <source>Mute</source>
       <translation>Silenciar</translation>
-    </message>
-    <message>
-      <source>Muted</source>
-      <translation>Silenciado</translation>
-    </message>
-    <message>
-      <source>%1%</source>
-      <translation>%1 %</translation>
     </message>
     <message>
       <source>More options</source>
@@ -574,6 +705,33 @@
       <source>Show 0.1 s later</source>
       <translation>Mostrar 0,1 s después</translation>
     </message>
+    <message>
+      <source>Search online…</source>
+      <translation>Buscar en línea…</translation>
+    </message>
+  </context>
+  <context>
+    <name>SettingsDialog</name>
+    <message>
+      <source>Options</source>
+      <translation>Opciones</translation>
+    </message>
+    <message>
+      <source>Search options</source>
+      <translation>Buscar opciones</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Cerrar</translation>
+    </message>
+    <message>
+      <source>Takes effect the next time you open OpenCinema.</source>
+      <translation>Se aplica la próxima vez que abras OpenCinema.</translation>
+    </message>
+    <message>
+      <source>No option matches “%1”.</source>
+      <translation>Ninguna opción coincide con «%1».</translation>
+    </message>
   </context>
   <context>
     <name>SidePanel</name>
@@ -584,10 +742,6 @@
     <message>
       <source>Subtitles</source>
       <translation>Subtítulos</translation>
-    </message>
-    <message>
-      <source>Close panel</source>
-      <translation>Cerrar el panel</translation>
     </message>
     <message>
       <source>Same folder</source>
@@ -700,6 +854,41 @@
     <message>
       <source>Delay and sync: right click › Subtitles (Z / X).</source>
       <translation>Retraso y sincronización: clic derecho › Subtítulos (Z / X).</translation>
+    </message>
+  </context>
+  <context>
+    <name>TitleBar</name>
+    <message>
+      <source>Stay on top</source>
+      <translation>Siempre encima</translation>
+    </message>
+    <message>
+      <source>Normal</source>
+      <translation>Normal</translation>
+    </message>
+    <message>
+      <source>While playing</source>
+      <translation>Mientras reproduce</translation>
+    </message>
+    <message>
+      <source>Always</source>
+      <translation>Siempre</translation>
+    </message>
+    <message>
+      <source>Minimize</source>
+      <translation>Minimizar</translation>
+    </message>
+    <message>
+      <source>Restore</source>
+      <translation>Restaurar</translation>
+    </message>
+    <message>
+      <source>Maximize</source>
+      <translation>Maximizar</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Cerrar</translation>
     </message>
   </context>
 </TS>

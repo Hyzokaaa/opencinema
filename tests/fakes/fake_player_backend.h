@@ -32,6 +32,8 @@ public:
     void setSpeed(double factor) override;
     void setSubtitleDelay(double seconds) override;
     void addSubtitle(const MediaSource &source) override;
+    void setPreferredSubtitleLanguages(const QStringList &tags) override { m_subtitleTags = tags; }
+    const QStringList &preferredSubtitleLanguages() const { return m_subtitleTags; }
     QFuture<Result<QVariant>> rawCommand(const QVariantList &args) override;
 
     // Test controls.
@@ -42,6 +44,7 @@ public:
 private:
     PlayerState *m_state = nullptr;
     int m_loadCount = 0;
+    QStringList m_subtitleTags;
     QList<QVariantList> m_rawCommands;
 };
 

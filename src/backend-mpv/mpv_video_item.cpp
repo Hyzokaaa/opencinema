@@ -5,16 +5,21 @@
 
 #include "mpv_backend.h"
 #include "mpv_handle.h"
+#include "player_state.h"
 
 #include <QGuiApplication>
 #include <QLoggingCategory>
 #include <QOpenGLContext>
 #include <QOpenGLFramebufferObject>
+#include <QOpenGLFunctions>
 #include <QQuickOpenGLUtils>
+#include <QQuickWindow>
+#include <QtMath>
 
 #include <mpv/client.h>
 #include <mpv/render_gl.h>
 
+#include <algorithm>
 #include <vector>
 
 #ifdef Q_OS_LINUX
@@ -49,6 +54,12 @@ public:
     // Render thread, GUI thread blocked, GL context current.
     void synchronize(QQuickFramebufferObject *item) override
     {
+        m_showVideo = static_cast<MpvVideoItem *>(item)->hasMedia();
+        const QSize wanted = static_cast<MpvVideoItem *>(item)->renderSize();
+        if (!wanted.isEmpty() && wanted != m_wantedSize) {
+            m_wantedSize = wanted;
+            invalidateFramebufferObject(); // recreated at the new size before the next render
+        }
         const auto handle = static_cast<MpvVideoItem *>(item)->handle();
         if (handle == m_mpv)
             return;
@@ -60,14 +71,22 @@ public:
 
     QOpenGLFramebufferObject *createFramebufferObject(const QSize &size) override
     {
-        return new QOpenGLFramebufferObject(size);
+        return new QOpenGLFramebufferObject(m_wantedSize.isEmpty() ? size : m_wantedSize);
     }
 
     void render() override
     {
-        if (!m_ctx)
-            return;
         QOpenGLFramebufferObject *fbo = framebufferObject();
+        if (!m_ctx || !m_showVideo) {
+            // Nothing loaded (stopped, failed): black, not the last frame,
+            // which the framebuffer would otherwise keep showing.
+            auto *gl = QOpenGLContext::currentContext()->functions();
+            fbo->bind();
+            gl->glClearColor(0.f, 0.f, 0.f, 1.f);
+            gl->glClear(GL_COLOR_BUFFER_BIT);
+            QQuickOpenGLUtils::resetOpenGLState();
+            return;
+        }
         mpv_opengl_fbo mpvFbo{static_cast<int>(fbo->handle()), fbo->width(), fbo->height(), 0};
         int flipY = 0;
         mpv_render_param params[] = {
@@ -143,6 +162,8 @@ private:
 
     std::shared_ptr<MpvHandle> m_mpv;
     mpv_render_context *m_ctx = nullptr;
+    bool m_showVideo = false;
+    QSize m_wantedSize;
     int m_renderFd = -1;
 };
 
@@ -151,13 +172,64 @@ private:
 MpvVideoItem::MpvVideoItem(QQuickItem *parent)
     : QQuickFramebufferObject(parent)
 {
+    // The renderer decides when the framebuffer follows the item (renderSize).
+    setTextureFollowsItemSize(false);
+    m_resizeSettle.setSingleShot(true);
+    m_resizeSettle.setInterval(kResizeSettleMs);
+    connect(&m_resizeSettle, &QTimer::timeout, this, [this] {
+        const qreal dpr = window() ? window()->effectiveDevicePixelRatio() : 1.0;
+        m_renderSize = (size() * dpr).toSize();
+        update();
+    });
+}
+
+void MpvVideoItem::geometryChange(const QRectF &newGeometry, const QRectF &oldGeometry)
+{
+    QQuickFramebufferObject::geometryChange(newGeometry, oldGeometry);
+    if (newGeometry.size() == oldGeometry.size())
+        return;
+    if (newGeometry.height() != oldGeometry.height())
+        applySubtitlePosition();
+    if (m_renderSize.isEmpty())
+        m_resizeSettle.setInterval(0); // first layout: no reason to wait
+    m_resizeSettle.start();
+    m_resizeSettle.setInterval(kResizeSettleMs);
 }
 
 MpvVideoItem::~MpvVideoItem() = default;
 
+void MpvVideoItem::setBottomInset(qreal inset)
+{
+    inset = std::max<qreal>(0, inset);
+    if (qFuzzyCompare(inset + 1, m_bottomInset + 1))
+        return;
+    m_bottomInset = inset;
+    applySubtitlePosition();
+    Q_EMIT bottomInsetChanged();
+}
+
+void MpvVideoItem::applySubtitlePosition()
+{
+    if (!m_handle)
+        return;
+    // sub-pos, not sub-margin-y: ASS subtitles (most anime) ignore the margin
+    // but follow the position, a percentage of the height (100 = bottom).
+    const qreal h = height();
+    const int pos = kSubtitleBottom - (h > 0 ? qCeil(m_bottomInset * 100.0 / h) : 0);
+    if (pos == m_appliedSubPos)
+        return;
+    m_appliedSubPos = pos;
+    m_handle->setProperty("sub-pos", qlonglong(pos));
+}
+
 QQuickFramebufferObject::Renderer *MpvVideoItem::createRenderer() const
 {
     return new MpvRenderer;
+}
+
+bool MpvVideoItem::hasMedia() const
+{
+    return m_backend && m_backend->state()->hasMedia();
 }
 
 QObject *MpvVideoItem::backend() const
@@ -178,6 +250,10 @@ void MpvVideoItem::setBackend(QObject *backend)
     m_handle = mpvBackend ? mpvBackend->handle() : nullptr;
     if (m_handle)
         connect(m_handle.get(), &MpvHandle::renderUpdateRequested, this, &QQuickItem::update);
+    if (mpvBackend)
+        connect(mpvBackend->state(), &PlayerState::hasMediaChanged, this, &QQuickItem::update);
+    m_appliedSubPos = kSubtitleBottom;
+    applySubtitlePosition();
     Q_EMIT backendChanged();
     update();
 }

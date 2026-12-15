@@ -39,6 +39,7 @@ struct Track
     QString codec;
     bool selected = false;
     bool external = false;
+    QString externalFile; // path of an external track (a loaded .srt…)
 
     friend bool operator==(const Track &, const Track &) = default;
 };

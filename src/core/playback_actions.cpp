@@ -65,55 +65,73 @@ Result<void> PlaybackActions::registerInto(ActionRegistry &registry)
 {
     const auto whenMedia = [this] { return hasMedia(); };
     const QList<Action> actions{
-        {QStringLiteral("file.open"), tr("Open"), [this](const QVariant &arg) { open(arg); }, {}},
-        {QStringLiteral("playback.togglePause"), tr("Play/Pause"),
+        {QStringLiteral("file.open"), QStringLiteral(QT_TR_NOOP("Open")), [this](const QVariant &arg) { open(arg); }, {}},
+        // Double click: play/pause, or pick a video when nothing is loaded.
+        {QStringLiteral("playback.activate"), QStringLiteral(QT_TR_NOOP("Play/Pause or open")),
+         [this, &registry](const QVariant &) {
+             if (hasMedia())
+                 registry.trigger(QStringLiteral("playback.togglePause"));
+             else
+                 registry.trigger(QStringLiteral("file.openDialog"));
+         },
+         {}},
+        {QStringLiteral("playback.togglePause"), QStringLiteral(QT_TR_NOOP("Play/Pause")),
          [this](const QVariant &) {
              const bool pause = !m_backend->state()->paused();
              m_backend->setPaused(pause);
-             m_osd->show(pause ? tr("Paused") : tr("Playing"));
+             m_osd->show(pause ? QStringLiteral(QT_TR_NOOP("Paused")) : QStringLiteral(QT_TR_NOOP("Playing")));
          },
          whenMedia},
-        {QStringLiteral("playback.seek"), tr("Seek"),
+        // Pause without a toggle (and without an OSD message): for when the
+        // window goes out of the way.
+        {QStringLiteral("playback.pause"), QStringLiteral(QT_TR_NOOP("Pause")),
+         [this](const QVariant &) { m_backend->setPaused(true); }, whenMedia},
+        {QStringLiteral("playback.seek"), QStringLiteral(QT_TR_NOOP("Seek")),
          [this](const QVariant &arg) { m_backend->seek(arg.toDouble(), SeekMode::Relative); }, whenMedia},
-        {QStringLiteral("playback.seekTo"), tr("Go to time"),
+        {QStringLiteral("playback.seekTo"), QStringLiteral(QT_TR_NOOP("Go to time")),
          [this](const QVariant &arg) { m_backend->seek(std::max(0.0, arg.toDouble()), SeekMode::Absolute); },
          whenMedia},
-        {QStringLiteral("playback.stop"), tr("Stop"), [this](const QVariant &) { m_backend->stop(); }, whenMedia},
-        {QStringLiteral("playback.speedStep"), tr("Change speed"),
+        {QStringLiteral("playback.stop"), QStringLiteral(QT_TR_NOOP("Stop")), [this](const QVariant &) { m_backend->stop(); }, whenMedia},
+        {QStringLiteral("playback.speedStep"), QStringLiteral(QT_TR_NOOP("Change speed")),
          [this](const QVariant &arg) { stepSpeed(arg.toDouble()); }, whenMedia},
-        {QStringLiteral("playback.speedReset"), tr("Normal speed"), [this](const QVariant &) { setSpeed(1.0); },
+        {QStringLiteral("playback.speedReset"), QStringLiteral(QT_TR_NOOP("Normal speed")), [this](const QVariant &) { setSpeed(1.0); },
          whenMedia},
-        {QStringLiteral("playback.setSpeed"), tr("Speed"), [this](const QVariant &arg) { setSpeed(arg.toDouble()); },
+        {QStringLiteral("playback.setSpeed"), QStringLiteral(QT_TR_NOOP("Speed")), [this](const QVariant &arg) { setSpeed(arg.toDouble()); },
          whenMedia},
-        {QStringLiteral("audio.setVolume"), tr("Volume"), [this](const QVariant &arg) { setVolume(arg.toDouble()); },
+        {QStringLiteral("audio.setVolume"), QStringLiteral(QT_TR_NOOP("Volume")), [this](const QVariant &arg) { setVolume(arg.toDouble()); },
          {}},
-        {QStringLiteral("audio.volumeStep"), tr("Change volume"),
+        {QStringLiteral("audio.volumeStep"), QStringLiteral(QT_TR_NOOP("Change volume")),
          [this](const QVariant &arg) { stepVolume(arg.toDouble()); }, {}},
-        {QStringLiteral("audio.toggleMute"), tr("Mute"), [this](const QVariant &) { toggleMute(); }, {}},
-        {QStringLiteral("tracks.cycleAudio"), tr("Next audio track"), [this](const QVariant &) { cycleAudio(); },
+        {QStringLiteral("audio.toggleMute"), QStringLiteral(QT_TR_NOOP("Mute")), [this](const QVariant &) { toggleMute(); }, {}},
+        {QStringLiteral("tracks.cycleAudio"), QStringLiteral(QT_TR_NOOP("Next audio track")), [this](const QVariant &) { cycleAudio(); },
          whenMedia},
-        {QStringLiteral("tracks.cycleSubtitle"), tr("Next subtitle track"),
+        {QStringLiteral("tracks.cycleSubtitle"), QStringLiteral(QT_TR_NOOP("Next subtitle track")),
          [this](const QVariant &) { cycleSubtitle(); }, whenMedia},
-        {QStringLiteral("tracks.selectAudio"), tr("Audio track"),
+        {QStringLiteral("tracks.selectAudio"), QStringLiteral(QT_TR_NOOP("Audio track")),
          [this](const QVariant &arg) { selectTrack(TrackType::Audio, arg.toInt()); }, whenMedia},
-        {QStringLiteral("tracks.selectSubtitle"), tr("Subtitle track"),
+        {QStringLiteral("tracks.selectSubtitle"), QStringLiteral(QT_TR_NOOP("Subtitle track")),
          [this](const QVariant &arg) { selectTrack(TrackType::Subtitle, arg.toInt()); }, whenMedia},
-        {QStringLiteral("subtitles.load"), tr("Load subtitle file"),
+        {QStringLiteral("subtitles.load"), QStringLiteral(QT_TR_NOOP("Load subtitle file")),
          [this](const QVariant &arg) { addSubtitle(arg); }, whenMedia},
-        {QStringLiteral("subtitles.delayStep"), tr("Subtitle delay"),
+        {QStringLiteral("subtitles.delayStep"), QStringLiteral(QT_TR_NOOP("Subtitle delay")),
          [this](const QVariant &arg) { setSubtitleDelay(m_targetSubtitleDelay + arg.toDouble()); },
          whenMedia},
-        {QStringLiteral("subtitles.delayReset"), tr("Reset subtitle delay"),
+        {QStringLiteral("subtitles.delayReset"), QStringLiteral(QT_TR_NOOP("Reset subtitle delay")),
          [this](const QVariant &) { setSubtitleDelay(0.0); }, whenMedia},
     };
-    for (const Action &a : actions)
+    for (Action a : actions) {
+        a.context = staticMetaObject.className(); // titles translate live
         if (auto r = registry.add(a); !r)
             return r;
+    }
     return {};
 }
 
-void PlaybackActions::open(const QVariant &location)
+void PlaybackActions::open(const QVariant &arg)
 {
+    const bool isMap = arg.metaType() == QMetaType::fromType<QVariantMap>();
+    const QVariant location = isMap ? arg.toMap().value(QStringLiteral("location")) : arg;
+    const bool paused = isMap && arg.toMap().value(QStringLiteral("paused")).toBool();
     const MediaSource source = sourceFrom(location);
     if (!source.isValid()) {
         m_osd->show(tr("Nothing to open"));
@@ -130,6 +148,8 @@ void PlaybackActions::open(const QVariant &location)
     // A delay fitted to one file is wrong for the next.
     m_targetSubtitleDelay = 0.0;
     m_backend->setSubtitleDelay(0.0);
+    // The engine keeps pause across files: say what this one wants.
+    m_backend->setPaused(paused);
     m_backend->load(source).then(this, [this, source](const Result<void> &r) {
         if (!r && r.error().code != Error::Code::Cancelled)
             m_osd->show(tr("Cannot open %1: %2").arg(source.fileName(), r.error().message));

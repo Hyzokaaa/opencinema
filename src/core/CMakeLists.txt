@@ -14,10 +14,12 @@ qt_add_library(oc_core STATIC
     settings_schema.h settings_schema.cpp
     settings_store.h settings_store.cpp
     settings_file.h settings_file.cpp
+    languages.h languages.cpp
     player_preferences.h player_preferences.cpp
     media_identifier.h media_identifier.cpp
     history_store.h history_store.cpp
     resume_service.h resume_service.cpp
+    last_session.h last_session.cpp
     folder_playlist.h folder_playlist.cpp
     i_subtitle_engine.h
     subtitle_service.h subtitle_service.cpp

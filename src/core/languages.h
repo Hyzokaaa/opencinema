@@ -1,0 +1,24 @@
+// SPDX-FileCopyrightText: 2026 The OpenCinema Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#pragma once
+
+#include <QLocale>
+#include <QStringList>
+
+namespace oc {
+
+class SettingsStore;
+
+// The interface language: the "ui.language" setting, else the system's.
+QLocale interfaceLocale(const SettingsStore &settings);
+
+// Preferred subtitle languages as ISO 639-3 codes ("spa"), in order: the
+// "subtitles.preferredLanguages" setting, else the interface language.
+QStringList subtitleLanguages(const SettingsStore &settings);
+
+// ISO 639-3 and 639-1 codes of each language ("spa", "es"): what track tags
+// in video files use, for the player's automatic track choice.
+QStringList trackLanguageTags(const QStringList &iso639_3);
+
+} // namespace oc

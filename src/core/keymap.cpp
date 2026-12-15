@@ -32,12 +32,14 @@ Keymap Keymap::defaults()
     m.bind(key(Qt::Key_X, Qt::NoModifier), {QStringLiteral("subtitles.delayStep"), 0.1});
     m.bind(key(Qt::Key_Z, Qt::ShiftModifier), {QStringLiteral("subtitles.delayReset"), {}});
     m.bind(key(Qt::Key_O, Qt::ControlModifier), {QStringLiteral("file.openDialog"), {}});
+    m.bind(key(Qt::Key_Comma, Qt::ControlModifier), {QStringLiteral("app.settings"), {}});
     m.bind(key(Qt::Key_L, Qt::NoModifier), {QStringLiteral("view.togglePlaylist"), {}});
     m.bind(key(Qt::Key_F, Qt::NoModifier), {QStringLiteral("view.toggleFullscreen"), {}});
     m.bind(key(Qt::Key_Return, Qt::NoModifier), {QStringLiteral("view.toggleFullscreen"), {}});
     m.bind(key(Qt::Key_Enter, Qt::NoModifier), {QStringLiteral("view.toggleFullscreen"), {}});
-    m.bind(InputChord::of(K::DoubleClick), {QStringLiteral("view.toggleFullscreen"), {}});
-    m.bind(key(Qt::Key_Escape, Qt::NoModifier), {QStringLiteral("view.exitFullscreen"), {}});
+    m.bind(InputChord::of(K::DoubleClick), {QStringLiteral("playback.activate"), {}});
+    m.bind(InputChord::of(K::MiddleClick), {QStringLiteral("view.toggleFullscreen"), {}});
+    m.bind(key(Qt::Key_Escape, Qt::NoModifier), {QStringLiteral("view.escape"), {}});
     m.bind(key(Qt::Key_I, Qt::NoModifier), {QStringLiteral("view.toggleStats"), {}});
     m.bind(key(Qt::Key_Q, Qt::NoModifier), {QStringLiteral("app.quit"), {}});
     return m;

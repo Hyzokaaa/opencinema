@@ -85,9 +85,10 @@ Rectangle {
     component Row_: Rectangle {
         id: row
         property bool current: false
+        property bool selected: false
         property alias hovered: rowHover.hovered
         implicitHeight: 40
-        color: current ? Theme.accentSoft : (rowHover.hovered ? Theme.hover : "transparent")
+        color: current ? Theme.accentSoft : selected ? Theme.selected : (rowHover.hovered ? Theme.hover : "transparent")
         HoverHandler { id: rowHover }
         Rectangle {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
@@ -120,13 +121,8 @@ Rectangle {
                 current: panel.showingSubtitles
                 onClicked: if (!current) panel.actions.trigger("view.toggleSubtitlePanel")
             }
-            Item { Layout.fillWidth: true }
-            IconButton {
-                tip: qsTr("Close panel")
-                iconPath: Icons.close
-                iconSize: 18
-                onClicked: panel.actions.trigger("view.closePanel")
-            }
+            // No close button: the list button on the bar closes it.
+            Item { Layout.fillWidth: true; implicitHeight: 44 }
         }
         Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.line }
 
@@ -165,6 +161,10 @@ Rectangle {
                 boundsBehavior: Flickable.StopAtBounds
                 highlightFollowsCurrentItem: false
                 onCurrentIndexChanged: if (currentIndex >= 0) positionViewAtIndex(currentIndex, ListView.Contain)
+                // The row picked with one click (the first half of a double
+                // click); view state only, the playing file is currentIndex.
+                property int selectedIndex: -1
+                onCountChanged: selectedIndex = -1
 
                 delegate: Row_ {
                     id: entry
@@ -173,7 +173,14 @@ Rectangle {
                     width: ListView.view.width
                     implicitHeight: modelData.current ? 56 : 44
                     current: modelData.current
-                    TapHandler { onTapped: panel.actions.trigger("playlist.play", entry.index) }
+                    selected: list.selectedIndex === entry.index
+                    // One click selects, a double click plays: a single click
+                    // is too easy to make by accident while scrolling.
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: list.selectedIndex = entry.index
+                        onDoubleClicked: panel.actions.trigger("playlist.play", entry.index)
+                    }
                     RowLayout {
                         anchors.fill: parent
                         anchors.leftMargin: 16
@@ -298,7 +305,7 @@ Rectangle {
                 Layout.leftMargin: 16
                 Layout.topMargin: 8
                 enabled: panel.player.hasMedia
-                text: panel.actions.title("subtitles.loadDialog")
+                text: (panel.actions.language, panel.actions.title("subtitles.loadDialog"))
                 onClicked: panel.actions.trigger("subtitles.loadDialog")
             }
 

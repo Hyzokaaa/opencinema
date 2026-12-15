@@ -15,7 +15,7 @@ MenuItem {
     property string actionId
     property var arg: undefined
     readonly property bool bound: actions !== null && actionId.length > 0
-    property string label: bound ? actions.title(actionId) : ""
+    property string label: bound ? (actions.language, actions.title(actionId)) : ""
     property string shortcutText: bound ? actions.shortcut(actionId, arg) : ""
     // Bumped by the menu when it opens, so enabled is re-read.
     property int revision: menu && menu.revision !== undefined ? menu.revision : 0

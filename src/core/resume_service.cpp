@@ -116,6 +116,13 @@ void ResumeService::apply(const PlaybackMemory &memory)
         m_backend->selectTrack(TrackType::Audio, memory.audioId);
     if (memory.subtitleId < 0)
         m_backend->selectTrack(TrackType::Subtitle, -1);
+    else if (!memory.subtitleFile.isEmpty())
+        // An external file is not part of the video: load it again (adding
+        // selects it). If it is gone, the file's own default stays.
+        m_identifier->ifExists(memory.subtitleFile).then(this, [this, file = memory.subtitleFile](bool exists) {
+            if (exists && m_backend->state()->hasMedia())
+                m_backend->addSubtitle(MediaSource{file});
+        });
     else if (memory.subtitleId > 0 && hasTrack(state, TrackType::Subtitle, memory.subtitleId))
         m_backend->selectTrack(TrackType::Subtitle, memory.subtitleId);
     if (memory.subtitleDelay != 0.0)
@@ -138,13 +145,17 @@ void ResumeService::updateSnapshot()
     m_snapshot.subtitleDelay = state.subtitleDelay();
     m_snapshot.audioId = 0;
     m_snapshot.subtitleId = -1;
+    m_snapshot.subtitleFile.clear();
     for (const Track &t : state.tracks()) {
         if (!t.selected)
             continue;
-        if (t.type == TrackType::Audio)
+        if (t.type == TrackType::Audio) {
             m_snapshot.audioId = t.id;
-        else if (t.type == TrackType::Subtitle)
+        } else if (t.type == TrackType::Subtitle) {
             m_snapshot.subtitleId = t.id;
+            if (t.external)
+                m_snapshot.subtitleFile = t.externalFile;
+        }
     }
 }
 

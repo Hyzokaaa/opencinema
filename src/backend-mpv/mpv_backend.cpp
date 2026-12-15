@@ -40,8 +40,6 @@ MpvHandle::Options baseOptions(const MpvBackend::Options &o)
         {"hwdec", o.hwdec.toUtf8()},
         {"volume-max", QByteArray::number(IPlayerBackend::kMaxVolume)},
     };
-    if (!o.subtitleLanguages.isEmpty())
-        opts.append(qMakePair(QByteArray("slang"), o.subtitleLanguages.toUtf8()));
     if (o.headless) {
         opts.append(qMakePair(QByteArray("vo"), QByteArray("null")));
         opts.append(qMakePair(QByteArray("ao"), QByteArray("null")));
@@ -72,6 +70,7 @@ TrackList parseTracks(const QVariant &value)
         t.codec = m.value(QStringLiteral("codec")).toString();
         t.selected = m.value(QStringLiteral("selected")).toBool();
         t.external = m.value(QStringLiteral("external")).toBool();
+        t.externalFile = m.value(QStringLiteral("external-filename")).toString();
         tracks.append(t);
     }
     return tracks;
@@ -273,6 +272,11 @@ void MpvBackend::setSpeed(double factor)
 void MpvBackend::setSubtitleDelay(double seconds)
 {
     m_mpv->setProperty("sub-delay", seconds);
+}
+
+void MpvBackend::setPreferredSubtitleLanguages(const QStringList &tags)
+{
+    m_mpv->setProperty("slang", tags.join(QLatin1Char(',')));
 }
 
 void MpvBackend::addSubtitle(const MediaSource &source)

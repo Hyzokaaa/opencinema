@@ -50,7 +50,7 @@ QFuture<Result<void>> FakePlayerBackend::load(const MediaSource &source)
     m_state->setMediaTitle(source.fileName());
     m_state->setDuration(kDuration);
     m_state->setPosition(0.0);
-    m_state->setPaused(false);
+    // Like mpv, pause carries over from the previous file.
     m_state->setTracks({
         Track{TrackType::Video, 1, {}, {}, QStringLiteral("h264"), true, false},
         Track{TrackType::Audio, 1, {}, QStringLiteral("eng"), QStringLiteral("aac"), true, false},
@@ -122,7 +122,7 @@ void FakePlayerBackend::addSubtitle(const MediaSource &source)
         t.selected = false;
         id = std::max(id, t.id + 1);
     }
-    tracks.append(Track{TrackType::Subtitle, id, source.fileName(), {}, QStringLiteral("subrip"), true, true});
+    tracks.append(Track{TrackType::Subtitle, id, source.fileName(), {}, QStringLiteral("subrip"), true, true, source.location});
     m_state->setTracks(tracks);
 }
 

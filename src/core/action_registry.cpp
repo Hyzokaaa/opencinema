@@ -3,9 +3,20 @@
 
 #include "action_registry.h"
 
+#include <QCoreApplication>
+
 #include <algorithm>
 
 namespace oc {
+
+namespace {
+
+QString titleOf(const Action &a)
+{
+    return a.context ? QCoreApplication::translate(a.context, a.title.toUtf8().constData()) : a.title;
+}
+
+} // namespace
 
 Result<void> ActionRegistry::add(Action action)
 {
@@ -43,7 +54,7 @@ std::optional<ActionInfo> ActionRegistry::info(const QString &id) const
     const auto it = std::ranges::find(m_actions, id, &Action::id);
     if (it == m_actions.end())
         return std::nullopt;
-    return ActionInfo{it->id, it->title, !it->enabled || it->enabled()};
+    return ActionInfo{it->id, titleOf(*it), !it->enabled || it->enabled()};
 }
 
 QList<ActionInfo> ActionRegistry::list() const
@@ -51,7 +62,7 @@ QList<ActionInfo> ActionRegistry::list() const
     QList<ActionInfo> out;
     out.reserve(m_actions.size());
     for (const Action &a : m_actions)
-        out.append(ActionInfo{a.id, a.title, !a.enabled || a.enabled()});
+        out.append(ActionInfo{a.id, titleOf(a), !a.enabled || a.enabled()});
     return out;
 }
 

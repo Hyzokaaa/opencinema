@@ -9,8 +9,9 @@ import OpenCinema.Vm
 import OpenCinema.Video
 
 // Player window (design D2). Windowed: the bar sits under the video and
-// stays. Fullscreen: the bar floats over the video and hides with the
-// pointer. The title and the cursor hide in both.
+// stays, the panel beside it. Fullscreen: both float over the video and show
+// when the pointer nears their edge. The title shows from the top edge in
+// both; the cursor hides when still.
 Window {
     id: root
 
@@ -20,6 +21,7 @@ Window {
     required property ActionsVm actions
     required property PlaylistVm playlist
     required property SubtitlesVm subtitles
+    required property SettingsVm settings
     required property url source
     // > 0: open/close stress test, quits when done.
     required property int cycles
@@ -27,14 +29,97 @@ Window {
     property int completedCycles: 0
     property bool pointerIdle: false
 
-    // Controls stay while anything needs them.
-    readonly property bool chromeVisible: !pointerIdle || !player.hasMedia || player.paused
-                                          || controlBar.busy || contextMenu.visible || shell.panel !== ShellVm.None
+    // Each bar shows on its own when the pointer moves near its edge (top:
+    // title bar; bottom: control bar, in fullscreen; right: the open panel,
+    // in fullscreen), and stays while the pointer is on it or something needs
+    // it. A moving pointer elsewhere shows only the cursor; a second of
+    // stillness hides them (paused too). Nothing loaded: all shown.
+    readonly property real revealMargin: 48
+
+    // Nothing loaded, for the controls: a moment without media between one
+    // file and the next (playlist, next/previous) does not count, or the
+    // bars would flash and move the panel on every change.
+    property bool empty: true
+    Timer {
+        id: emptyDelay
+        interval: 500
+        onTriggered: root.empty = !root.player.hasMedia
+    }
+    Connections {
+        target: root.player
+        function onHasMediaChanged() {
+            if (root.player.hasMedia) {
+                emptyDelay.stop()
+                root.empty = false
+            } else {
+                emptyDelay.restart()
+            }
+        }
+    }
+    readonly property bool pointerActive: !pointerIdle && pointer.hovered
+    readonly property point pointerPos: pointer.last
+
+    // Over the panel the top and bottom bars show only from the very edge,
+    // so they do not appear and push the list while the pointer works in
+    // it; once shown they stay while the pointer is in the panel. The panel
+    // makes room for whichever bar is shown (it moves when one arrives).
+    readonly property real edgeMargin: 8
+    readonly property bool pointerOverPanel: panelShown && pointer.hovered && pointerPos.x >= content.width - sidePanel.width
+    property bool topShown: true
+    property bool bottomShown: true
+
+    function updateBars() {
+        const y = pointerPos.y
+        const inTop = pointerActive && y <= titleBar.height + revealMargin
+                      && (!pointerOverPanel || y <= edgeMargin || topShown)
+        topShown = empty || titleBar.busy || contextMenu.visible || inTop || resizeEdges.topHovered
+                   || (topShown && pointerOverPanel && panelBusy)
+        const inBottom = pointerActive && y >= content.height - controlBar.height - revealMargin
+                         && (!pointerOverPanel || y >= content.height - edgeMargin || bottomShown)
+        bottomShown = !shell.fullscreen || empty || controlBar.busy || contextMenu.visible || inBottom
+                      || (bottomShown && pointerOverPanel && panelBusy)
+    }
+    readonly property var barInputs: [pointerActive, pointerPos, pointerOverPanel, panelBusy, titleBar.busy,
+                                      controlBar.busy, contextMenu.visible, empty, shell.fullscreen, resizeEdges.topHovered,
+                                      content.height]
+    onBarInputsChanged: updateBars()
+    readonly property bool panelShown: panelOpen && (!shell.fullscreen || panelBusy || panelPeek
+                                        || (pointerActive && pointerPos.x >= content.width - sidePanel.width - revealMargin))
+    // The cursor shows while it moves.
+    readonly property bool cursorVisible: !pointerIdle || empty || topShown || controlBar.busy || panelBusy
+
+    readonly property bool panelOpen: shell.panel !== ShellVm.None
+    // Under the pointer or being typed in: the panel stays.
+    readonly property bool panelBusy: panelOpen && (panelHover.hovered || inPanel(activeFocusItem))
+    // Just opened (also by a key): shown until the pointer rests.
+    property bool panelPeek: false
+
+    function inPanel(item) {
+        for (let i = item; i; i = i.parent)
+            if (i === sidePanel)
+                return true
+        return false
+    }
+    onPanelOpenChanged: if (panelOpen) { panelPeek = true; wake() }
 
     function wake() {
         pointerIdle = false
         idleTimer.restart()
     }
+
+    // Stay on top: never, while a video plays, or always (a setting).
+    readonly property string stayOnTop: { settings.revision; return settings.value("interface.stayOnTop") }
+    // Off while a file dialog is open, or the dialog would open beneath us.
+    readonly property bool onTop: !openDialog.visible && !subtitleDialog.visible
+                                  && (stayOnTop === "always" || (stayOnTop === "playing" && player.hasMedia && !player.paused))
+    // Applied by the app (main.cpp) as the platform needs: on X11 a window
+    // flag only counts when the window is shown, so it asks the window
+    // manager directly instead.
+
+    // Our own title bar and frame (Linux, Windows), unless the setting asks
+    // for the system's; macOS keeps its native bar.
+    readonly property bool ownFrame: Qt.platform.os !== "osx" && settings.value("interface.windowFrame") !== "system"
+    flags: ownFrame ? (Qt.Window | Qt.FramelessWindowHint) : Qt.Window
 
     width: 1280
     height: 720
@@ -43,9 +128,15 @@ Window {
     visible: true
     color: Theme.window
     title: player.title.length > 0 ? player.title + " — OpenCinema" : "OpenCinema"
-    visibility: shell.fullscreen ? Window.FullScreen : Window.Windowed
-    // The window manager may leave fullscreen by itself (e.g. a shortcut).
-    onVisibilityChanged: v => shell.syncFullscreen(v === Window.FullScreen)
+    // Maximized survives a trip through fullscreen.
+    property bool wasMaximized: false
+    visibility: shell.fullscreen ? Window.FullScreen : (wasMaximized ? Window.Maximized : Window.Windowed)
+    // The window manager may leave fullscreen or maximize by itself.
+    onVisibilityChanged: v => {
+        shell.syncFullscreen(v === Window.FullScreen)
+        if (v === Window.Maximized || v === Window.Windowed)
+            wasMaximized = v === Window.Maximized
+    }
 
     Component.onCompleted: if (source.toString().length > 0) actions.trigger("file.open", source)
 
@@ -53,7 +144,7 @@ Window {
         id: idleTimer
         interval: Theme.idleMs
         running: true
-        onTriggered: root.pointerIdle = true
+        onTriggered: { root.pointerIdle = true; root.panelPeek = false }
     }
 
     Item {
@@ -61,16 +152,28 @@ Window {
         anchors.fill: parent
 
         HoverHandler {
-            onPointChanged: root.wake()
-            cursorShape: root.chromeVisible ? Qt.ArrowCursor : Qt.BlankCursor
+            id: pointer
+            // Qt Quick resends hover events with every new video frame even
+            // when the mouse is still: only a real move wakes the controls.
+            property point last: Qt.point(-1, -1)
+            onPointChanged: {
+                const p = point.scenePosition
+                if (Math.abs(p.x - last.x) + Math.abs(p.y - last.y) < 3)
+                    return
+                last = p
+                root.wake()
+            }
+            cursorShape: root.cursorVisible ? Qt.ArrowCursor : Qt.BlankCursor
         }
 
         Item {
             id: videoArea
+            objectName: "videoArea"
             anchors {
                 left: parent.left
                 top: parent.top
-                right: sidePanel.visible ? sidePanel.left : parent.right
+                // Fullscreen: the panel floats over the video instead.
+                right: root.panelOpen && !root.shell.fullscreen ? sidePanel.left : parent.right
                 bottom: root.shell.fullscreen ? parent.bottom : controlBar.top
             }
             clip: true
@@ -80,6 +183,9 @@ Window {
                 anchors.fill: parent
                 sourceComponent: VideoSurface {
                     backend: root.player.engine
+                    // Fullscreen: the bar floats over the video while shown,
+                    // so subtitles rise above it and drop back when it hides.
+                    bottomInset: root.shell.fullscreen && root.bottomShown ? controlBar.height : 0
                 }
             }
 
@@ -95,32 +201,10 @@ Window {
                 onTapped: contextMenu.popup()
             }
 
-            Rectangle {
-                anchors { left: parent.left; right: parent.right; top: parent.top }
-                height: 72
-                visible: root.player.hasMedia
-                opacity: root.chromeVisible ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 200 } }
-                gradient: Gradient {
-                    GradientStop { position: 0; color: "#b30b0c0f" }
-                    GradientStop { position: 1; color: "transparent" }
-                }
-                Text {
-                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 20 }
-                    text: root.player.title
-                    elide: Text.ElideRight
-                    color: Theme.text
-                    style: Text.Outline
-                    styleColor: "#80000000"
-                    font.pixelSize: 15
-                    font.weight: Font.DemiBold
-                }
-            }
-
             // Nothing loaded: how to start.
             Column {
                 anchors.centerIn: parent
-                visible: !root.player.hasMedia && root.cycles === 0
+                visible: root.empty && root.cycles === 0
                 spacing: 14
 
                 SvgIcon {
@@ -142,14 +226,14 @@ Window {
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     text: root.player.error.length > 0 ? root.player.error
-                          : qsTr("Drop a file here or press %1.").arg(root.actions.shortcut("file.openDialog"))
+                          : qsTr("Drop a file here or press %1.").arg((root.actions.language, root.actions.shortcut("file.openDialog")))
                     color: Theme.textDim
                     font.pixelSize: Theme.fontSize
                 }
                 Button {
                     anchors.horizontalCenter: parent.horizontalCenter
                     focusPolicy: Qt.NoFocus
-                    text: root.actions.title("file.openDialog")
+                    text: (root.actions.language, root.actions.title("file.openDialog"))
                     onClicked: root.actions.trigger("file.openDialog")
                     background: Rectangle {
                         implicitHeight: 36
@@ -196,7 +280,7 @@ Window {
             Rectangle {
                 id: osdBox
                 // Below the title line, so a long message never covers it.
-                anchors { right: parent.right; top: parent.top; margins: 20; topMargin: 64 }
+                anchors { right: parent.right; top: parent.top; margins: 20; topMargin: 56 }
                 width: osdText.implicitWidth + 28
                 height: osdText.implicitHeight + 16
                 radius: 8
@@ -215,18 +299,41 @@ Window {
             }
         }
 
+        TitleBar {
+            id: titleBar
+            objectName: "titleBar"
+            z: 2
+            // Full width, over the video and above the panel.
+            anchors { left: parent.left; right: parent.right; top: parent.top }
+            actions: root.actions
+            shell: root.shell
+            title: root.player.title.length > 0 ? root.player.title : "OpenCinema"
+            position: root.playlist.count > 1 && root.playlist.currentIndex >= 0
+                      ? (root.playlist.currentIndex + 1) + " / " + root.playlist.count : ""
+            stayOnTop: root.stayOnTop
+            windowButtons: root.ownFrame
+            maximized: root.visibility === Window.Maximized
+            opacity: root.topShown ? 1 : 0
+            visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: 200 } }
+            onMinimizeRequested: root.actions.trigger("view.minimize")
+            onMaximizeRequested: root.actions.trigger("view.toggleMaximize")
+            onCloseRequested: root.actions.trigger("app.quit")
+        }
+
         ControlBar {
             id: controlBar
             player: root.player
             shell: root.shell
             actions: root.actions
             playlist: root.playlist
+            // Full width: the panel ends above it.
             anchors {
                 left: parent.left
-                right: sidePanel.visible ? sidePanel.left : parent.right
+                right: parent.right
                 bottom: parent.bottom
             }
-            opacity: !root.shell.fullscreen || root.chromeVisible ? 1 : 0
+            opacity: root.bottomShown ? 1 : 0
             visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: 200 } }
             onContextMenuRequested: contextMenu.popup()
@@ -240,9 +347,32 @@ Window {
             player: root.player
             shell: root.shell
             actions: root.actions
-            visible: root.shell.panel !== ShellVm.None
+            // Fullscreen: floats over the video, shown from the right edge.
+            opacity: root.panelShown ? 1 : 0
+            visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: 200 } }
             width: Theme.panelWidth
             anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
+            anchors.topMargin: root.topShown ? titleBar.height : 0
+            anchors.bottomMargin: root.bottomShown ? controlBar.height : 0
+            Behavior on anchors.topMargin { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+            Behavior on anchors.bottomMargin { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+            HoverHandler { id: panelHover }
+            // Clicks on its empty parts stay in the panel, not on the video
+            // beneath it.
+            MouseArea {
+                z: -1
+                anchors.fill: parent
+                acceptedButtons: Qt.AllButtons
+            }
+        }
+
+        ResizeEdges {
+            id: resizeEdges
+            anchors.fill: parent
+            z: 10
+            visible: root.ownFrame && root.visibility === Window.Windowed
         }
 
         DropArea {
@@ -271,6 +401,12 @@ Window {
                 }
             }
         }
+    }
+
+    SettingsDialog {
+        id: settingsDialog
+        settings: root.settings
+        actions: root.actions
     }
 
     PlayerMenu {
@@ -309,6 +445,15 @@ Window {
                 root.actions.trigger("subtitles.search")
         }
         function onOpenFileRequested() { openDialog.open() }
+        function onSettingsRequested() { settingsDialog.open() }
+        function onMinimizeRequested() { root.showMinimized() }
+        function onToggleMaximizeRequested() {
+            root.wasMaximized = root.visibility !== Window.Maximized
+            if (root.wasMaximized)
+                root.showMaximized()
+            else
+                root.showNormal()
+        }
         function onLoadSubtitleRequested() { subtitleDialog.open() }
     }
 

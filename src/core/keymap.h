@@ -16,7 +16,7 @@ namespace oc {
 // include Qt::KeypadModifier (macOS sets it on arrow keys).
 struct InputChord
 {
-    enum class Kind { Key, WheelUp, WheelDown, DoubleClick };
+    enum class Kind { Key, WheelUp, WheelDown, DoubleClick, MiddleClick };
 
     Kind kind = Kind::Key;
     int key = 0; // Qt::Key, only for Kind::Key

@@ -31,7 +31,8 @@ public:
     Result<void> registerInto(ActionRegistry &registry);
 
 private:
-    void open(const QVariant &location);
+    // arg: a location, or {location, paused} to open without playing.
+    void open(const QVariant &arg);
     void addSubtitle(const QVariant &location);
     void setVolume(double percent);
     void stepVolume(double delta);

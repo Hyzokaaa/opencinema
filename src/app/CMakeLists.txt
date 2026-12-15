@@ -8,6 +8,7 @@ qt_add_executable(opencinema
     data_paths.h data_paths.cpp
     engine_locator.h engine_locator.cpp
     file_open_filter.h file_open_filter.cpp
+    stay_on_top.h stay_on_top.cpp
     self_test.h self_test.cpp
 )
 
@@ -21,6 +22,16 @@ target_link_libraries(opencinema PRIVATE
 )
 
 target_compile_definitions(opencinema PRIVATE OC_VERSION="${OC_VERSION}")
+
+# X11: "stay on top" asks the window manager directly (stay_on_top.cpp).
+if(UNIX AND NOT APPLE)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(XCB IMPORTED_TARGET xcb)
+    if(XCB_FOUND)
+        target_link_libraries(opencinema PRIVATE PkgConfig::XCB)
+        target_compile_definitions(opencinema PRIVATE OC_HAVE_XCB)
+    endif()
+endif()
 
 # Translations (i18n/*.ts, kept up to date by scripts/update-translations.py),
 # compiled and embedded under :/i18n.

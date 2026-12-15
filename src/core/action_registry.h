@@ -23,6 +23,9 @@ struct Action
     QString title;  // shown in menus and the palette (translatable)
     std::function<void(const QVariant &arg)> run;
     std::function<bool()> enabled; // empty: always enabled
+    // With a context, title is an English source (QT_TR_NOOP) translated
+    // each time it is read, so a language change shows at once.
+    const char *context = nullptr;
 };
 
 struct ActionInfo

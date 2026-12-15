@@ -15,6 +15,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <algorithm>
 #include <memory>
 
 using namespace oc;
@@ -155,6 +156,39 @@ private Q_SLOTS:
         restartApp();
         open(path);
         QCOMPARE(selected(state(), TrackType::Subtitle), -1);
+    }
+
+    void externalSubtitleIsLoadedAgain()
+    {
+        const QString video = makeFile(m_dir, QStringLiteral("withsubs.mkv"), 'k');
+        const QString srt = m_dir.filePath(QStringLiteral("withsubs.spa.srt"));
+        QFile f(srt);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.close();
+        open(video);
+        m_backend->addSubtitle(MediaSource{srt}); // downloaded and used
+        m_backend->seek(30.0, SeekMode::Absolute);
+        restartApp();
+        open(video);
+        QTRY_VERIFY(std::ranges::any_of(state().tracks(), [&](const Track &t) {
+            return t.type == TrackType::Subtitle && t.external && t.selected && t.externalFile == srt;
+        }));
+    }
+
+    void missingExternalSubtitleIsSkipped()
+    {
+        const QString video = makeFile(m_dir, QStringLiteral("lostsubs.mkv"), 'l');
+        const QString srt = m_dir.filePath(QStringLiteral("lost.srt"));
+        { QFile f(srt); QVERIFY(f.open(QIODevice::WriteOnly)); }
+        open(video);
+        m_backend->addSubtitle(MediaSource{srt});
+        m_backend->seek(30.0, SeekMode::Absolute);
+        restartApp();
+        QVERIFY(QFile::remove(srt));
+        open(video);
+        QTest::qWait(200);
+        QVERIFY(std::ranges::none_of(state().tracks(), [](const Track &t) { return t.external; }));
+        QCOMPARE(state().position(), 30.0); // the rest still resumes
     }
 
     void nearTheStartIsNotResumed()

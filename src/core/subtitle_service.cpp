@@ -5,6 +5,7 @@
 
 #include "action_registry.h"
 #include "i_player_backend.h"
+#include "languages.h"
 #include "osd.h"
 #include "player_state.h"
 #include "settings_store.h"
@@ -78,19 +79,21 @@ Result<void> SubtitleService::registerInto(ActionRegistry &registry)
         return m_backend->state()->hasMedia() && !location.contains(QLatin1String("://"));
     };
     const QList<Action> actions{
-        {QStringLiteral("subtitles.search"), tr("Search subtitles online"), [this](const QVariant &) { search(); },
+        {QStringLiteral("subtitles.search"), QStringLiteral(QT_TR_NOOP("Search subtitles online")), [this](const QVariant &) { search(); },
          [this, local] { return local() && m_engine->isAvailable(); }},
-        {QStringLiteral("subtitles.cancelSearch"), tr("Stop searching"), [this](const QVariant &) { cancel(); },
+        {QStringLiteral("subtitles.cancelSearch"), QStringLiteral(QT_TR_NOOP("Stop searching")), [this](const QVariant &) { cancel(); },
          [this] { return m_phase == Phase::Searching; }},
-        {QStringLiteral("subtitles.use"), tr("Use subtitle"),
+        {QStringLiteral("subtitles.use"), QStringLiteral(QT_TR_NOOP("Use subtitle")),
          [this](const QVariant &arg) { use(arg.toString()); },
          [this] { return !m_results.isEmpty() && m_busyResultId.isEmpty(); }},
-        {QStringLiteral("subtitles.syncAudio"), tr("Sync subtitles with the audio"),
+        {QStringLiteral("subtitles.syncAudio"), QStringLiteral(QT_TR_NOOP("Sync subtitles with the audio")),
          [this](const QVariant &) { syncAudio(); }, [this] { return canSyncLoaded(); }},
     };
-    for (const Action &a : actions)
+    for (Action a : actions) {
+        a.context = staticMetaObject.className(); // titles translate live
         if (auto r = registry.add(a); !r)
             return r;
+    }
     return {};
 }
 
@@ -101,17 +104,7 @@ bool SubtitleService::canSyncLoaded() const
 
 QStringList SubtitleService::searchLanguages() const
 {
-    QStringList out;
-    const QStringList configured =
-        m_settings->stringValue(settings::kSubtitleLanguages).split(QLatin1Char(','), Qt::SkipEmptyParts);
-    for (const QString &code : configured)
-        if (const QString c = iso639_3(code); !c.isEmpty() && !out.contains(c))
-            out << c;
-    if (out.isEmpty()) {
-        const QString system = QLocale::languageToCode(QLocale::system().language(), QLocale::ISO639Part3);
-        out << (system.isEmpty() ? QStringLiteral("eng") : system);
-    }
-    return out;
+    return subtitleLanguages(*m_settings);
 }
 
 void SubtitleService::search()

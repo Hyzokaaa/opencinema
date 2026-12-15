@@ -22,5 +22,6 @@ QtObject {
     readonly property string exitFullscreen: "M9 4v5H4 M15 4v5h5 M9 20v-5H4 M15 20v-5h5"
     readonly property string close: "M6 6l12 12 M18 6L6 18"
     readonly property string check: "M5 12l5 5 9 -10"
+    readonly property string pin: "M9 4h6 M10 4v5l-3 4h10l-3 -4V4 M12 13v7"
     readonly property string folder: "M3 7a2 2 0 0 1 2 -2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2H5a2 2 0 0 1 -2 -2z"
 }

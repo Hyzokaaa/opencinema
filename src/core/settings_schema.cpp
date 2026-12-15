@@ -14,27 +14,118 @@ namespace oc {
 const SettingsSchema &SettingsSchema::standard()
 {
     static const SettingsSchema schema({
-        {settings::kVolume, QMetaType::fromType<double>(), 100.0, 0.0, IPlayerBackend::kMaxVolume, {},
-         QStringLiteral("audio"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Volume"))},
-        {settings::kHwdec, QMetaType::fromType<QString>(), QStringLiteral("auto-safe"), {}, {},
-         {QStringLiteral("auto-safe"), QStringLiteral("auto"), QStringLiteral("no")}, QStringLiteral("video"),
-         QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Hardware decoding"))},
-        // mpv slang syntax: "spa,eng". Empty: the file's default track.
-        {settings::kSubtitleLanguages, QMetaType::fromType<QString>(), QString(), {}, {}, {},
-         QStringLiteral("subtitles"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Preferred subtitle languages"))},
-        {settings::kResume, QMetaType::fromType<bool>(), true, {}, {}, {}, QStringLiteral("playback"),
-         QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Resume where you left off"))},
-        // "" follows the system; applied at the next start.
-        {settings::kUiLanguage, QMetaType::fromType<QString>(), QString(), {}, {},
-         {QString(), QStringLiteral("en"), QStringLiteral("es")}, QStringLiteral("interface"),
-         QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Language"))},
+        {
+            .key = settings::kUiLanguage,
+            .type = QMetaType::fromType<QString>(),
+            .defaultValue = QString(),
+            .choices = {QString(), QStringLiteral("en"), QStringLiteral("es")},
+            .category = QStringLiteral("interface"),
+            .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Language")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Language of menus, buttons and messages.")),
+            .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "language, translation, interface language, locale")),
+            // Language names stay in their own language.
+            .choiceTitles = {QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Same as the system")), QStringLiteral("English"), QStringLiteral("Español")},
+        },
+        {
+            .key = settings::kStayOnTop,
+            .type = QMetaType::fromType<QString>(),
+            .defaultValue = QStringLiteral("never"),
+            .choices = {QStringLiteral("never"), QStringLiteral("playing"), QStringLiteral("always")},
+            .category = QStringLiteral("interface"),
+            .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Stay on top")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Keep the player above other windows.")),
+            .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "on top, always on top, pin, float, above other windows, topmost")),
+            .choiceTitles = {QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Normal")),
+                             QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "While playing")),
+                             QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Always"))},
+        },
+        {
+            .key = settings::kWindowFrame,
+            .type = QMetaType::fromType<QString>(),
+            .defaultValue = QStringLiteral("app"),
+            .choices = {QStringLiteral("app"), QStringLiteral("system")},
+            .category = QStringLiteral("interface"),
+            .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Window title bar")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "OpenCinema's own bar, which hides while you watch, or the one of your desktop.")),
+            .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "title bar, window frame, decorations, borders, minimize, maximize, close")),
+            .choiceTitles = {QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "OpenCinema")),
+                             QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "System"))},
+            .restartRequired = true,
+        },
+        {
+            .key = settings::kResume,
+            .type = QMetaType::fromType<bool>(),
+            .defaultValue = true,
+            .category = QStringLiteral("playback"),
+            .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Resume where you left off")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Opening a video you started continues from the same point, with the same audio and subtitles.")),
+            .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "resume, continue, remember position, last position, history")),
+        },
+        {
+            .key = settings::kReopenLast,
+            .type = QMetaType::fromType<bool>(),
+            .defaultValue = true,
+            .category = QStringLiteral("playback"),
+            .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Open the last video on start")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Starting OpenCinema without a file brings back the last video, paused where you left it.")),
+            .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "start, startup, last video, reopen, session, restore")),
+        },
+        {
+            // mpv slang syntax: "spa,eng". Empty: the file's default track.
+            .key = settings::kSubtitleLanguages,
+            .type = QMetaType::fromType<QString>(),
+            .defaultValue = QString(),
+            .category = QStringLiteral("subtitles"),
+            .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Preferred subtitle languages")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Language codes in order of preference, e.g. spa,eng. Empty: the interface language. Used to pick a track and to search online.")),
+            .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "subtitles, language, captions, search, preferred")),
+        },
+        {
+            .key = settings::kHwdec,
+            .type = QMetaType::fromType<QString>(),
+            .defaultValue = QStringLiteral("auto-safe"),
+            .choices = {QStringLiteral("auto-safe"), QStringLiteral("auto"), QStringLiteral("no")},
+            .category = QStringLiteral("video"),
+            .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Hardware decoding")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Let the graphics card decode video: smoother and lighter on the battery. Turn it off if the picture looks wrong.")),
+            .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "hardware, gpu, graphics card, acceleration, decoding, performance, battery")),
+            .choiceTitles = {QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Automatic (safe)")), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Automatic (all)")), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Off"))},
+            .restartRequired = true,
+        },
+        {
+            .key = settings::kVolume,
+            .type = QMetaType::fromType<double>(),
+            .defaultValue = 100.0,
+            .minimum = 0.0,
+            .maximum = IPlayerBackend::kMaxVolume,
+            .category = QStringLiteral("audio"),
+            .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Volume")),
+            .hidden = true, // remembered from the player
+        },
     });
     return schema;
 }
 
+const QList<SettingCategory> &SettingsSchema::categories()
+{
+    static const QList<SettingCategory> list{
+        {QStringLiteral("interface"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Interface"))},
+        {QStringLiteral("playback"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Playback"))},
+        {QStringLiteral("subtitles"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Subtitles"))},
+        {QStringLiteral("video"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Video"))},
+        {QStringLiteral("audio"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Audio"))},
+    };
+    return list;
+}
+
+QString SettingsSchema::tr(const QString &source)
+{
+    return source.isEmpty() ? source : QCoreApplication::translate("SettingsSchema", source.toUtf8().constData());
+}
+
 QString SettingDef::displayTitle() const
 {
-    return QCoreApplication::translate("SettingsSchema", title.toUtf8().constData());
+    return SettingsSchema::tr(title);
 }
 
 SettingsSchema::SettingsSchema(QList<SettingDef> defs)

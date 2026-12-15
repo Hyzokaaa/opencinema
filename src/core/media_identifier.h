@@ -35,6 +35,9 @@ public:
     // (streams, av://) get a key derived from the location itself.
     QFuture<Result<MediaKey>> identify(const QString &location);
 
+    // Whether a local file exists, answered from the worker thread.
+    QFuture<bool> ifExists(const QString &path);
+
     // The blocking computation, for the worker and for tests.
     static Result<MediaKey> computeNow(const QString &location);
 

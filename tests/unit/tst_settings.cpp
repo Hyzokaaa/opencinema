@@ -4,6 +4,7 @@
 #include "fake_player_backend.h"
 #include "player_preferences.h"
 #include "player_state.h"
+#include "languages.h"
 #include "settings_file.h"
 #include "settings_schema.h"
 #include "settings_store.h"
@@ -162,6 +163,29 @@ private Q_SLOTS:
         QCOMPARE(backend.state()->volume(), 35.0);
         backend.setVolume(80.0);
         QCOMPARE(store.doubleValue(settings::kVolume), 80.0);
+    }
+
+    void subtitleLanguagesFollowTheInterface()
+    {
+        SettingsStore store;
+        QVERIFY(store.set(settings::kUiLanguage, QStringLiteral("es")));
+        QCOMPARE(subtitleLanguages(store), QStringList{QStringLiteral("spa")});
+        QVERIFY(store.set(settings::kSubtitleLanguages, QStringLiteral("en, ja")));
+        QCOMPARE(subtitleLanguages(store), (QStringList{QStringLiteral("eng"), QStringLiteral("jpn")}));
+        QCOMPARE(trackLanguageTags({QStringLiteral("spa"), QStringLiteral("fra")}),
+                 (QStringList{QStringLiteral("spa"), QStringLiteral("es"), QStringLiteral("fra"), QStringLiteral("fr"),
+                              QStringLiteral("fre")}));
+    }
+
+    void preferredSubtitlesReachThePlayerLive()
+    {
+        SettingsStore store;
+        QVERIFY(store.set(settings::kUiLanguage, QStringLiteral("en")));
+        FakePlayerBackend backend;
+        PlayerPreferences prefs(&store, &backend);
+        QCOMPARE(backend.preferredSubtitleLanguages(), (QStringList{QStringLiteral("eng"), QStringLiteral("en")}));
+        QVERIFY(store.set(settings::kUiLanguage, QStringLiteral("es")));
+        QCOMPARE(backend.preferredSubtitleLanguages(), (QStringList{QStringLiteral("spa"), QStringLiteral("es")}));
     }
 
     void newerFileIsNeverOverwritten()

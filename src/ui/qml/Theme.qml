@@ -19,6 +19,7 @@ QtObject {
     readonly property color track: "#2c2f36"
     readonly property color control: "#1c1e23"
     readonly property color hover: "#23252b"
+    readonly property color selected: "#2c3038"
     readonly property color menu: "#1c1e23"
 
     readonly property color text: "#e8e9ec"
@@ -30,5 +31,5 @@ QtObject {
     readonly property int buttonSize: 44
     readonly property int panelWidth: 360
     // How long the pointer may rest before controls and cursor hide.
-    readonly property int idleMs: 2500
+    readonly property int idleMs: 1000
 }

@@ -5,6 +5,7 @@
 
 #include "keymap.h"
 
+#include <QEvent>
 #include <QObject>
 #include <QPointF>
 
@@ -35,12 +36,16 @@ public:
     // Wheel events at points where this returns true reach the UI instead
     // (scrolling lists). Position in window coordinates.
     void setWheelPassThrough(std::function<bool(QPointF)> passThrough) { m_wheelPassThrough = std::move(passThrough); }
+    // Where mouse shortcuts count (double click, middle click): the video,
+    // not buttons. Gets the position and the event type.
+    void setClickArea(std::function<bool(QPointF, QEvent::Type)> area) { m_clickArea = std::move(area); }
 
 private:
     const Keymap *m_keymap;
     ActionRegistry *m_actions;
     int m_wheelAccumulator = 0;
     std::function<bool(QPointF)> m_wheelPassThrough;
+    std::function<bool(QPointF, QEvent::Type)> m_clickArea;
 };
 
 } // namespace oc

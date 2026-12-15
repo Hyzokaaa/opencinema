@@ -19,7 +19,7 @@ Rectangle {
     required property PlaylistVm playlist
 
     // Something in the bar is being used: keep it on screen.
-    readonly property bool busy: hover.hovered || speedMenu.visible || audioMenu.visible
+    readonly property bool busy: hover.hovered
     signal contextMenuRequested()
 
     color: Theme.bar
@@ -69,11 +69,24 @@ Rectangle {
                 iconPath: bar.player.paused || !bar.player.hasMedia ? Icons.playFilled : Icons.pauseFilled
                 filledIcon: true
                 enabled: bar.player.hasMedia
-                background: Rectangle { radius: width / 2; color: Theme.text }
+                // Disc and symbol drawn together on one centre (as separate
+                // background and content they ended up a few pixels apart).
+                background: Item {}
                 contentItem: Item {
+                    implicitWidth: Theme.buttonSize
+                    implicitHeight: Theme.buttonSize
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 36
+                        height: 36
+                        radius: 18
+                        color: Theme.text
+                    }
                     SvgIcon {
                         anchors.centerIn: parent
-                        path: bar.player.paused || !bar.player.hasMedia ? Icons.playFilled : Icons.pauseFilled
+                        // The play triangle sits half a unit left of its
+                        // box: its weight is on the left, so this looks centred.
+                        path: bar.player.paused || !bar.player.hasMedia ? "M6.5 5v14l12 -7z" : Icons.pauseFilled
                         filled: true
                         color: "#111216"
                     }
@@ -105,6 +118,12 @@ Rectangle {
                 enabled: bar.playlist.currentIndex >= 0 && bar.playlist.currentIndex < bar.playlist.count - 1
                 onClicked: bar.actions.trigger("playlist.next")
             }
+            IconButton {
+                objectName: "openButton"
+                tip: (bar.actions.language, bar.actions.title("file.openDialog"))
+                iconPath: Icons.folder
+                onClicked: bar.actions.trigger("file.openDialog")
+            }
             Text {
                 objectName: "timeText"
                 Layout.leftMargin: 8
@@ -115,71 +134,6 @@ Rectangle {
             }
 
             Item { Layout.fillWidth: true }
-
-            PillButton {
-                tip: qsTr("Audio track")
-                iconPath: Icons.audio
-                text: bar.player.audioShortName.length > 0 ? bar.player.audioShortName : "—"
-                enabled: bar.player.audioTracks.length > 0
-                onClicked: audioMenu.popup(this, 0, -audioMenu.implicitHeight - 4)
-
-                StyledMenu {
-                    id: audioMenu
-                    actions: bar.actions
-                    Instantiator {
-                        model: bar.player.audioTracks
-                        delegate: ActionMenuItem {
-                            required property var modelData
-                            actions: bar.actions
-                            actionId: "tracks.selectAudio"
-                            arg: modelData.id
-                            label: modelData.label
-                            shortcutText: modelData.codec.toUpperCase()
-                            markable: true
-                            marked: modelData.selected
-                        }
-                        onObjectAdded: (index, object) => audioMenu.insertItem(index, object)
-                        onObjectRemoved: (index, object) => audioMenu.removeItem(object)
-                    }
-                }
-            }
-            PillButton {
-                objectName: "subtitleButton"
-                tip: qsTr("Subtitles")
-                iconPath: Icons.subtitles
-                text: bar.player.subtitleShortName.length > 0 ? bar.player.subtitleShortName : qsTr("Off")
-                checked: bar.shell.panel === ShellVm.Subtitles
-                onClicked: bar.actions.trigger("view.toggleSubtitlePanel")
-            }
-            PillButton {
-                tip: qsTr("Speed")
-                outlined: true
-                Layout.leftMargin: 4
-                Layout.rightMargin: 4
-                text: Format.speed(bar.player.speed, Qt.locale()) + "×"
-                enabled: bar.player.hasMedia
-                onClicked: speedMenu.popup(this, 0, -speedMenu.implicitHeight - 4)
-
-                StyledMenu {
-                    id: speedMenu
-                    actions: bar.actions
-                    Instantiator {
-                        model: [0.5, 0.75, 1.0, 1.25, 1.5, 2.0]
-                        delegate: ActionMenuItem {
-                            required property var modelData
-                            actions: bar.actions
-                            actionId: "playback.setSpeed"
-                            arg: modelData
-                            label: Format.speed(modelData, Qt.locale()) + "×"
-                            shortcutText: ""
-                            markable: true
-                            marked: Math.abs(bar.player.speed - modelData) < 0.001
-                        }
-                        onObjectAdded: (index, object) => speedMenu.insertItem(index, object)
-                        onObjectRemoved: (index, object) => speedMenu.removeItem(object)
-                    }
-                }
-            }
 
             IconButton {
                 visible: bar.width > 460
@@ -194,15 +148,7 @@ Rectangle {
                 muted: bar.player.muted
                 onVolumeRequested: percent => bar.actions.trigger("audio.setVolume", percent)
             }
-            Text {
-                visible: bar.width > 640
-                Layout.preferredWidth: 48
-                horizontalAlignment: Text.AlignRight
-                text: bar.player.muted ? qsTr("Muted") : qsTr("%1%").arg(Math.round(bar.player.volume))
-                color: Theme.textDim
-                font.pixelSize: Theme.fontSize
-                font.features: { "tnum": 1 }
-            }
+            Item { implicitWidth: 8 }
 
             IconButton {
                 tip: qsTr("More options")
@@ -214,8 +160,10 @@ Rectangle {
                 objectName: "playlistButton"
                 tip: qsTr("Playlist")
                 iconPath: Icons.playlist
-                checked: bar.shell.panel === ShellVm.Playlist
-                onClicked: bar.actions.trigger("view.togglePlaylist")
+                checked: bar.shell.panel !== ShellVm.None
+                // Opens the list; with any page of the panel open, closes it
+                // (the panel has no close button of its own).
+                onClicked: bar.actions.trigger(bar.shell.panel === ShellVm.None ? "view.togglePlaylist" : "view.closePanel")
             }
             IconButton {
                 tip: bar.shell.fullscreen ? qsTr("Exit fullscreen") : qsTr("Fullscreen")

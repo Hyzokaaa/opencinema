@@ -14,7 +14,9 @@
 #include "player_state.h"
 #include "player_vm.h"
 #include "playlist_vm.h"
+#include "settings_schema.h"
 #include "settings_store.h"
+#include "settings_vm.h"
 #include "subtitle_service.h"
 #include "subtitles_vm.h"
 #include "shell_vm.h"
@@ -23,6 +25,7 @@
 #include <QFile>
 #include <QQmlContext>
 #include <QTemporaryDir>
+#include <QTranslator>
 #include <QQmlEngine>
 #include <QtQml/qqmlextensionplugin.h>
 #include <QtQuickTest/quicktest.h>
@@ -32,6 +35,13 @@ Q_IMPORT_QML_PLUGIN(OpenCinema_VmPlugin)
 Q_IMPORT_QML_PLUGIN(OpenCinema_UiPlugin)
 
 namespace oc {
+
+// Compiled translations; OC_QM_DIR overrides the build-time path when the
+// tests run from another place than the build sandbox.
+QString qmDir()
+{
+    return qEnvironmentVariable("OC_QM_DIR", QStringLiteral(QM_DIR));
+}
 
 // Exposed to QML as `fixture`.
 class Fixture : public QObject
@@ -49,7 +59,9 @@ public:
         , m_playlistVm(&m_playlist)
         , m_subtitleService(&m_engine, &m_backend, &m_settings, &m_osd, QStringLiteral("/tmp/subs"))
         , m_subtitlesVm(&m_subtitleService)
+        , m_settingsVm(&m_settings, SettingsSchema::standard(), qmDir())
     {
+        m_settings.registerInto(m_registry);
         m_subtitleService.registerInto(m_registry);
         m_playback.registerInto(m_registry);
         m_shell.registerInto(m_registry);
@@ -117,6 +129,7 @@ public:
         context->setContextProperty(QStringLiteral("testActions"), &m_actionsVm);
         context->setContextProperty(QStringLiteral("testPlaylist"), &m_playlistVm);
         context->setContextProperty(QStringLiteral("testSubtitles"), &m_subtitlesVm);
+        context->setContextProperty(QStringLiteral("testSettings"), &m_settingsVm);
     }
 
 private:
@@ -135,6 +148,7 @@ private:
     SettingsStore m_settings;
     SubtitleService m_subtitleService;
     SubtitlesVm m_subtitlesVm;
+    SettingsVm m_settingsVm;
 };
 
 class Setup : public QObject
@@ -144,11 +158,16 @@ class Setup : public QObject
 public Q_SLOTS:
     void qmlEngineAvailable(QQmlEngine *engine)
     {
+        // OC_QML_LANG=es: screenshots in that language.
+        if (const QString lang = qEnvironmentVariable("OC_QML_LANG"); !lang.isEmpty()
+            && m_translator.load(QStringLiteral("opencinema_") + lang, qmDir()))
+            QCoreApplication::installTranslator(&m_translator);
         m_fixture = std::make_unique<Fixture>();
         m_fixture->expose(engine->rootContext());
     }
 
 private:
+    QTranslator m_translator;
     std::unique_ptr<Fixture> m_fixture;
 };
 

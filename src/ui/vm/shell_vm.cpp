@@ -12,27 +12,45 @@ namespace oc {
 Result<void> ShellVm::registerInto(ActionRegistry &registry)
 {
     const QList<Action> actions{
-        {QStringLiteral("view.toggleFullscreen"), tr("Fullscreen"),
+        {QStringLiteral("view.toggleFullscreen"), QStringLiteral(QT_TR_NOOP("Fullscreen")),
          [this](const QVariant &) { setFullscreen(!m_fullscreen); }, {}},
-        {QStringLiteral("view.exitFullscreen"), tr("Exit fullscreen"),
+        {QStringLiteral("view.exitFullscreen"), QStringLiteral(QT_TR_NOOP("Exit fullscreen")),
          [this](const QVariant &) { setFullscreen(false); }, [this] { return m_fullscreen; }},
-        {QStringLiteral("view.toggleStats"), tr("Statistics"),
-         [this](const QVariant &) { setStatsVisible(!m_statsVisible); }, {}},
-        {QStringLiteral("view.togglePlaylist"), tr("Playlist"),
-         [this](const QVariant &) { togglePanel(Panel::Playlist); }, {}},
-        {QStringLiteral("view.toggleSubtitlePanel"), tr("Subtitles panel"),
-         [this](const QVariant &) { togglePanel(Panel::Subtitles); }, {}},
-        {QStringLiteral("view.closePanel"), tr("Close panel"), [this](const QVariant &) { setPanel(Panel::None); },
-         [this] { return m_panel != Panel::None; }},
-        {QStringLiteral("file.openDialog"), tr("Open file…"), [this](const QVariant &) { Q_EMIT openFileRequested(); },
+        // Escape: out of fullscreen first, then out of the way (minimize).
+        {QStringLiteral("view.escape"), QStringLiteral(QT_TR_NOOP("Leave fullscreen or minimize")),
+         [this, &registry](const QVariant &) {
+             if (m_fullscreen) {
+                 setFullscreen(false);
+             } else {
+                 // Out of sight, out of play: minimizing with Escape pauses.
+                 registry.trigger(QStringLiteral("playback.pause"));
+                 Q_EMIT minimizeRequested();
+             }
+         },
          {}},
-        {QStringLiteral("subtitles.loadDialog"), tr("Load subtitle file…"),
+        {QStringLiteral("view.toggleMaximize"), QStringLiteral(QT_TR_NOOP("Maximize")),
+         [this](const QVariant &) { Q_EMIT toggleMaximizeRequested(); }, [this] { return !m_fullscreen; }},
+        {QStringLiteral("view.minimize"), QStringLiteral(QT_TR_NOOP("Minimize")), [this](const QVariant &) { Q_EMIT minimizeRequested(); }, {}},
+        {QStringLiteral("view.toggleStats"), QStringLiteral(QT_TR_NOOP("Statistics")),
+         [this](const QVariant &) { setStatsVisible(!m_statsVisible); }, {}},
+        {QStringLiteral("view.togglePlaylist"), QStringLiteral(QT_TR_NOOP("Playlist")),
+         [this](const QVariant &) { togglePanel(Panel::Playlist); }, {}},
+        {QStringLiteral("view.toggleSubtitlePanel"), QStringLiteral(QT_TR_NOOP("Subtitles panel")),
+         [this](const QVariant &) { togglePanel(Panel::Subtitles); }, {}},
+        {QStringLiteral("view.closePanel"), QStringLiteral(QT_TR_NOOP("Close panel")), [this](const QVariant &) { setPanel(Panel::None); },
+         [this] { return m_panel != Panel::None; }},
+        {QStringLiteral("file.openDialog"), QStringLiteral(QT_TR_NOOP("Open file…")), [this](const QVariant &) { Q_EMIT openFileRequested(); },
+         {}},
+        {QStringLiteral("subtitles.loadDialog"), QStringLiteral(QT_TR_NOOP("Load subtitle file…")),
          [this](const QVariant &) { Q_EMIT loadSubtitleRequested(); }, {}},
-        {QStringLiteral("app.quit"), tr("Quit"), [](const QVariant &) { QCoreApplication::quit(); }, {}},
+        {QStringLiteral("app.settings"), QStringLiteral(QT_TR_NOOP("Options…")), [this](const QVariant &) { Q_EMIT settingsRequested(); }, {}},
+        {QStringLiteral("app.quit"), QStringLiteral(QT_TR_NOOP("Quit")), [](const QVariant &) { QCoreApplication::quit(); }, {}},
     };
-    for (const Action &a : actions)
+    for (Action a : actions) {
+        a.context = staticMetaObject.className(); // titles translate live
         if (auto r = registry.add(a); !r)
             return r;
+    }
     return {};
 }
 

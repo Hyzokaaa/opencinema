@@ -22,8 +22,13 @@ oc_add_test(tst_action_registry unit/tst_action_registry.cpp oc_core)
 oc_add_test(tst_keymap unit/tst_keymap.cpp oc_core)
 oc_add_test(tst_playback_actions unit/tst_playback_actions.cpp oc_core oc_test_fakes)
 oc_add_test(tst_ui_vm unit/tst_ui_vm.cpp oc_ui_vm)
+# Searches the compiled translations the app embeds.
+oc_add_test(tst_settings_vm unit/tst_settings_vm.cpp oc_ui_vm)
+target_compile_definitions(tst_settings_vm PRIVATE QM_DIR="${CMAKE_BINARY_DIR}/src/app")
+add_dependencies(tst_settings_vm opencinema)
 oc_add_test(tst_media_identifier unit/tst_media_identifier.cpp oc_core)
 oc_add_test(tst_history_store unit/tst_history_store.cpp oc_core)
+oc_add_test(tst_last_session unit/tst_last_session.cpp oc_core)
 oc_add_test(tst_resume_service unit/tst_resume_service.cpp oc_core oc_test_fakes)
 oc_add_test(tst_folder_playlist unit/tst_folder_playlist.cpp oc_core oc_test_fakes)
 oc_add_test(tst_subtitle_service unit/tst_subtitle_service.cpp oc_core oc_test_fakes)
@@ -54,6 +59,8 @@ target_link_libraries(tst_qml PRIVATE
     oc_ui_vm oc_ui_vmplugin
     oc_ui_qml oc_ui_qmlplugin
 )
-target_compile_definitions(tst_qml PRIVATE QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml")
+target_compile_definitions(tst_qml PRIVATE QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml"
+                                           QM_DIR="${CMAKE_BINARY_DIR}/src/app")
+add_dependencies(tst_qml opencinema)
 add_test(NAME tst_qml COMMAND tst_qml)
 set_tests_properties(tst_qml PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

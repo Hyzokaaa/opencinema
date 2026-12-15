@@ -8,6 +8,8 @@
 #include "file_open_filter.h"
 #include "folder_playlist.h"
 #include "history_store.h"
+#include "languages.h"
+#include "last_session.h"
 #include "actions_vm.h"
 #include "input_controller.h"
 #include "keymap.h"
@@ -24,6 +26,8 @@
 #include "self_test.h"
 #include "settings_file.h"
 #include "settings_store.h"
+#include "settings_vm.h"
+#include "stay_on_top.h"
 #include "subtitle_service.h"
 #include "subtitles_vm.h"
 #include "shell_vm.h"
@@ -161,10 +165,11 @@ int main(int argc, char **argv)
     settingsFile.load();
 
     // UI language: the setting, else the system's; English when there is no
-    // translation. Before anything registers action titles.
-    {
-        const QString chosen = settings.stringValue(oc::settings::kUiLanguage);
-        const QLocale locale = chosen.isEmpty() ? QLocale() : QLocale(chosen);
+    // translation. Applied now and again whenever the setting changes.
+    const auto applyLanguage = [&] {
+        QCoreApplication::removeTranslator(&appTranslator);
+        QCoreApplication::removeTranslator(&qtTranslator);
+        const QLocale locale = oc::interfaceLocale(settings);
         if (appTranslator.load(locale, QStringLiteral("opencinema"), QStringLiteral("_"), QStringLiteral(":/i18n")))
             QCoreApplication::installTranslator(&appTranslator);
         // Qt's own texts (file dialog buttons…), where Qt ships them.
@@ -173,7 +178,8 @@ int main(int argc, char **argv)
             QCoreApplication::installTranslator(&qtTranslator);
         qCInfo(lcApp).noquote() << "UI language:" << locale.uiLanguages().join(QLatin1Char(','))
                                 << (appTranslator.isEmpty() ? "(English)" : "(translated)");
-    }
+    };
+    applyLanguage();
 
     QUrl source;
     if (!parser.positionalArguments().isEmpty())
@@ -184,7 +190,6 @@ int main(int argc, char **argv)
     oc::MpvBackend::Options backendOptions;
     backendOptions.hwdec = parser.isSet(hwdecOpt) ? parser.value(hwdecOpt)
                                                   : settings.stringValue(oc::settings::kHwdec);
-    backendOptions.subtitleLanguages = settings.stringValue(oc::settings::kSubtitleLanguages);
     // OC_MPV_LOG_LEVEL=v (or debug) for diagnostics.
     backendOptions.logLevel = qEnvironmentVariable("OC_MPV_LOG_LEVEL", QStringLiteral("warn")).toUtf8();
     auto backend = oc::MpvBackend::create(backendOptions);
@@ -213,7 +218,7 @@ int main(int argc, char **argv)
     oc::SubtitleService subtitleService(&subtitleEngine, engineBackend, &settings, &osd,
                                         dataDir + QStringLiteral("/subtitles"));
     for (auto r : {playbackActions.registerInto(actions), shell.registerInto(actions), playlist.registerInto(actions),
-                   subtitleService.registerInto(actions)}) {
+                   subtitleService.registerInto(actions), settings.registerInto(actions)}) {
         if (!r) {
             qCCritical(lcApp).noquote() << "action setup:" << r.error().message;
             return 1;
@@ -227,6 +232,7 @@ int main(int argc, char **argv)
     oc::ActionsVm actionsVm(&actions, &keymap);
     oc::PlaylistVm playlistVm(&playlist);
     oc::SubtitlesVm subtitlesVm(&subtitleService);
+    oc::SettingsVm settingsVm(&settings, oc::SettingsSchema::standard());
 
     QQmlApplicationEngine engine;
     engine.setInitialProperties({
@@ -236,8 +242,19 @@ int main(int argc, char **argv)
         {QStringLiteral("actions"), QVariant::fromValue(&actionsVm)},
         {QStringLiteral("playlist"), QVariant::fromValue(&playlistVm)},
         {QStringLiteral("subtitles"), QVariant::fromValue(&subtitlesVm)},
+        {QStringLiteral("settings"), QVariant::fromValue(&settingsVm)},
         {QStringLiteral("source"), source},
         {QStringLiteral("cycles"), parser.value(cyclesOpt).toInt()},
+    });
+    // Language changes show at once: QML retranslates its qsTr texts, and
+    // the view-models refresh what they read from C++.
+    QObject::connect(&settings, &oc::SettingsStore::changed, &engine, [&](const QString &key) {
+        if (key != oc::settings::kUiLanguage)
+            return;
+        applyLanguage();
+        engine.retranslate();
+        actionsVm.notifyLanguageChanged();
+        settingsVm.notifyLanguageChanged();
     });
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, app.get(),
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
@@ -248,6 +265,28 @@ int main(int argc, char **argv)
     QObject *window = engine.rootObjects().constFirst();
     window->installEventFilter(&input);
     fileOpen.setHandler([&actions](const QUrl &url) { actions.trigger(QStringLiteral("file.open"), url); });
+    // "Stay on top": the window decides when (setting, playing, dialogs open),
+    // the platform code how.
+    if (auto *quickWindow = qobject_cast<QWindow *>(window))
+        new oc::StayOnTopWatcher(quickWindow); // owned by the window
+    // No file given: bring back the last one, paused where it was left.
+    oc::LastSession lastSession(&history, &settings, &actions);
+    if (source.isEmpty() && parser.value(cyclesOpt).toInt() == 0)
+        lastSession.restore();
+    // Double click pauses on the video; on the title bar it maximizes.
+    if (auto *video = window->findChild<QQuickItem *>(QStringLiteral("videoArea"))) {
+        auto *titleBar = window->findChild<QQuickItem *>(QStringLiteral("titleBar"));
+        auto *panel = window->findChild<QQuickItem *>(QStringLiteral("sidePanel"));
+        input.setClickArea([video, titleBar, panel](QPointF pos, QEvent::Type type) {
+            const bool onBar = titleBar && titleBar->isVisible() && titleBar->contains(titleBar->mapFromScene(pos));
+            // Fullscreen: the panel floats over the video.
+            const bool onPanel = panel && panel->isVisible() && panel->contains(panel->mapFromScene(pos));
+            const bool onVideo = !onPanel && video->contains(video->mapFromScene(pos));
+            // Middle click anywhere on the picture or the bar; double click
+            // on the bar is the bar's own (maximize).
+            return type == QEvent::MouseButtonPress ? onVideo : (onVideo && !onBar);
+        });
+    }
     // The side panel scrolls with the wheel; elsewhere the wheel is volume.
     if (auto *panel = window->findChild<QQuickItem *>(QStringLiteral("sidePanel"))) {
         input.setWheelPassThrough([panel](QPointF pos) {

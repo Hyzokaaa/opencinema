@@ -9,10 +9,15 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QMetaObject>
 
 #include <algorithm>
+
+#ifdef Q_OS_LINUX
+#include <sys/xattr.h>
+#endif
 
 namespace oc {
 
@@ -36,7 +41,35 @@ QStringList scanFolder(const QString &folder)
     return out;
 }
 
+struct Scan {
+    QString location; // where the file really is, when known
+    QStringList items;
+};
+
 } // namespace
+
+QString FolderPlaylist::portalHostPath(const QString &location)
+{
+#ifdef Q_OS_LINUX
+    // A file picked through the Flatpak file chooser comes as a document
+    // portal path (/run/user/<uid>/doc/<id>/<name>) whose folder holds only
+    // that file. The portal says where it really is; when the sandbox can
+    // read that place too, the real folder gives the real list.
+    if (!location.contains(QLatin1String("/doc/")))
+        return {};
+    const QByteArray path = QFile::encodeName(location);
+    char buffer[4096];
+    const ssize_t n = getxattr(path.constData(), "user.document-portal.host-path", buffer, sizeof buffer);
+    if (n <= 0)
+        return {};
+    const QString host = QFile::decodeName(QByteArray(buffer, n).chopped(buffer[n - 1] == '\0' ? 1 : 0));
+    if (QFileInfo(host).isReadable())
+        return host;
+#else
+    Q_UNUSED(location);
+#endif
+    return {};
+}
 
 FolderPlaylist::FolderPlaylist(IPlayerBackend *backend, ActionRegistry *actions, QObject *parent)
     : QObject(parent)
@@ -59,16 +92,18 @@ FolderPlaylist::~FolderPlaylist()
 Result<void> FolderPlaylist::registerInto(ActionRegistry &registry)
 {
     const QList<Action> actions{
-        {QStringLiteral("playlist.next"), tr("Next file"), [this](const QVariant &) { play(m_currentIndex + 1); },
+        {QStringLiteral("playlist.next"), QStringLiteral(QT_TR_NOOP("Next file")), [this](const QVariant &) { play(m_currentIndex + 1); },
          [this] { return m_currentIndex >= 0 && m_currentIndex + 1 < m_items.size(); }},
-        {QStringLiteral("playlist.previous"), tr("Previous file"),
+        {QStringLiteral("playlist.previous"), QStringLiteral(QT_TR_NOOP("Previous file")),
          [this](const QVariant &) { play(m_currentIndex - 1); }, [this] { return m_currentIndex > 0; }},
-        {QStringLiteral("playlist.play"), tr("Play from the list"),
+        {QStringLiteral("playlist.play"), QStringLiteral(QT_TR_NOOP("Play from the list")),
          [this](const QVariant &arg) { play(arg.toInt()); }, [this] { return !m_items.isEmpty(); }},
     };
-    for (const Action &a : actions)
+    for (Action a : actions) {
+        a.context = staticMetaObject.className(); // titles translate live
         if (auto r = registry.add(a); !r)
             return r;
+    }
     return {};
 }
 
@@ -144,11 +179,17 @@ void FolderPlaylist::onLocationChanged()
     const quint64 generation = ++m_generation;
     // The destructor waits for the scanner, so `this` outlives the task;
     // a queued call to a destroyed object is dropped by Qt.
-    m_scanner.start([this, folder, generation] {
-        QStringList items = scanFolder(folder);
-        QMetaObject::invokeMethod(this, [this, items = std::move(items), generation] {
-            if (generation == m_generation)
-                setItems(items);
+    m_scanner.start([this, location, generation] {
+        Scan scan;
+        scan.location = portalHostPath(location);
+        const QString real = scan.location.isEmpty() ? location : scan.location;
+        scan.items = scanFolder(QFileInfo(real).absolutePath());
+        QMetaObject::invokeMethod(this, [this, location, scan = std::move(scan), generation] {
+            if (generation != m_generation)
+                return;
+            m_portalLocation = scan.location.isEmpty() ? QString() : location;
+            m_hostLocation = scan.location;
+            setItems(scan.items);
         }, Qt::QueuedConnection);
     });
 }
@@ -171,7 +212,9 @@ void FolderPlaylist::setItems(const QStringList &items)
 
 void FolderPlaylist::updateCurrentIndex()
 {
-    const QString location = m_backend->state()->mediaLocation();
+    QString location = m_backend->state()->mediaLocation();
+    if (!m_portalLocation.isEmpty() && location == m_portalLocation)
+        location = m_hostLocation;
     const int index = location.isEmpty() ? -1 : int(m_items.indexOf(QFileInfo(location).absoluteFilePath()));
     if (index == m_currentIndex)
         return;

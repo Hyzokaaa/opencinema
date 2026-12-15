@@ -3,7 +3,10 @@
 
 #include "settings_store.h"
 
+#include "action_registry.h"
+
 #include <QJsonDocument>
+#include <QLoggingCategory>
 #include <QJsonObject>
 
 namespace oc {
@@ -67,6 +70,17 @@ Result<QStringList> SettingsStore::loadJson(const QByteArray &json)
             warnings << r.error().message + QStringLiteral(" (default kept)");
     }
     return warnings;
+}
+
+Result<void> SettingsStore::registerInto(ActionRegistry &registry)
+{
+    return registry.add({QStringLiteral("settings.set"), QStringLiteral(QT_TR_NOOP("Change a setting")),
+                         [this](const QVariant &arg) {
+                             const QVariantMap m = arg.toMap();
+                             if (auto r = set(m.value(QStringLiteral("key")).toString(), m.value(QStringLiteral("value"))); !r)
+                                 qWarning().noquote() << "settings.set:" << r.error().message;
+                         },
+                         {}, staticMetaObject.className()});
 }
 
 QByteArray SettingsStore::toJson() const

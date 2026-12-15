@@ -31,6 +31,8 @@ private Q_SLOTS:
         QCOMPARE(m.lookup(InputChord::of(InputChord::Kind::WheelUp))->arg.toDouble(), 5.0);
         QCOMPARE(m.lookup(InputChord::of(InputChord::Kind::WheelDown))->arg.toDouble(), -5.0);
         QCOMPARE(m.lookup(InputChord::of(InputChord::Kind::DoubleClick))->actionId,
+                 QStringLiteral("playback.activate"));
+        QCOMPARE(m.lookup(InputChord::of(InputChord::Kind::MiddleClick))->actionId,
                  QStringLiteral("view.toggleFullscreen"));
     }
 
@@ -49,7 +51,7 @@ private Q_SLOTS:
     void bindingsForAction()
     {
         const Keymap m = Keymap::defaults();
-        // f, Return, Enter and double click.
+        // f, Return, Enter and middle click (double click plays and pauses).
         QCOMPARE(m.bindingsFor(QStringLiteral("view.toggleFullscreen")).size(), 4);
         QVERIFY(m.bindingsFor(QStringLiteral("does.not.exist")).isEmpty());
     }

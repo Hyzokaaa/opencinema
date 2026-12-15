@@ -5,6 +5,7 @@
 
 #include "action_registry.h"
 
+#include <QGuiApplication>
 #include <QKeyEvent>
 #include <QLoggingCategory>
 #include <QMouseEvent>
@@ -40,6 +41,12 @@ std::optional<InputChord> InputController::chordFor(const QEvent *event)
         const auto *e = static_cast<const QKeyEvent *>(event);
         return InputChord::keyPress(e->key(), normalized(e->modifiers()));
     }
+    case QEvent::MouseButtonPress: {
+        const auto *e = static_cast<const QMouseEvent *>(event);
+        if (e->button() != Qt::MiddleButton)
+            return std::nullopt;
+        return InputChord::of(InputChord::Kind::MiddleClick, normalized(e->modifiers()));
+    }
     case QEvent::MouseButtonDblClick: {
         const auto *e = static_cast<const QMouseEvent *>(event);
         if (e->button() != Qt::LeftButton)
@@ -53,7 +60,16 @@ std::optional<InputChord> InputController::chordFor(const QEvent *event)
 
 bool InputController::eventFilter(QObject *watched, QEvent *event)
 {
-    // TODO(E6): let text fields keep their keys (search panel).
+    // Typing in a text field (settings search…) is text, not shortcuts.
+    if (event->type() == QEvent::KeyPress) {
+        const QObject *focus = QGuiApplication::focusObject();
+        if (focus && (focus->inherits("QQuickTextInput") || focus->inherits("QQuickTextEdit")))
+            return QObject::eventFilter(watched, event);
+    }
+    // Mouse clicks count on the video (and title bar), not on buttons.
+    if ((event->type() == QEvent::MouseButtonDblClick || event->type() == QEvent::MouseButtonPress)
+        && m_clickArea && !m_clickArea(static_cast<const QMouseEvent *>(event)->position(), event->type()))
+        return QObject::eventFilter(watched, event);
     std::optional<InputChord> chord;
     if (event->type() == QEvent::Wheel) {
         const auto *e = static_cast<const QWheelEvent *>(event);

@@ -15,6 +15,8 @@ namespace oc {
 
 // Current preference values, always valid against the schema. Knows the
 // settings.json format but not where the file lives (see SettingsFile).
+class ActionRegistry;
+
 class SettingsStore final : public QObject
 {
     Q_OBJECT
@@ -29,6 +31,9 @@ public:
 
     // Emits changed() only when the stored value actually changes.
     Result<void> set(const QString &key, const QVariant &value);
+
+    // "settings.set" with {key, value}: how the Options dialog changes things.
+    Result<void> registerInto(ActionRegistry &registry);
 
     // Reads settings.json. Unknown keys are dropped and invalid values fall
     // back to their default; each problem is returned as a warning. Fails

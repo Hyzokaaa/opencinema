@@ -46,6 +46,11 @@ const QList<QStringList> kMigrations{
                        " opened_at INTEGER NOT NULL)"),
         QStringLiteral("CREATE INDEX history_opened ON history(opened_at)"),
     },
+    // 2: an external subtitle file (downloaded, loaded by hand) is not part
+    // of the video: remember its path to load it again.
+    {
+        QStringLiteral("ALTER TABLE playback_state ADD COLUMN sub_file TEXT NOT NULL DEFAULT ''"),
+    },
 };
 
 Result<void> exec(QSqlQuery &q)
@@ -209,13 +214,14 @@ QFuture<Result<void>> HistoryStore::saveMemory(const MediaKey &key, const Playba
             return std::unexpected(id.error());
         QSqlQuery q(db);
         q.prepare(QStringLiteral("INSERT OR REPLACE INTO playback_state"
-                                 "(media_id, position, duration, aid, sid, sub_delay, updated_at)"
-                                 " VALUES(?, ?, ?, ?, ?, ?, ?)"));
+                                 "(media_id, position, duration, aid, sid, sub_file, sub_delay, updated_at)"
+                                 " VALUES(?, ?, ?, ?, ?, ?, ?, ?)"));
         q.addBindValue(*id);
         q.addBindValue(memory.position);
         q.addBindValue(memory.duration);
         q.addBindValue(memory.audioId);
         q.addBindValue(memory.subtitleId);
+        q.addBindValue(memory.subtitleFile.isNull() ? QStringLiteral("") : memory.subtitleFile);
         q.addBindValue(memory.subtitleDelay);
         q.addBindValue((memory.updatedAt.isValid() ? memory.updatedAt : QDateTime::currentDateTimeUtc()).toSecsSinceEpoch());
         return exec(q);
@@ -226,7 +232,7 @@ QFuture<Result<std::optional<PlaybackMemory>>> HistoryStore::memory(const MediaK
 {
     return run<std::optional<PlaybackMemory>>([key](QSqlDatabase &db) -> Result<std::optional<PlaybackMemory>> {
         QSqlQuery q(db);
-        q.prepare(QStringLiteral("SELECT p.position, p.duration, p.aid, p.sid, p.sub_delay, p.updated_at"
+        q.prepare(QStringLiteral("SELECT p.position, p.duration, p.aid, p.sid, p.sub_delay, p.updated_at, p.sub_file"
                                  " FROM playback_state p JOIN media m ON m.id = p.media_id WHERE m.hash = ?"));
         q.addBindValue(key.hash);
         if (auto r = exec(q); !r)
@@ -240,7 +246,26 @@ QFuture<Result<std::optional<PlaybackMemory>>> HistoryStore::memory(const MediaK
         m.subtitleId = q.value(3).toInt();
         m.subtitleDelay = q.value(4).toDouble();
         m.updatedAt = QDateTime::fromSecsSinceEpoch(q.value(5).toLongLong(), QTimeZone::UTC);
+        m.subtitleFile = q.value(6).toString();
         return std::optional<PlaybackMemory>(m);
+    });
+}
+
+QFuture<Result<std::optional<QString>>> HistoryStore::lastOpened()
+{
+    return run<std::optional<QString>>([](QSqlDatabase &db) -> Result<std::optional<QString>> {
+        QSqlQuery q(db);
+        q.prepare(QStringLiteral("SELECT m.last_location FROM history h JOIN media m ON m.id = h.media_id"
+                                 " ORDER BY h.opened_at DESC, h.id DESC LIMIT 1"));
+        if (auto r = exec(q); !r)
+            return std::unexpected(r.error());
+        if (!q.next())
+            return std::optional<QString>();
+        const QString location = q.value(0).toString();
+        // Checked here, on the database thread: the GUI thread never stats files.
+        if (location.isEmpty() || (!location.contains(QLatin1String("://")) && !QFileInfo::exists(location)))
+            return std::optional<QString>();
+        return std::optional<QString>(location);
     });
 }
 

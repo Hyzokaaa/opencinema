@@ -20,6 +20,10 @@ class ActionsVm : public QObject
     QML_ELEMENT
     QML_UNCREATABLE("Created by the application")
 
+    // Bumped when the interface language changes: bindings that call
+    // title() or shortcut() depend on it to refresh.
+    Q_PROPERTY(int language READ language NOTIFY languageChanged)
+
 public:
     // keymap may be null (no shortcuts shown).
     ActionsVm(ActionRegistry *registry, const Keymap *keymap, QObject *parent = nullptr);
@@ -32,9 +36,20 @@ public:
     // with that argument (seek +5 vs -5); empty if there is none.
     Q_INVOKABLE QString shortcut(const QString &id, const QVariant &arg = {}) const;
 
+    int language() const { return m_language; }
+    void notifyLanguageChanged()
+    {
+        ++m_language;
+        Q_EMIT languageChanged();
+    }
+
+Q_SIGNALS:
+    void languageChanged();
+
 private:
     ActionRegistry *m_registry;
     const Keymap *m_keymap;
+    int m_language = 0;
 };
 
 } // namespace oc

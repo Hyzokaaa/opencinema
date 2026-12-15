@@ -10,9 +10,10 @@ namespace oc {
 class IPlayerBackend;
 class SettingsStore;
 
-// Preferences that follow what the user does while watching: the volume
-// they leave is the volume of the next session. (Engine-level preferences
-// such as hwdec are passed to the backend when it is created.)
+// Preferences applied to the player: the volume they leave is the volume of
+// the next session; subtitle track choice follows the preferred languages
+// (the interface language by default). Engine-level ones such as hwdec are
+// passed to the backend when it is created.
 class PlayerPreferences final : public QObject
 {
     Q_OBJECT
@@ -22,6 +23,8 @@ public:
     PlayerPreferences(SettingsStore *settings, IPlayerBackend *backend, QObject *parent = nullptr);
 
 private:
+    void applySubtitleLanguages();
+
     SettingsStore *m_settings;
     IPlayerBackend *m_backend;
 };

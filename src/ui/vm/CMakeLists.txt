@@ -14,6 +14,7 @@ qt_add_qml_module(oc_ui_vm
         shell_vm.h shell_vm.cpp
         playlist_vm.h playlist_vm.cpp
         subtitles_vm.h subtitles_vm.cpp
+        settings_vm.h settings_vm.cpp
         input_controller.h input_controller.cpp
 )
 

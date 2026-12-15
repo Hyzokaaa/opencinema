@@ -49,8 +49,8 @@ public:
     bool canSyncLoaded() const;
     bool isAvailable() const { return m_engine->isAvailable(); }
 
-    // ISO 639-3 codes to search, from the subtitle language setting, else
-    // the system language.
+    // ISO 639-3 codes to search: the subtitle language setting, else the
+    // interface language.
     QStringList searchLanguages() const;
 
 Q_SIGNALS:
