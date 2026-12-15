@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.0-beta.2] - 2026-12-15
+
+### English
+#### New
+- Your screen no longer dims, locks or goes to sleep while a video plays — it is free again as soon as you pause
+- OpenCinema tells you when a new version is out — a small window, never over a playing video, takes you to the download; you can skip a version or turn the check off in Options › Updates. Nothing is installed without you
+- Subtitle language is now picked from a list, with an optional second language for when there are none in the first one (what you had typed is kept)
+
+### Español
+#### Nuevo
+- La pantalla ya no se oscurece, se bloquea ni se suspende mientras ves un vídeo; queda libre en cuanto pausas
+- OpenCinema te avisa cuando sale una versión nueva: una pequeña ventana, nunca encima de un vídeo en marcha, te lleva a la descarga; puedes omitir una versión o desactivar el aviso en Opciones › Actualizaciones. Nunca instala nada por su cuenta
+- El idioma de los subtítulos se elige de una lista, con un segundo idioma opcional para cuando no los haya en el primero (se conserva lo que tuvieras escrito)
+
 ## [0.1.0-beta.1] - 2026-12-15
 
 ### English

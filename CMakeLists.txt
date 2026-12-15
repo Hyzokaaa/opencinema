@@ -10,7 +10,7 @@ project(OpenCinema
 
 # Pre-release label shown with the version ("-beta.1"); empty for a final
 # release. The release command keeps it and the tag in step.
-set(OC_VERSION_SUFFIX "-beta.1")
+set(OC_VERSION_SUFFIX "-beta.2")
 set(OC_VERSION "${PROJECT_VERSION}${OC_VERSION_SUFFIX}")
 
 set(CMAKE_CXX_STANDARD 23)
