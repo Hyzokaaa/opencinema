@@ -14,6 +14,7 @@ APP_ID="io.github.hyzokaaa.OpenCinema"
 MANIFEST="$ROOT/packaging/linux/flatpak/$APP_ID.yml"
 BUILD_DIR="$ROOT/build-flatpak"
 STATE_DIR="$ROOT/.flatpak-builder"
+REPO_DIR="$ROOT/.flatpak-repo"
 # The Builder sandbox remaps XDG_DATA_HOME and forwards it to the host
 # flatpak, which then cannot see the user installation (where the SDK is).
 # (flatpak run --env cannot override it, so set it from inside.)
@@ -48,8 +49,13 @@ run)
 # Build and install the result for this user (as a real "flatpak run" app:
 # menu entry, "Open with", own data folder). No download from CI needed.
 install)
+    # Export to a local repo, then install with the HOST's flatpak: installed
+    # from inside the Builder sandbox, the menu entry would point at the
+    # sandbox's flatpak (Exec=/app/bin/flatpak …) and never launch.
     "${BUILDER[@]}" --user --force-clean --ccache --state-dir="$STATE_DIR" \
-        --install "$BUILD_DIR" "$MANIFEST"
+        --repo="$REPO_DIR" "$BUILD_DIR" "$MANIFEST"
+    flatpak --user remote-add --if-not-exists --no-gpg-verify opencinema-dev "$REPO_DIR"
+    flatpak --user install -y --noninteractive --reinstall opencinema-dev "$APP_ID"
     ;;
 self-test)
     flatpak build "$BUILD_DIR" opencinema --self-test
