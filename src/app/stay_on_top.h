@@ -15,7 +15,14 @@ namespace ol {
 // applications no way to do this: nothing happens there.
 void setStayOnTop(QWindow *window, bool on);
 
-// Follows the window's QML "onTop" property and applies it.
+// Asks again even if the window manager already lists the window as on
+// top: one asked while the window was still being mapped can keep the mark
+// without being raised to that layer (GNOME on X11).
+void reassertStayOnTop(QWindow *window);
+
+// Follows the window's QML "onTop" property and applies it. Each time the
+// window comes on screen (opened, restored) it is asked once more, once the
+// window manager has placed it.
 class StayOnTopWatcher final : public QObject
 {
     Q_OBJECT
@@ -26,8 +33,12 @@ public:
 public Q_SLOTS:
     void apply();
 
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
 private:
     QPointer<QWindow> m_window;
+    bool m_settle = true; // ask again at the next expose
 };
 
 } // namespace ol

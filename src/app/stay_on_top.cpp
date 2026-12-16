@@ -3,7 +3,9 @@
 
 #include "stay_on_top.h"
 
+#include <QEvent>
 #include <QGuiApplication>
+#include <QTimer>
 #include <QWindow>
 
 #ifdef OL_HAVE_XCB
@@ -59,7 +61,15 @@ StayOnTopWatcher::StayOnTopWatcher(QWindow *window)
     , m_window(window)
 {
     connect(window, SIGNAL(onTopChanged()), this, SLOT(apply()));
-    connect(window, &QWindow::visibleChanged, this, &StayOnTopWatcher::apply);
+    connect(window, &QWindow::visibleChanged, this, [this](bool visible) {
+        m_settle = visible;
+        apply();
+    });
+    connect(window, &QWindow::windowStateChanged, this, [this](Qt::WindowState state) {
+        if (state == Qt::WindowMinimized)
+            m_settle = true; // restored later: placed again
+    });
+    window->installEventFilter(this);
     apply();
 }
 
@@ -67,6 +77,28 @@ void StayOnTopWatcher::apply()
 {
     if (m_window)
         setStayOnTop(m_window, m_window->property("onTop").toBool());
+}
+
+bool StayOnTopWatcher::eventFilter(QObject *watched, QEvent *event)
+{
+    if (watched == m_window && event->type() == QEvent::Expose && m_settle && m_window->isExposed()) {
+        m_settle = false;
+        // After this expose the window manager is done placing the window.
+        QTimer::singleShot(150, this, [this] {
+            if (m_window && m_window->property("onTop").toBool())
+                reassertStayOnTop(m_window);
+        });
+    }
+    return QObject::eventFilter(watched, event);
+}
+
+void reassertStayOnTop(QWindow *window)
+{
+#ifdef OL_HAVE_XCB
+    if (askWindowManager(window, false) && askWindowManager(window, true))
+        return;
+#endif
+    setStayOnTop(window, true);
 }
 
 void setStayOnTop(QWindow *window, bool on)
