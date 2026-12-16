@@ -53,9 +53,9 @@ private:
         HRESULT hr = CoCreateInstance(CLSID_DestinationList, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&list));
         if (FAILED(hr))
             return hr;
-        UINT slots = 0;
+        UINT maxSlots = 0;
         ComPtr<IObjectArray> removed;
-        if (FAILED(hr = list->BeginList(&slots, IID_PPV_ARGS(&removed))))
+        if (FAILED(hr = list->BeginList(&maxSlots, IID_PPV_ARGS(&removed))))
             return hr;
         // Entries the user took out of the list must not come back.
         const QSet<QString> refused = arguments(removed.Get());
@@ -70,7 +70,7 @@ private:
         UINT added = 0;
         for (const RecentMedia &item : items) {
             const QString args = quoted(item.location);
-            if (refused.contains(args) || added >= slots)
+            if (refused.contains(args) || added >= maxSlots)
                 continue;
             ComPtr<IShellLinkW> link;
             if (FAILED(CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&link))))
