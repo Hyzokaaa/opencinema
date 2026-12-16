@@ -7,7 +7,7 @@ import OpenLumiere.Ui
 import OpenLumiere.Vm
 
 // Screenshots for the website: the player's own bars and panels over a
-// still of a free film, Tears of Steel (CC BY 3.0), given in OL_LANDING_FRAME.
+// still drawn for the website (scripts/landing-frame.py), given in OL_LANDING_FRAME.
 // Skipped in normal runs.
 Item {
     id: root
@@ -30,7 +30,7 @@ Item {
                 width: parent.width
                 actions: testActions
                 shell: testShell
-                title: "Tears of Steel"
+                title: "Salt and Ember"
                 position: "2 / 3"
                 stayOnTop: "playing"
                 windowButtons: true
