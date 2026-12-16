@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.1.0-beta.3] - 2026-12-16
+
+### English
+#### New
+- Open recent: the last eight videos in the right-click menu, each with where you left it; the list can be cleared
+- Right-click OpenLumière's icon in the taskbar: "Continue watching" and "Open a video…" on Linux, your last four videos on Windows and macOS
+- Use a single window (Options › Interface, off by default): videos opened from the file manager or the taskbar play in the window already open
+- The stay-on-top pin changes mode with each click, shows which one is on (lying down, upright with a play mark, lit) and says it on screen
+
+#### Fixed
+- The mouse wheel scrolls open menus and drop-down lists instead of changing the volume
+- "Always on top" works from the moment the window opens
+- The pin's tooltip no longer covers the message on screen
+- The app icon is centred
+
+### Español
+#### Nuevo
+- Abrir recientes: los últimos ocho vídeos en el menú de clic derecho, cada uno con el punto donde lo dejaste; la lista se puede vaciar
+- Clic derecho en el icono de OpenLumière en la barra de tareas: «Seguir viendo» y «Abrir un vídeo…» en Linux, tus últimos cuatro vídeos en Windows y macOS
+- Usar una sola ventana (Opciones › Interfaz, desactivada por defecto): los vídeos que abres desde el gestor de archivos o la barra de tareas se reproducen en la ventana que ya está abierta
+- La chincheta de «siempre encima» cambia de modo con cada clic, muestra cuál está activo (tumbada, derecha con una marca de play, encendida) y lo dice en pantalla
+
+#### Corregido
+- La rueda del ratón desplaza los menús y las listas desplegables abiertas en vez de cambiar el volumen
+- «Siempre encima» funciona desde que se abre la ventana
+- El tooltip de la chincheta ya no tapa el mensaje en pantalla
+- El icono de la app está centrado
+
 ## [0.1.0-beta.2] - 2026-12-15
 
 ### English
