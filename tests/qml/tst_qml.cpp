@@ -7,6 +7,9 @@
 #include "actions_vm.h"
 #include "fake_player_backend.h"
 #include "fake_release_feed.h"
+#include "history_store.h"
+#include "recent_files.h"
+#include "recent_vm.h"
 #include "fake_subtitle_engine.h"
 #include "open_popups.h"
 #include "folder_playlist.h"
@@ -67,7 +70,11 @@ public:
         , m_settingsVm(&m_settings, SettingsSchema::standard(), qmDir())
         , m_updates(&m_releases, &m_settings, &m_osd, m_backend.state(), QStringLiteral("0.1.0-beta.2"))
         , m_updatesVm(&m_updates)
+        , m_history(QStringLiteral(":memory:"))
+        , m_recent(&m_history, nullptr)
+        , m_recentVm(&m_recent)
     {
+        m_recent.registerInto(m_registry);
         m_updates.registerInto(m_registry);
         m_settings.registerInto(m_registry, &m_osd);
         m_subtitleService.registerInto(m_registry);
@@ -109,6 +116,21 @@ public:
         m_releases.answer = QList<ReleaseInfo>{FakeReleaseFeed::release(QStringLiteral("v0.1.0-beta.3"), true)};
         m_registry.trigger(QStringLiteral("updates.check"));
     }
+    // Episodes 1 and 2 were watched, 2 last and left at 13:14.
+    Q_INVOKABLE void watchedTwoEpisodes()
+    {
+        const QDir folder(m_folder.path());
+        const MediaKey one{QStringLiteral("0000000000000001"), 1};
+        const MediaKey two{QStringLiteral("0000000000000002"), 2};
+        m_history.recordOpened(one, folder.absoluteFilePath(QStringLiteral("Heavenly Delusion 01.mkv")), {});
+        PlaybackMemory left;
+        left.position = 794.0;
+        left.duration = 1432.0;
+        m_history.saveMemory(two, left);
+        m_history.recordOpened(two, folder.absoluteFilePath(QStringLiteral("Heavenly Delusion 02.mkv")),
+                               QStringLiteral("Heavenly Delusion – Episode 2"));
+    }
+    Q_INVOKABLE void forgetRecent() { m_history.clearHistory(); }
     Q_INVOKABLE void advance(double seconds) { m_backend.advance(seconds); }
     // Fake online search: two providers, one slow, results as in a real search.
     Q_INVOKABLE void reportSearch()
@@ -147,6 +169,7 @@ public:
         context->setContextProperty(QStringLiteral("testSubtitles"), &m_subtitlesVm);
         context->setContextProperty(QStringLiteral("testSettings"), &m_settingsVm);
         context->setContextProperty(QStringLiteral("testUpdates"), &m_updatesVm);
+        context->setContextProperty(QStringLiteral("testRecent"), &m_recentVm);
     }
 
 private:
@@ -169,6 +192,9 @@ private:
     FakeReleaseFeed m_releases;
     UpdateChecker m_updates;
     UpdatesVm m_updatesVm;
+    HistoryStore m_history;
+    RecentFiles m_recent;
+    RecentVm m_recentVm;
 };
 
 class Setup : public QObject

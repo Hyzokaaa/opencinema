@@ -21,12 +21,17 @@ public:
     LastSession(HistoryStore *history, SettingsStore *settings, ActionRegistry *actions, QObject *parent = nullptr);
 
     void restore();
+    // "Continue watching" (taskbar, --continue): the last video, playing,
+    // whatever the setting says.
+    void resume();
 
 Q_SIGNALS:
     // Done deciding (opened something or not); for tests.
     void finished(bool opened);
 
 private:
+    void openLast(bool paused);
+
     HistoryStore *m_history;
     SettingsStore *m_settings;
     ActionRegistry *m_actions;

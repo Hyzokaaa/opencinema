@@ -17,6 +17,7 @@ Item {
             actions: testActions
             player: testPlayer
             shell: testShell
+            recent: testRecent
         }
     }
 
@@ -82,6 +83,37 @@ Item {
         function test_tracksFollowTheFile() {
             fixture.unload()
             compare(itemLabels(subMenu("Audio")).length, 3) // volume up, down, mute
+        }
+
+        function test_openRecent() {
+            fixture.forgetRecent()
+            tryVerify(() => testRecent.items.length === 0)
+            let recent = subMenu("Open recent")
+            verify(recent)
+            compare(itemLabels(recent), ["No videos yet", "Clear the list"])
+            verify(!recent.itemAt(0).enabled)
+
+            fixture.watchedTwoEpisodes()
+            tryVerify(() => testRecent.items.length === 2)
+            recent = subMenu("Open recent")
+            compare(itemLabels(recent), ["Heavenly Delusion – Episode 2", "Heavenly Delusion 01.mkv", "Clear the list"])
+            compare(recent.itemAt(0).shortcutText, "13:14")
+            compare(recent.itemAt(1).shortcutText, "") // never left anywhere
+            recent.itemAt(0).triggered()
+            tryVerify(() => testPlayer.title.length > 0 && testPlayer.title.indexOf("02") >= 0)
+        }
+
+        function test_zzRecentScreenshot() {
+            if (fixture.shotsDir.length === 0)
+                skip("OL_QML_SHOTS not set")
+            fixture.watchedTwoEpisodes()
+            tryVerify(() => testRecent.items.length === 2)
+            const recent = subMenu("Open recent")
+            recent.popup(root, 40, 40)
+            tryVerify(() => recent.opened)
+            wait(200)
+            grabImage(root).save(fixture.shotsDir + "/menu-recent.png")
+            recent.close()
         }
 
         function test_zzScreenshot() {

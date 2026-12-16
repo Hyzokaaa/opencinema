@@ -11,4 +11,15 @@ Terminal=false
 Categories=AudioVideo;Video;Player;Qt;
 Keywords=video;movie;player;subtitles;mpv;
 Keywords[es]=vídeo;película;reproductor;subtítulos;
+Actions=continue;open;
 MimeType=video/mp4;video/x-matroska;video/webm;video/x-msvideo;video/avi;video/quicktime;video/mpeg;video/mp2t;video/x-flv;video/ogg;video/3gpp;video/x-ms-wmv;video/x-m4v;video/x-ogm+ogg;video/vnd.avi;
+
+[Desktop Action continue]
+Name=Continue watching
+Name[es]=Seguir viendo
+Exec=openlumiere --continue
+
+[Desktop Action open]
+Name=Open a video…
+Name[es]=Abrir un vídeo…
+Exec=openlumiere --open

@@ -23,6 +23,7 @@ Window {
     required property SubtitlesVm subtitles
     required property SettingsVm settings
     required property UpdatesVm updates
+    required property RecentVm recent
     required property url source
     // > 0: open/close stress test, quits when done.
     required property int cycles
@@ -428,6 +429,7 @@ Window {
         actions: root.actions
         player: root.player
         shell: root.shell
+        recent: root.recent
     }
 
     FileDialog {

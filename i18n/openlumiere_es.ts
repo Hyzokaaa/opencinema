@@ -462,6 +462,17 @@
     </message>
   </context>
   <context>
+    <name>ol::RecentFiles</name>
+    <message>
+      <source>Recent</source>
+      <translation>Recientes</translation>
+    </message>
+    <message>
+      <source>Clear the list</source>
+      <translation>Vaciar la lista</translation>
+    </message>
+  </context>
+  <context>
     <name>ol::ResumeService</name>
     <message>
       <source>Resumed at %1</source>
@@ -473,6 +484,10 @@
     <message>
       <source>Change a setting</source>
       <translation>Cambiar una opción</translation>
+    </message>
+    <message>
+      <source>Next choice of a setting</source>
+      <translation>Siguiente valor de una opción</translation>
     </message>
   </context>
   <context>
@@ -713,6 +728,14 @@
   <context>
     <name>PlayerMenu</name>
     <message>
+      <source>Open recent</source>
+      <translation>Abrir recientes</translation>
+    </message>
+    <message>
+      <source>No videos yet</source>
+      <translation>Aún no hay vídeos</translation>
+    </message>
+    <message>
       <source>Playback</source>
       <translation>Reproducción</translation>
     </message>
@@ -938,10 +961,6 @@
       <translation>OpenLumière %1 disponible</translation>
     </message>
     <message>
-      <source>Stay on top</source>
-      <translation>Siempre encima</translation>
-    </message>
-    <message>
       <source>Normal</source>
       <translation>Normal</translation>
     </message>
@@ -952,6 +971,10 @@
     <message>
       <source>Always</source>
       <translation>Siempre</translation>
+    </message>
+    <message>
+      <source>Stay on top: %1 (click to change)</source>
+      <translation>Siempre encima: %1 (clic para cambiar)</translation>
     </message>
     <message>
       <source>Minimize</source>

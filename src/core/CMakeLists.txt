@@ -25,6 +25,8 @@ qt_add_library(ol_core STATIC
     sleep_guard.h sleep_guard.cpp
     app_version.h app_version.cpp
     i_release_feed.h release_feed.cpp
+    i_taskbar_recent.h
+    recent_files.h recent_files.cpp
     update_checker.h update_checker.cpp
     i_subtitle_engine.h
     subtitle_service.h subtitle_service.cpp

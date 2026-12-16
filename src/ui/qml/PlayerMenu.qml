@@ -12,8 +12,37 @@ StyledMenu {
 
     required property PlayerVm player
     required property ShellVm shell
+    required property RecentVm recent
 
     ActionMenuItem { actionId: "file.openDialog" }
+
+    StyledMenu {
+        id: recentMenu
+        objectName: "recentMenu"
+        title: qsTr("Open recent")
+        actions: root.actions
+        implicitWidth: 360 // long names are cut, not widening the menu
+
+        Instantiator {
+            // Nothing opened yet: one grey line saying so.
+            model: root.recent.items.length > 0 ? root.recent.items
+                                                : [{ title: qsTr("No videos yet"), location: "", position: 0 }]
+            delegate: ActionMenuItem {
+                required property var modelData
+                actions: root.actions
+                actionId: modelData.location.length > 0 ? "file.open" : ""
+                arg: modelData.location
+                label: modelData.title
+                // Where it was left.
+                shortcutText: modelData.position >= 1 ? Format.time(modelData.position) : ""
+                enabled: modelData.location.length > 0
+            }
+            onObjectAdded: (index, object) => recentMenu.insertItem(index, object)
+            onObjectRemoved: (index, object) => recentMenu.removeItem(object)
+        }
+        MenuLine {}
+        ActionMenuItem { actionId: "history.clearRecent" }
+    }
 
     MenuLine {}
 

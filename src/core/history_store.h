@@ -8,6 +8,7 @@
 
 #include <QDateTime>
 #include <QFuture>
+#include <QList>
 #include <QObject>
 #include <QString>
 #include <QThreadPool>
@@ -28,6 +29,17 @@ struct PlaybackMemory
     QDateTime updatedAt;
 
     friend bool operator==(const PlaybackMemory &, const PlaybackMemory &) = default;
+};
+
+// A recently opened file, for "Open recent" and the taskbar.
+struct RecentMedia
+{
+    QString location;
+    QString title;          // may be empty: show the file name
+    double position = 0.0;  // where it was left, seconds
+    double duration = 0.0;  // 0 = unknown
+
+    friend bool operator==(const RecentMedia &, const RecentMedia &) = default;
 };
 
 // History and per-file playback memory in SQLite (WAL), on its own thread.
@@ -51,8 +63,17 @@ public:
     QFuture<Result<std::optional<PlaybackMemory>>> memory(const MediaKey &key);
     // Where the most recently opened file is now, if it still exists there.
     QFuture<Result<std::optional<QString>>> lastOpened();
+    // The newest files opened, each once, that still exist where they were
+    // last opened; at most `limit`.
+    QFuture<Result<QList<RecentMedia>>> recent(int limit);
+    // Forgets which files were opened (not where each one was left).
+    QFuture<Result<void>> clearHistory();
     // Schema version actually in the database (tests, diagnostics).
     QFuture<Result<int>> schemaVersion();
+
+Q_SIGNALS:
+    // Something was opened, or the history was cleared.
+    void historyChanged();
 
 private:
     template<typename T, typename F>

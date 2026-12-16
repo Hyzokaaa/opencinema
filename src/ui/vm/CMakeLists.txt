@@ -16,6 +16,7 @@ qt_add_qml_module(ol_ui_vm
         subtitles_vm.h subtitles_vm.cpp
         settings_vm.h settings_vm.cpp
         updates_vm.h updates_vm.cpp
+        recent_vm.h recent_vm.cpp
         input_controller.h input_controller.cpp
 )
 

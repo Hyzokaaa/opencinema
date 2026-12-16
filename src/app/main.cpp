@@ -23,6 +23,8 @@
 #include "player_preferences.h"
 #include "player_vm.h"
 #include "power_inhibitor.h"
+#include "recent_files.h"
+#include "recent_vm.h"
 #include "release_feed.h"
 #include "playlist_vm.h"
 #include "resume_service.h"
@@ -35,6 +37,7 @@
 #include "subtitles_vm.h"
 #include "shell_vm.h"
 #include "sleep_guard.h"
+#include "taskbar_recent.h"
 #include "update_checker.h"
 #include "updates_vm.h"
 
@@ -155,7 +158,11 @@ int main(int argc, char **argv)
     QCommandLineOption hwdecOpt(QStringLiteral("hwdec"),
                                 QStringLiteral("mpv hwdec mode for this run (overrides the setting)."),
                                 QStringLiteral("mode"));
-    parser.addOptions({selfTestOpt, cyclesOpt, hwdecOpt});
+    // The icon's right-click entries on Linux (.desktop actions).
+    QCommandLineOption continueOpt(QStringLiteral("continue"),
+                                   QStringLiteral("Play the last video from where it was left."));
+    QCommandLineOption openOpt(QStringLiteral("open"), QStringLiteral("Start by asking which video to open."));
+    parser.addOptions({selfTestOpt, cyclesOpt, hwdecOpt, continueOpt, openOpt});
     parser.addPositionalArgument(QStringLiteral("file"), QStringLiteral("Video file or URL to play."));
     parser.process(*app);
 
@@ -225,6 +232,9 @@ int main(int argc, char **argv)
                              QCoreApplication::applicationVersion());
     QObject::connect(&updates, &ol::UpdateChecker::openPageRequested, app.get(),
                      [](const QString &url) { QDesktopServices::openUrl(QUrl(url)); });
+    // "Open recent" and the taskbar's list.
+    const auto taskbarRecent = ol::createTaskbarRecent();
+    ol::RecentFiles recentFiles(&history, taskbarRecent.get());
     auto engineCommand = ol::findSubtitleEngine();
     // The engine's logs and caches live with ours (and stay writable in a
     // sandbox), apart from a standalone SubHunter's ~/.subhunter.
@@ -236,7 +246,7 @@ int main(int argc, char **argv)
                                         dataDir + QStringLiteral("/subtitles"));
     for (auto r : {playbackActions.registerInto(actions), shell.registerInto(actions), playlist.registerInto(actions),
                    subtitleService.registerInto(actions), settings.registerInto(actions, &osd),
-                   updates.registerInto(actions)}) {
+                   updates.registerInto(actions), recentFiles.registerInto(actions)}) {
         if (!r) {
             qCCritical(lcApp).noquote() << "action setup:" << r.error().message;
             return 1;
@@ -252,6 +262,7 @@ int main(int argc, char **argv)
     ol::SubtitlesVm subtitlesVm(&subtitleService);
     ol::SettingsVm settingsVm(&settings, ol::SettingsSchema::standard());
     ol::UpdatesVm updatesVm(&updates);
+    ol::RecentVm recentVm(&recentFiles);
 
     QQmlApplicationEngine engine;
     engine.setInitialProperties({
@@ -263,6 +274,7 @@ int main(int argc, char **argv)
         {QStringLiteral("subtitles"), QVariant::fromValue(&subtitlesVm)},
         {QStringLiteral("settings"), QVariant::fromValue(&settingsVm)},
         {QStringLiteral("updates"), QVariant::fromValue(&updatesVm)},
+        {QStringLiteral("recent"), QVariant::fromValue(&recentVm)},
         {QStringLiteral("source"), source},
         {QStringLiteral("cycles"), parser.value(cyclesOpt).toInt()},
     });
@@ -292,10 +304,19 @@ int main(int argc, char **argv)
     // Not with --cycles: stress runs stay offline.
     if (parser.value(cyclesOpt).toInt() == 0)
         updates.start();
-    // No file given: bring back the last one, paused where it was left.
+    if (parser.value(cyclesOpt).toInt() == 0)
+        recentFiles.refresh();
+    // No file given: bring back the last one, paused where it was left
+    // (playing with --continue), or ask for one with --open.
     ol::LastSession lastSession(&history, &settings, &actions);
-    if (source.isEmpty() && parser.value(cyclesOpt).toInt() == 0)
-        lastSession.restore();
+    if (source.isEmpty() && parser.value(cyclesOpt).toInt() == 0) {
+        if (parser.isSet(continueOpt))
+            lastSession.resume();
+        else if (parser.isSet(openOpt))
+            actions.trigger(QStringLiteral("file.openDialog"));
+        else
+            lastSession.restore();
+    }
     // Double click pauses on the video; on the title bar it maximizes.
     if (auto *video = window->findChild<QQuickItem *>(QStringLiteral("videoArea"))) {
         auto *titleBar = window->findChild<QQuickItem *>(QStringLiteral("titleBar"));

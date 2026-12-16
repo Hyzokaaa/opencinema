@@ -62,8 +62,11 @@ MenuItem {
             id: labelText
             anchors.left: parent.left
             anchors.leftMargin: item.markable ? 22 : 4
+            anchors.right: shortcutLabel.left
+            anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
             text: item.text
+            elide: Text.ElideRight // long file names in "Open recent"
             color: item.enabled ? Theme.text : Theme.textMuted
             font.pixelSize: Theme.fontSize
         }

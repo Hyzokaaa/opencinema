@@ -194,7 +194,7 @@ QFuture<Result<T>> HistoryStore::run(F &&work)
 
 QFuture<Result<void>> HistoryStore::recordOpened(const MediaKey &key, const QString &location, const QString &title)
 {
-    return run<void>([key, location, title](QSqlDatabase &db) -> Result<void> {
+    auto done = run<void>([key, location, title](QSqlDatabase &db) -> Result<void> {
         auto id = mediaId(db, key, location, title);
         if (!id)
             return std::unexpected(id.error());
@@ -204,6 +204,8 @@ QFuture<Result<void>> HistoryStore::recordOpened(const MediaKey &key, const QStr
         q.addBindValue(QDateTime::currentSecsSinceEpoch());
         return exec(q);
     });
+    done.then(this, [this](const Result<void> &) { Q_EMIT historyChanged(); });
+    return done;
 }
 
 QFuture<Result<void>> HistoryStore::saveMemory(const MediaKey &key, const PlaybackMemory &memory)
@@ -267,6 +269,43 @@ QFuture<Result<std::optional<QString>>> HistoryStore::lastOpened()
             return std::optional<QString>();
         return std::optional<QString>(location);
     });
+}
+
+QFuture<Result<QList<RecentMedia>>> HistoryStore::recent(int limit)
+{
+    return run<QList<RecentMedia>>([limit](QSqlDatabase &db) -> Result<QList<RecentMedia>> {
+        QSqlQuery q(db);
+        q.prepare(QStringLiteral("SELECT m.last_location, m.title, COALESCE(p.position, 0), COALESCE(p.duration, 0)"
+                                 " FROM media m"
+                                 " JOIN (SELECT media_id, MAX(id) AS last FROM history GROUP BY media_id) h"
+                                 "   ON h.media_id = m.id"
+                                 " LEFT JOIN playback_state p ON p.media_id = m.id"
+                                 " ORDER BY h.last DESC"));
+        if (auto r = exec(q); !r)
+            return std::unexpected(r.error());
+        QList<RecentMedia> out;
+        while (out.size() < limit && q.next()) {
+            RecentMedia item{q.value(0).toString(), q.value(1).toString(), q.value(2).toDouble(), q.value(3).toDouble()};
+            // Files that moved or were deleted are left out (checked here,
+            // on the database thread: the GUI thread never stats files).
+            if (item.location.isEmpty()
+                || (!item.location.contains(QLatin1String("://")) && !QFileInfo::exists(item.location)))
+                continue;
+            out << item;
+        }
+        return out;
+    });
+}
+
+QFuture<Result<void>> HistoryStore::clearHistory()
+{
+    auto done = run<void>([](QSqlDatabase &db) -> Result<void> {
+        QSqlQuery q(db);
+        q.prepare(QStringLiteral("DELETE FROM history"));
+        return exec(q);
+    });
+    done.then(this, [this](const Result<void> &) { Q_EMIT historyChanged(); });
+    return done;
 }
 
 QFuture<Result<int>> HistoryStore::schemaVersion()

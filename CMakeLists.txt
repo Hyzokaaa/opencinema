@@ -7,6 +7,10 @@ project(OpenLumiere
     VERSION 0.1.0
     DESCRIPTION "Desktop video player built on libmpv"
     LANGUAGES CXX)
+# The Dock's recent documents (src/platform) are an AppKit API.
+if(APPLE)
+    enable_language(OBJCXX)
+endif()
 
 # Pre-release label shown with the version ("-beta.1"); empty for a final
 # release. The release command keeps it and the tag in step.

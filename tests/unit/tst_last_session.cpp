@@ -61,6 +61,26 @@ private Q_SLOTS:
         QVERIFY(!m_opened.isValid());
     }
 
+    void continueWatchingPlaysEvenWhenTurnedOff()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("ep.mkv"));
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        HistoryStore history(QStringLiteral(":memory:"));
+        history.recordOpened(MediaKey{QStringLiteral("0123456789abcdef"), 1}, path, {});
+        SettingsStore settings;
+        QVERIFY(settings.set(settings::kReopenLast, false));
+        LastSession session(&history, &settings, &m_registry);
+        QSignalSpy done(&session, &LastSession::finished);
+        session.resume();
+        QVERIFY(done.wait());
+        QVERIFY(done.first().at(0).toBool());
+        const QVariantMap arg = m_opened.toMap();
+        QCOMPARE(arg.value(QStringLiteral("location")).toString(), path);
+        QVERIFY(!arg.value(QStringLiteral("paused")).toBool());
+    }
+
     void nothingWithAnEmptyHistory()
     {
         HistoryStore history(QStringLiteral(":memory:"));

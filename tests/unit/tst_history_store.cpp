@@ -7,6 +7,7 @@
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTemporaryDir>
+#include <QSignalSpy>
 #include <QTest>
 
 using namespace ol;
@@ -134,6 +135,43 @@ private Q_SLOTS:
         QCOMPARE(await(store.lastOpened()).value().value(), b);
         QVERIFY(QFile::remove(b));
         QVERIFY(!await(store.lastOpened()).value().has_value()); // gone: nothing, not a broken open
+    }
+
+    void recentListsEachFileOnceNewestFirst()
+    {
+        QTemporaryDir dir;
+        const QString a = dir.filePath(QStringLiteral("a.mkv"));
+        const QString b = dir.filePath(QStringLiteral("b.mkv"));
+        for (const QString &p : {a, b}) {
+            QFile f(p);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+        }
+        HistoryStore store(QStringLiteral(":memory:"));
+        QSignalSpy changed(&store, &HistoryStore::historyChanged);
+        QVERIFY(await(store.recent(8)).value().isEmpty());
+        QVERIFY(await(store.recordOpened(kEpisode, a, QStringLiteral("Episode 3"))));
+        QVERIFY(await(store.recordOpened(kOther, b, {})));
+        QVERIFY(await(store.recordOpened(kEpisode, a, QStringLiteral("Episode 3")))); // again: moves up, once
+        QVERIFY(await(store.saveMemory(kEpisode, sample())));
+        QTRY_COMPARE(changed.count(), 3);
+
+        auto list = await(store.recent(8)).value();
+        QCOMPARE(list.size(), 2);
+        QCOMPARE(list.at(0), (RecentMedia{a, QStringLiteral("Episode 3"), 754.5, 1432.0}));
+        QCOMPARE(list.at(1), (RecentMedia{b, QString(), 0.0, 0.0}));
+        QCOMPARE(await(store.recent(1)).value().size(), 1);
+
+        // Gone from disk: left out, the rest still listed.
+        QVERIFY(QFile::remove(a));
+        list = await(store.recent(8)).value();
+        QCOMPARE(list.size(), 1);
+        QCOMPARE(list.at(0).location, b);
+
+        // Clearing forgets the list but not where each file was left.
+        QVERIFY(await(store.clearHistory()));
+        QTRY_COMPARE(changed.count(), 4);
+        QVERIFY(await(store.recent(8)).value().isEmpty());
+        QCOMPARE(await(store.memory(kEpisode)).value()->position, 754.5);
     }
 
     void migratesFromVersion1()
