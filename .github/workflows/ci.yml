@@ -255,7 +255,10 @@ jobs:
           hdiutil attach dist/OpenLumiere-macos-arm64.dmg -mountpoint /Volumes/OpenLumiere -nobrowse
           env -u DYLD_LIBRARY_PATH -u QML2_IMPORT_PATH -u QT_PLUGIN_PATH \
             /Volumes/OpenLumiere/OpenLumiere.app/Contents/MacOS/OpenLumiere --self-test
-          hdiutil detach /Volumes/OpenLumiere
+          # The subtitle engine may still be closing and keep the volume
+          # busy for a moment: try again, then force it.
+          for i in 1 2 3 4 5; do hdiutil detach /Volumes/OpenLumiere && exit 0; sleep 3; done
+          hdiutil detach -force /Volumes/OpenLumiere
       - uses: actions/upload-artifact@v4
         with:
           name: openlumiere-macos-arm64-${{ github.sha }}
