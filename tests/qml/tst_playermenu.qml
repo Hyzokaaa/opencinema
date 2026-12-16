@@ -96,11 +96,11 @@ Item {
             fixture.watchedTwoFilms()
             tryVerify(() => testRecent.items.length === 2)
             recent = subMenu("Open recent")
-            compare(itemLabels(recent), ["Sintel (2010)", "Big Buck Bunny.mkv", "Clear the list"])
+            compare(itemLabels(recent), ["Northern Line (2024)", "Amber Tide.mkv", "Clear the list"])
             compare(recent.itemAt(0).shortcutText, "13:14")
             compare(recent.itemAt(1).shortcutText, "") // never left anywhere
             recent.itemAt(0).triggered()
-            tryVerify(() => testPlayer.title.length > 0 && testPlayer.title.indexOf("Sintel") >= 0)
+            tryVerify(() => testPlayer.title.length > 0 && testPlayer.title.indexOf("Northern Line") >= 0)
         }
 
         function test_zzRecentScreenshot() {

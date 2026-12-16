@@ -66,7 +66,7 @@ Item {
             compare(testPlaylist.currentIndex, 0)
             mouseDoubleClickSequence(third)
             tryCompare(testPlaylist, "currentIndex", 2)
-            compare(testPlayer.title, "Tears of Steel")
+            compare(testPlayer.title, "Salt and Ember")
         }
 
         function test_onlineSearchListsResultsAndUsesOne() {

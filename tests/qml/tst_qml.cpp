@@ -83,7 +83,7 @@ public:
         m_playback.registerInto(m_registry);
         m_shell.registerInto(m_registry);
         m_playlist.registerInto(m_registry);
-        for (const char *name : {"Big Buck Bunny.mkv", "Sintel.mkv", "Tears of Steel.mkv"}) {
+        for (const char *name : {"Amber Tide.mkv", "Northern Line.mkv", "Salt and Ember.mkv"}) {
             QFile f(QDir(m_folder.path()).absoluteFilePath(QString::fromLatin1(name)));
             f.open(QIODevice::WriteOnly);
         }
@@ -98,7 +98,7 @@ public:
         m_backend.setMuted(false);
         if (m_shell.panel() != ShellVm::Panel::None)
             m_registry.trigger(QStringLiteral("view.closePanel"));
-        m_backend.load(MediaSource{QDir(m_folder.path()).absoluteFilePath(QStringLiteral("Big Buck Bunny.mkv"))});
+        m_backend.load(MediaSource{QDir(m_folder.path()).absoluteFilePath(QStringLiteral("Amber Tide.mkv"))});
         m_backend.state()->setTracks({
             Track{TrackType::Video, 1, {}, {}, QStringLiteral("hevc"), true, false},
             Track{TrackType::Audio, 1, {}, QStringLiteral("jpn"), QStringLiteral("aac"), true, false},
@@ -120,19 +120,19 @@ public:
         m_releases.answer = QList<ReleaseInfo>{FakeReleaseFeed::withFiles(QStringLiteral("v0.1.0-beta.3"), true)};
         m_registry.trigger(QStringLiteral("updates.check"));
     }
-    // Two films were watched, Sintel last and left at 13:14.
+    // Two films were watched, Northern Line last and left at 13:14.
     Q_INVOKABLE void watchedTwoFilms()
     {
         const QDir folder(m_folder.path());
         const MediaKey one{QStringLiteral("0000000000000001"), 1};
         const MediaKey two{QStringLiteral("0000000000000002"), 2};
-        m_history.recordOpened(one, folder.absoluteFilePath(QStringLiteral("Big Buck Bunny.mkv")), {});
+        m_history.recordOpened(one, folder.absoluteFilePath(QStringLiteral("Amber Tide.mkv")), {});
         PlaybackMemory left;
         left.position = 794.0;
         left.duration = 1432.0;
         m_history.saveMemory(two, left);
-        m_history.recordOpened(two, folder.absoluteFilePath(QStringLiteral("Sintel.mkv")),
-                               QStringLiteral("Sintel (2010)"));
+        m_history.recordOpened(two, folder.absoluteFilePath(QStringLiteral("Northern Line.mkv")),
+                               QStringLiteral("Northern Line (2024)"));
     }
     Q_INVOKABLE void forgetRecent() { m_history.clearHistory(); }
     Q_INVOKABLE void advance(double seconds) { m_backend.advance(seconds); }
@@ -160,9 +160,9 @@ public:
         m_engine.emitStatus(QStringLiteral("animetosho_net"), ProviderState::Searching);
         m_engine.emitStatus(QStringLiteral("subdl"), ProviderState::Searching);
         SubtitleResult a = fakeResult(QStringLiteral("s1:1"), QStringLiteral("opensubtitlescom"), 100);
-        a.name = QStringLiteral("Tears.of.Steel.2012.1080p.BluRay");
+        a.name = QStringLiteral("Salt.and.Ember.2025.1080p.WEB");
         SubtitleResult b = fakeResult(QStringLiteral("s1:2"), QStringLiteral("animetosho_net"), 87);
-        b.name = QStringLiteral("Tears of Steel (2012) [720p]");
+        b.name = QStringLiteral("Salt and Ember (2025) [720p]");
         b.matchedBy = QStringLiteral("title");
         b.language = QStringLiteral("spa-MX");
         m_engine.emitResults({a, b});
