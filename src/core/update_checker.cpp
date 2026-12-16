@@ -5,11 +5,14 @@
 
 #include "action_registry.h"
 #include "i_release_feed.h"
+#include "i_update_installer.h"
 #include "osd.h"
 #include "player_state.h"
 #include "settings_store.h"
 
 #include <QFuture>
+#include <QPointer>
+#include <QUrl>
 #include <QLoggingCategory>
 
 Q_LOGGING_CATEGORY(lcUpdates, "ol.updates")
@@ -18,19 +21,22 @@ namespace ol {
 
 namespace {
 
-// Only pages of the project's own releases are ever opened.
+// Only pages and files of the project's own releases are ever opened or
+// downloaded.
 const QString kPagePrefix = QStringLiteral("https://github.com/Hyzokaaa/openlumiere/releases/");
+const QString kDownloadPrefix = QStringLiteral("https://github.com/Hyzokaaa/openlumiere/releases/download/");
 
 } // namespace
 
 UpdateChecker::UpdateChecker(IReleaseFeed *feed, SettingsStore *settings, Osd *osd, const PlayerState *state,
-                             const QString &currentVersion, QObject *parent)
+                             const QString &currentVersion, IUpdateInstaller *installer, QObject *parent)
     : QObject(parent)
     , m_feed(feed)
     , m_settings(settings)
     , m_osd(osd)
     , m_state(state)
     , m_current(AppVersion::parse(currentVersion))
+    , m_installer(installer)
 {
     if (!m_current)
         qCWarning(lcUpdates).noquote() << "cannot read the version" << currentVersion << "- update checks are off";
@@ -42,12 +48,12 @@ UpdateChecker::UpdateChecker(IReleaseFeed *feed, SettingsStore *settings, Osd *o
     });
     connect(m_settings, &SettingsStore::changed, this, [this](const QString &key) {
         if (key == settings::kCheckUpdates && !enabled())
-            setAvailable(std::nullopt, {});
+            setAvailable(std::nullopt);
         else if (key == settings::kCheckUpdates)
             check(false);
         else if (key == settings::kSkippedUpdate && m_available
                  && m_settings->stringValue(settings::kSkippedUpdate) == m_available->toString())
-            setAvailable(std::nullopt, {});
+            setAvailable(std::nullopt);
     });
     // A waiting prompt shows once the video pauses or ends.
     if (m_state) {
@@ -85,7 +91,8 @@ void UpdateChecker::start(int firstDelayMs)
     m_timer.start(firstDelayMs);
 }
 
-std::optional<UpdateChecker::Pick> UpdateChecker::newest(const QList<ReleaseInfo> &releases, const AppVersion &current)
+std::optional<UpdateChecker::Pick> UpdateChecker::newest(const QList<ReleaseInfo> &releases, const AppVersion &current,
+                                                         const QString &packageSuffix)
 {
     std::optional<Pick> best;
     for (const ReleaseInfo &r : releases) {
@@ -95,8 +102,17 @@ std::optional<UpdateChecker::Pick> UpdateChecker::newest(const QList<ReleaseInfo
         // A tag marked final but numbered as a pre-release counts as one.
         if (!v || (v->isPrerelease() && !current.isPrerelease()) || *v <= current)
             continue;
-        if (!best || *v > best->version)
-            best = Pick{*v, r.pageUrl};
+        if (best && *v <= best->version)
+            continue;
+        best = Pick{*v, r.pageUrl, {}, {}};
+        for (const ReleaseAsset &a : r.assets) {
+            if (!a.url.startsWith(kDownloadPrefix))
+                continue;
+            if (!packageSuffix.isEmpty() && a.name.endsWith(packageSuffix))
+                best->package = a.url;
+            else if (a.name == QLatin1String("SHA256SUMS"))
+                best->checksums = a.url;
+        }
     }
     return best;
 }
@@ -118,10 +134,10 @@ void UpdateChecker::check(bool manual)
         }
         if (!manual && !enabled())
             return; // turned off while checking
-        const auto pick = newest(*releases, *m_current);
+        const auto pick = newest(*releases, *m_current, packageSuffix());
         if (!pick) {
             qCInfo(lcUpdates) << "up to date";
-            setAvailable(std::nullopt, {});
+            setAvailable(std::nullopt);
             if (manual)
                 m_osd->show(tr("OpenLumière is up to date"));
             return;
@@ -129,10 +145,10 @@ void UpdateChecker::check(bool manual)
         const QString version = pick->version.toString();
         qCInfo(lcUpdates).noquote() << "available:" << version;
         if (!manual && m_settings->stringValue(settings::kSkippedUpdate) == version) {
-            setAvailable(std::nullopt, {});
+            setAvailable(std::nullopt);
             return;
         }
-        setAvailable(pick->version, pick->page);
+        setAvailable(pick);
         if (manual || m_announced != version) {
             m_announced = version;
             setPrompt(true, manual);
@@ -140,17 +156,60 @@ void UpdateChecker::check(bool manual)
     });
 }
 
-void UpdateChecker::setAvailable(std::optional<AppVersion> version, const QString &page)
+void UpdateChecker::setAvailable(std::optional<Pick> pick)
 {
-    if (version == m_available && page == m_page)
+    const std::optional<AppVersion> version = pick ? std::optional(pick->version) : std::nullopt;
+    if (version == m_available && (!pick || pick->page == m_page))
         return;
-    m_available = std::move(version);
-    m_page = page;
+    m_available = version;
+    m_page = pick ? pick->page : QString();
+    m_package = pick ? pick->package : QString();
+    m_checksums = pick ? pick->checksums : QString();
+    m_step = InstallStep::None;
+    m_progress = 0.0;
     if (!m_available) {
         m_promptWanted = false;
         m_promptForced = false;
     }
     Q_EMIT changed();
+}
+
+QString UpdateChecker::packageSuffix() const
+{
+    return m_installer ? m_installer->packageSuffix() : QString();
+}
+
+bool UpdateChecker::canInstall() const
+{
+    return m_available && !packageSuffix().isEmpty() && !m_package.isEmpty() && !m_checksums.isEmpty();
+}
+
+void UpdateChecker::install()
+{
+    if (!canInstall() || m_step == InstallStep::Downloading)
+        return;
+    m_step = InstallStep::Downloading;
+    m_progress = 0.0;
+    Q_EMIT changed();
+    QPointer<UpdateChecker> self(this);
+    const auto progress = [self](double value) {
+        if (self && self->m_step == InstallStep::Downloading && value != self->m_progress) {
+            self->m_progress = value;
+            Q_EMIT self->changed();
+        }
+    };
+    m_installer->install(QUrl(m_package), QUrl(m_checksums), progress)
+        .then(this, [this](const Result<void> &done) {
+            if (done) {
+                qCInfo(lcUpdates) << "installer started, quitting";
+                Q_EMIT quitRequested();
+                return;
+            }
+            qCWarning(lcUpdates).noquote() << "update failed:" << done.error().message;
+            m_step = InstallStep::Failed;
+            Q_EMIT changed();
+            m_osd->show(tr("The update could not be installed"));
+        });
 }
 
 Result<void> UpdateChecker::registerInto(ActionRegistry &registry)
@@ -172,6 +231,9 @@ Result<void> UpdateChecker::registerInto(ActionRegistry &registry)
              registry.add({QStringLiteral("updates.dismiss"), QStringLiteral(QT_TR_NOOP("Not now")),
                            [this](const QVariant &) { setPrompt(false); }, [this] { return promptVisible(); },
                            context}),
+             registry.add({QStringLiteral("updates.install"), QStringLiteral(QT_TR_NOOP("Update now")),
+                           [this](const QVariant &) { install(); },
+                           [this] { return canInstall() && m_step != InstallStep::Downloading; }, context}),
              registry.add({QStringLiteral("updates.skip"), QStringLiteral(QT_TR_NOOP("Skip this version")),
                            [this](const QVariant &) {
                                if (m_available)

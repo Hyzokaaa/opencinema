@@ -247,6 +247,38 @@ jobs:
           name: openlumiere-windows-x64-${{ github.sha }}
           path: OpenLumiere-windows-x64.zip
           retention-days: 14
+      # Setup program (per user, updates itself), built from the same files.
+      - name: Installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          $cmake = Get-Content CMakeLists.txt -Raw
+          $version = [regex]::Match($cmake, 'project\(OpenLumiere\s+VERSION\s+([0-9.]+)').Groups[1].Value
+          $suffix = [regex]::Match($cmake, 'OL_VERSION_SUFFIX "([^"]*)"').Groups[1].Value
+          if (-not $version) { throw "no version in CMakeLists.txt" }
+          & $iscc /Qp "/DAppVersion=$version$suffix" "/DDistDir=$PWD\dist\OpenLumiere" packaging\windows\installer.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-Item dist\OpenLumiere-windows-x64-setup.exe | ForEach-Object { "{0:N1} MB" -f ($_.Length / 1MB) }
+      - name: Installer test (install, self-test, uninstall)
+        shell: pwsh
+        run: |
+          $setup = Start-Process dist\OpenLumiere-windows-x64-setup.exe -Wait -PassThru `
+            -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
+          if ($setup.ExitCode -ne 0) { throw "setup exited with $($setup.ExitCode)" }
+          $app = "$env:LOCALAPPDATA\Programs\OpenLumiere"
+          if (-not (Test-Path "$app\installed-by-setup")) { throw "the self-update marker is missing" }
+          & "$app\openlumiere.exe" --self-test | Out-Host
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Start-Process "$app\unins000.exe" -Wait -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES'
+          # The uninstaller hands over to a copy of itself: wait for it.
+          for ($i = 0; $i -lt 60 -and (Test-Path "$app\openlumiere.exe"); $i++) { Start-Sleep 1 }
+          if (Test-Path "$app\openlumiere.exe") { throw "not uninstalled" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openlumiere-windows-setup-${{ github.sha }}
+          path: dist/OpenLumiere-windows-x64-setup.exe
+          retention-days: 14
 
   macos:
     runs-on: macos-latest

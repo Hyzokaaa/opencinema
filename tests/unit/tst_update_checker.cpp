@@ -3,6 +3,7 @@
 
 #include "action_registry.h"
 #include "fake_release_feed.h"
+#include "fake_update_installer.h"
 #include "osd.h"
 #include "player_state.h"
 #include "settings_store.h"
@@ -209,6 +210,76 @@ private Q_SLOTS:
         releases.append(FakeReleaseFeed::release(QStringLiteral("v0.3.0-beta.1")));
         QVERIFY(!UpdateChecker::newest(releases, *AppVersion::parse(u"0.1.0")));
         QCOMPARE(UpdateChecker::newest(releases, current)->version.toString(), QStringLiteral("0.3.0-beta.1"));
+    }
+
+    void installsWhereItCan()
+    {
+        FakeUpdateInstaller installer;
+        m_feed.answer = QList<ReleaseInfo>{FakeReleaseFeed::withFiles(QStringLiteral("v0.2.0-beta.1"), true)};
+        m_actions = std::make_unique<ActionRegistry>();
+        m_checker = std::make_unique<UpdateChecker>(&m_feed, m_settings.get(), &m_osd, &m_state,
+                                                    QStringLiteral("0.1.0-beta.1"), &installer);
+        QVERIFY(m_checker->registerInto(*m_actions));
+        QSignalSpy quit(m_checker.get(), &UpdateChecker::quitRequested);
+        m_checker->start(0);
+        QTRY_VERIFY(m_checker->canInstall());
+
+        QVERIFY(m_actions->trigger(QStringLiteral("updates.install")));
+        QCOMPARE(m_checker->installStep(), UpdateChecker::InstallStep::Downloading);
+        QVERIFY(!m_actions->info(QStringLiteral("updates.install"))->enabled); // once at a time
+        const QString base = QStringLiteral("https://github.com/Hyzokaaa/openlumiere/releases/download/v0.2.0-beta.1/");
+        QCOMPARE(installer.asked, (QList<QUrl>{QUrl(base + QStringLiteral("OpenLumiere-0.2.0-beta.1-windows-x64-setup.exe")),
+                                              QUrl(base + QStringLiteral("SHA256SUMS"))}));
+        installer.report(0.5);
+        QCOMPARE(m_checker->installProgress(), 0.5);
+
+        installer.finish({});
+        QTRY_COMPARE(quit.size(), 1);
+    }
+
+    void failedInstallLeavesTheDownloadPage()
+    {
+        FakeUpdateInstaller installer;
+        m_feed.answer = QList<ReleaseInfo>{FakeReleaseFeed::withFiles(QStringLiteral("v0.2.0-beta.1"), true)};
+        m_actions = std::make_unique<ActionRegistry>();
+        m_checker = std::make_unique<UpdateChecker>(&m_feed, m_settings.get(), &m_osd, &m_state,
+                                                    QStringLiteral("0.1.0-beta.1"), &installer);
+        QVERIFY(m_checker->registerInto(*m_actions));
+        QSignalSpy quit(m_checker.get(), &UpdateChecker::quitRequested);
+        m_checker->start(0);
+        QTRY_VERIFY(m_checker->canInstall());
+        QVERIFY(m_actions->trigger(QStringLiteral("updates.install")));
+        installer.finish(fail(Error::Code::InvalidArgument, QStringLiteral("checksum mismatch")));
+        QTRY_COMPARE(m_checker->installStep(), UpdateChecker::InstallStep::Failed);
+        QCOMPARE(quit.size(), 0);
+        QCOMPARE(m_messages.last(), QStringLiteral("The update could not be installed"));
+        QVERIFY(m_actions->info(QStringLiteral("updates.open"))->enabled); // by hand, then
+        QVERIFY(m_actions->info(QStringLiteral("updates.install"))->enabled); // or try again
+    }
+
+    void noInstallWithoutTheFiles()
+    {
+        // Portable copy or another system: nothing it can install.
+        FakeUpdateInstaller portable;
+        portable.suffix.clear();
+        m_feed.answer = QList<ReleaseInfo>{FakeReleaseFeed::withFiles(QStringLiteral("v0.2.0-beta.1"), true)};
+        m_actions = std::make_unique<ActionRegistry>();
+        m_checker = std::make_unique<UpdateChecker>(&m_feed, m_settings.get(), &m_osd, &m_state,
+                                                    QStringLiteral("0.1.0-beta.1"), &portable);
+        QVERIFY(m_checker->registerInto(*m_actions));
+        m_checker->start(0);
+        QTRY_VERIFY(!m_checker->availableVersion().isEmpty());
+        QVERIFY(!m_checker->canInstall());
+        QVERIFY(!m_actions->info(QStringLiteral("updates.install"))->enabled);
+
+        // A release without the installer, or with files from elsewhere.
+        ReleaseInfo odd = FakeReleaseFeed::release(QStringLiteral("v0.3.0-beta.1"), true);
+        odd.assets = {{QStringLiteral("OpenLumiere-0.3.0-beta.1-windows-x64-setup.exe"),
+                       QStringLiteral("https://example.com/OpenLumiere-0.3.0-beta.1-windows-x64-setup.exe")},
+                      {QStringLiteral("SHA256SUMS"), QStringLiteral("https://example.com/SHA256SUMS")}};
+        const auto pick = UpdateChecker::newest({odd}, *AppVersion::parse(u"0.1.0-beta.1"),
+                                                QStringLiteral("-windows-x64-setup.exe"));
+        QVERIFY(pick && pick->package.isEmpty() && pick->checksums.isEmpty());
     }
 
     void unreadableOwnVersionNeverChecks()

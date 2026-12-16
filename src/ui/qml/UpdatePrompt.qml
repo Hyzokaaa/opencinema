@@ -84,11 +84,34 @@ Rectangle {
                     font.weight: Font.DemiBold
                 }
                 Text {
+                    objectName: "updateText"
                     Layout.fillWidth: true
-                    text: qsTr("You have %1. See what is new and download it from its page.").arg(card.updates.currentVersion)
+                    text: card.updates.downloading
+                          ? qsTr("Downloading… %1 %").arg(Math.round(card.updates.progress * 100))
+                          : card.updates.failed
+                            ? qsTr("It could not be installed. You can try again or download it from its page.")
+                            : card.updates.installable
+                              ? qsTr("You have %1. OpenLumière will close, update and open again.").arg(card.updates.currentVersion)
+                              : qsTr("You have %1. See what is new and download it from its page.").arg(card.updates.currentVersion)
                     wrapMode: Text.Wrap
                     color: Theme.textMuted
                     font.pixelSize: Theme.fontSize
+                }
+                // While the new version downloads.
+                Rectangle {
+                    objectName: "updateProgress"
+                    visible: card.updates.downloading
+                    Layout.fillWidth: true
+                    Layout.topMargin: 6
+                    implicitHeight: 4
+                    radius: 2
+                    color: Theme.track
+                    Rectangle {
+                        width: parent.width * card.updates.progress
+                        height: parent.height
+                        radius: 2
+                        color: Theme.accent
+                    }
                 }
             }
         }
@@ -113,9 +136,18 @@ Rectangle {
             }
             CardButton {
                 objectName: "downloadButton"
-                primary: true
+                visible: !card.updates.installable || card.updates.failed
+                primary: !card.updates.installable
                 text: qsTr("Download")
                 onClicked: card.actions.trigger("updates.open")
+            }
+            CardButton {
+                objectName: "installButton"
+                visible: card.updates.installable
+                enabled: !card.updates.downloading
+                primary: true
+                text: card.updates.failed ? qsTr("Try again") : qsTr("Update now")
+                onClicked: card.actions.trigger("updates.install")
             }
         }
     }

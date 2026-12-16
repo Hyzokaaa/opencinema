@@ -10,7 +10,18 @@
 #include <QList>
 #include <QString>
 
+#include <optional>
+
 namespace ol {
+
+// A file published with a version.
+struct ReleaseAsset
+{
+    QString name; // "OpenLumiere-0.1.0-beta.4-windows-x64-setup.exe"
+    QString url;  // its download address
+
+    friend bool operator==(const ReleaseAsset &, const ReleaseAsset &) = default;
+};
 
 // One published version of OpenLumière.
 struct ReleaseInfo
@@ -19,6 +30,7 @@ struct ReleaseInfo
     QString pageUrl; // where to read about it and download it
     bool prerelease = false;
     bool draft = false;
+    QList<ReleaseAsset> assets;
 };
 
 // The list of published versions. Implemented over the network in
@@ -34,5 +46,9 @@ public:
 
 // Reads the answer of GitHub's "list releases" API.
 Result<QList<ReleaseInfo>> parseGitHubReleases(const QByteArray &json);
+
+// The SHA-256 (lowercase hex) that a SHA256SUMS file ("<hash>  <name>" per
+// line) gives for `fileName`, if any.
+std::optional<QByteArray> checksumFor(const QByteArray &sums, const QString &fileName);
 
 } // namespace ol

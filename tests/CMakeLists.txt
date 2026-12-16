@@ -8,6 +8,7 @@ qt_add_library(ol_test_fakes STATIC
     fakes/fake_power_inhibitor.h
     fakes/fake_release_feed.h
     fakes/fake_taskbar_recent.h
+    fakes/fake_update_installer.h
 )
 target_include_directories(ol_test_fakes PUBLIC fakes)
 target_link_libraries(ol_test_fakes PUBLIC ol_core)

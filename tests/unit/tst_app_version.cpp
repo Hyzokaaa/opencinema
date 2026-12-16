@@ -56,7 +56,9 @@ private Q_SLOTS:
         const QByteArray json =
             "[{\"tag_name\": \"v0.1.0-beta.2\","
             "  \"html_url\": \"https://github.com/Hyzokaaa/openlumiere/releases/tag/v0.1.0-beta.2\","
-            "  \"prerelease\": true, \"draft\": false, \"assets\": []},"
+            "  \"prerelease\": true, \"draft\": false, \"assets\": ["
+            "    {\"name\": \"SHA256SUMS\", \"browser_download_url\": \"https://github.com/d/SHA256SUMS\"},"
+            "    {\"name\": \"\", \"browser_download_url\": \"https://github.com/d/x\"}]},"
             " {\"tag_name\": \"\", \"html_url\": \"x\"},"
             " {\"tag_name\": \"v0.0.9\", \"html_url\": \"https://github.com/Hyzokaaa/openlumiere/releases/tag/v0.0.9\"}]";
         const auto releases = parseGitHubReleases(json);
@@ -65,8 +67,25 @@ private Q_SLOTS:
         QCOMPARE(releases->at(0).tag, QStringLiteral("v0.1.0-beta.2"));
         QVERIFY(releases->at(0).prerelease);
         QVERIFY(!releases->at(1).prerelease);
+        QCOMPARE(releases->at(0).assets,
+                 (QList<ReleaseAsset>{{QStringLiteral("SHA256SUMS"), QStringLiteral("https://github.com/d/SHA256SUMS")}}));
         QVERIFY(!parseGitHubReleases("{\"message\": \"rate limited\"}"));
         QVERIFY(!parseGitHubReleases("<html>"));
+    }
+
+    void readsChecksumLists()
+    {
+        const QByteArray sums =
+            "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae  OpenLumiere-1.0.0-windows-x64-setup.exe\n"
+            "FCDE2B2EDBA56BF408601FB721FE9B5C338D10EE429EA04FAE5511B68FBF8FB9 *OpenLumiere-1.0.0-windows-x64.zip\n"
+            "short  broken.txt\n";
+        QCOMPARE(checksumFor(sums, QStringLiteral("OpenLumiere-1.0.0-windows-x64-setup.exe")).value(),
+                 QByteArray("2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae"));
+        // Binary mode and upper case are read too.
+        QCOMPARE(checksumFor(sums, QStringLiteral("OpenLumiere-1.0.0-windows-x64.zip")).value(),
+                 QByteArray("fcde2b2edba56bf408601fb721fe9b5c338d10ee429ea04fae5511b68fbf8fb9"));
+        QVERIFY(!checksumFor(sums, QStringLiteral("broken.txt")));
+        QVERIFY(!checksumFor(sums, QStringLiteral("missing.exe")));
     }
 };
 

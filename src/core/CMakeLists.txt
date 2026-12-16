@@ -26,6 +26,7 @@ qt_add_library(ol_core STATIC
     app_version.h app_version.cpp
     i_release_feed.h release_feed.cpp
     i_taskbar_recent.h
+    i_update_installer.h
     recent_files.h recent_files.cpp
     launch_request.h launch_request.cpp
     update_checker.h update_checker.cpp

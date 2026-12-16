@@ -7,6 +7,7 @@
 #include "actions_vm.h"
 #include "fake_player_backend.h"
 #include "fake_release_feed.h"
+#include "fake_update_installer.h"
 #include "history_store.h"
 #include "recent_files.h"
 #include "recent_vm.h"
@@ -69,7 +70,7 @@ public:
         , m_subtitleService(&m_engine, &m_backend, &m_settings, &m_osd, QStringLiteral("/tmp/subs"))
         , m_subtitlesVm(&m_subtitleService)
         , m_settingsVm(&m_settings, SettingsSchema::standard(), qmDir())
-        , m_updates(&m_releases, &m_settings, &m_osd, m_backend.state(), QStringLiteral("0.1.0-beta.2"))
+        , m_updates(&m_releases, &m_settings, &m_osd, m_backend.state(), QStringLiteral("0.1.0-beta.2"), &m_installer)
         , m_updatesVm(&m_updates)
         , m_history(QStringLiteral(":memory:"))
         , m_recent(&m_history, nullptr)
@@ -111,10 +112,12 @@ public:
     Q_INVOKABLE void unload() { m_backend.stop(); }
     // What the app checks before turning the wheel into volume.
     Q_INVOKABLE bool popupOpen(QQuickItem *item) const { return item && hasOpenPopup(item->window()); }
-    // A newer version is published and found.
-    Q_INVOKABLE void announceUpdate()
+    // A newer version is published and found; `installable`: this copy came
+    // from the Windows setup, so it can update itself.
+    Q_INVOKABLE void announceUpdate(bool installable = false)
     {
-        m_releases.answer = QList<ReleaseInfo>{FakeReleaseFeed::release(QStringLiteral("v0.1.0-beta.3"), true)};
+        m_installer.suffix = installable ? QStringLiteral("-windows-x64-setup.exe") : QString();
+        m_releases.answer = QList<ReleaseInfo>{FakeReleaseFeed::withFiles(QStringLiteral("v0.1.0-beta.3"), true)};
         m_registry.trigger(QStringLiteral("updates.check"));
     }
     // Two films were watched, Sintel last and left at 13:14.
@@ -133,6 +136,17 @@ public:
     }
     Q_INVOKABLE void forgetRecent() { m_history.clearHistory(); }
     Q_INVOKABLE void advance(double seconds) { m_backend.advance(seconds); }
+    // The download of the new version gets to `part` (0..1).
+    Q_INVOKABLE void updateDownload(double part) { m_installer.report(part); }
+    // Ends a pending update and forgets the announced version.
+    Q_INVOKABLE void forgetUpdate()
+    {
+        if (m_installer.promise && !m_installer.promise->future().isFinished())
+            m_installer.finish(fail(Error::Code::Unknown, QStringLiteral("test ended")));
+        QCoreApplication::processEvents();
+        (void)m_settings.set(settings::kCheckUpdates, false);
+        (void)m_settings.set(settings::kCheckUpdates, true);
+    }
     // A film of real length, part watched (website screenshots).
     Q_INVOKABLE void showFilmTime(double position, double duration)
     {
@@ -204,6 +218,7 @@ private:
     SubtitlesVm m_subtitlesVm;
     SettingsVm m_settingsVm;
     FakeReleaseFeed m_releases;
+    FakeUpdateInstaller m_installer;
     UpdateChecker m_updates;
     UpdatesVm m_updatesVm;
     HistoryStore m_history;

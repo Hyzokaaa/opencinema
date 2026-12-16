@@ -65,6 +65,25 @@ Item {
             compare(testUpdates.version, "")
         }
 
+        function test_updatesItselfWhereItCan() {
+            fixture.announceUpdate(true)
+            tryVerify(() => card.visible)
+            verify(child("installButton").visible)
+            verify(!child("downloadButton").visible)
+            compare(child("updateText").text, "You have 0.1.0-beta.2. OpenLumière will close, update and open again.")
+            mouseClick(child("installButton"))
+            tryCompare(child("updateText"), "text", "Downloading… 0 %")
+            fixture.updateDownload(0.4)
+            tryCompare(child("updateText"), "text", "Downloading… 40 %")
+            verify(child("updateProgress").visible)
+            verify(!child("installButton").enabled)
+            if (fixture.shotsDir.length > 0) {
+                waitForRendering(card)
+                grabImage(root).save(fixture.shotsDir + "/update-prompt-downloading.png")
+            }
+            fixture.forgetUpdate()
+        }
+
         function test_zzScreenshot() {
             if (fixture.shotsDir.length === 0)
                 skip("OL_QML_SHOTS not set")

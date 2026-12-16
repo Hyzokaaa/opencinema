@@ -29,4 +29,24 @@ bool UpdatesVm::promptVisible() const
     return m_checker->promptVisible();
 }
 
+bool UpdatesVm::installable() const
+{
+    return m_checker->canInstall();
+}
+
+bool UpdatesVm::downloading() const
+{
+    return m_checker->installStep() == UpdateChecker::InstallStep::Downloading;
+}
+
+double UpdatesVm::progress() const
+{
+    return m_checker->installProgress();
+}
+
+bool UpdatesVm::failed() const
+{
+    return m_checker->installStep() == UpdateChecker::InstallStep::Failed;
+}
+
 } // namespace ol

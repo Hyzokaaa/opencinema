@@ -40,6 +40,7 @@
 #include "single_window.h"
 #include "sleep_guard.h"
 #include "taskbar_recent.h"
+#include "update_installer.h"
 #include "update_checker.h"
 #include "updates_vm.h"
 
@@ -241,10 +242,14 @@ int main(int argc, char **argv)
     // No sleep and no screen blanking while something plays.
     const auto powerInhibitor = ol::createPowerInhibitor(QStringLiteral("Playing a video"));
     ol::SleepGuard sleepGuard(engineBackend->state(), powerInhibitor.get());
-    // Says when a newer version is out; never installs anything.
+    // Says when a newer version is out; the Windows setup copy can also
+    // update itself, the rest download it from its page.
     const auto releaseFeed = ol::createReleaseFeed();
+    const auto updateInstaller = ol::createUpdateInstaller();
     ol::UpdateChecker updates(releaseFeed.get(), &settings, &osd, engineBackend->state(),
-                             QCoreApplication::applicationVersion());
+                             QCoreApplication::applicationVersion(), updateInstaller.get());
+    QObject::connect(&updates, &ol::UpdateChecker::quitRequested, app.get(), &QCoreApplication::quit,
+                     Qt::QueuedConnection);
     QObject::connect(&updates, &ol::UpdateChecker::openPageRequested, app.get(),
                      [](const QString &url) { QDesktopServices::openUrl(QUrl(url)); });
     // "Open recent" and the taskbar's list.

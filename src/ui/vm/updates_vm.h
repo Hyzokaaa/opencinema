@@ -22,6 +22,11 @@ class UpdatesVm : public QObject
     Q_PROPERTY(QString version READ version NOTIFY changed)
     Q_PROPERTY(QString currentVersion READ currentVersion CONSTANT)
     Q_PROPERTY(bool promptVisible READ promptVisible NOTIFY changed)
+    // It can update itself (Windows setup): "Update now" instead of "Download".
+    Q_PROPERTY(bool installable READ installable NOTIFY changed)
+    Q_PROPERTY(bool downloading READ downloading NOTIFY changed)
+    Q_PROPERTY(double progress READ progress NOTIFY changed) // 0..1
+    Q_PROPERTY(bool failed READ failed NOTIFY changed)
 
 public:
     explicit UpdatesVm(const UpdateChecker *checker, QObject *parent = nullptr);
@@ -30,6 +35,10 @@ public:
     QString version() const;
     QString currentVersion() const;
     bool promptVisible() const;
+    bool installable() const;
+    bool downloading() const;
+    double progress() const;
+    bool failed() const;
 
 Q_SIGNALS:
     void changed();

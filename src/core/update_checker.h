@@ -17,12 +17,15 @@ namespace ol {
 
 class ActionRegistry;
 class IReleaseFeed;
+class IUpdateInstaller;
 class Osd;
 class PlayerState;
 class SettingsStore;
 
-// Tells when a newer OpenLumière is out; it never downloads or installs
-// anything. Checks a little after start and once a day while open, unless
+// Tells when a newer OpenLumière is out. Where the app was installed with
+// the Windows installer it can also update itself ("updates.install":
+// download, check, run the installer, quit); elsewhere the user downloads
+// the new version from its page. Checks a little after start and once a day while open, unless
 // turned off in Options. Someone on a pre-release hears of pre-releases
 // too; someone on a final release only of final releases.
 //
@@ -38,9 +41,12 @@ public:
     static constexpr int kStartDelayMs = 5000;
     static constexpr int kIntervalMs = 24 * 60 * 60 * 1000;
 
-    // `state` may be null (then nothing counts as playing).
+    enum class InstallStep { None, Downloading, Failed };
+
+    // `state` may be null (then nothing counts as playing); `installer` too
+    // (then it only ever points to the release page).
     UpdateChecker(IReleaseFeed *feed, SettingsStore *settings, Osd *osd, const PlayerState *state,
-                  const QString &currentVersion, QObject *parent = nullptr);
+                  const QString &currentVersion, IUpdateInstaller *installer = nullptr, QObject *parent = nullptr);
 
     // Schedules the automatic checks (when the setting allows them).
     void start(int firstDelayMs = kStartDelayMs);
@@ -51,9 +57,13 @@ public:
     QString currentVersion() const { return m_current ? m_current->toString() : QString(); }
     // The announcement prompt is up.
     bool promptVisible() const;
+    // The new version can be installed from here ("updates.install").
+    bool canInstall() const;
+    InstallStep installStep() const { return m_step; }
+    double installProgress() const { return m_progress; } // 0..1 while downloading
 
-    // "updates.check", "updates.show", "updates.open", "updates.dismiss"
-    // and "updates.skip".
+    // "updates.check", "updates.show", "updates.open", "updates.dismiss",
+    // "updates.skip" and "updates.install".
     Result<void> registerInto(ActionRegistry &registry);
 
     // The newest release worth announcing to someone on `current`.
@@ -61,17 +71,24 @@ public:
     {
         AppVersion version;
         QString page;
+        QString package;   // the file `packageSuffix` names, if published
+        QString checksums; // the release's SHA256SUMS, if published
     };
-    static std::optional<Pick> newest(const QList<ReleaseInfo> &releases, const AppVersion &current);
+    static std::optional<Pick> newest(const QList<ReleaseInfo> &releases, const AppVersion &current,
+                                      const QString &packageSuffix = {});
 
 Q_SIGNALS:
     void changed();
     // The UI opens it in the browser.
     void openPageRequested(const QString &url);
+    // The installer is running: the app quits so it can replace it.
+    void quitRequested();
 
 private:
     void check(bool manual);
-    void setAvailable(std::optional<AppVersion> version, const QString &page);
+    void setAvailable(std::optional<Pick> pick);
+    void install();
+    QString packageSuffix() const;
     bool enabled() const;
     void setPrompt(bool wanted, bool forced = false);
 
@@ -80,8 +97,13 @@ private:
     Osd *m_osd;
     const PlayerState *m_state;
     std::optional<AppVersion> m_current;
+    IUpdateInstaller *m_installer;
     std::optional<AppVersion> m_available;
     QString m_page;
+    QString m_package;
+    QString m_checksums;
+    InstallStep m_step = InstallStep::None;
+    double m_progress = 0.0;
     QString m_announced; // shown on screen once per version and run
     bool m_checking = false;
     bool m_promptWanted = false;

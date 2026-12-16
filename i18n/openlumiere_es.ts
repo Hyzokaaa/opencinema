@@ -631,6 +631,10 @@
       <translation>OpenLumière está al día</translation>
     </message>
     <message>
+      <source>The update could not be installed</source>
+      <translation>No se pudo instalar la actualización</translation>
+    </message>
+    <message>
       <source>Check for updates</source>
       <translation>Buscar actualizaciones</translation>
     </message>
@@ -645,6 +649,10 @@
     <message>
       <source>Not now</source>
       <translation>Ahora no</translation>
+    </message>
+    <message>
+      <source>Update now</source>
+      <translation>Actualizar ahora</translation>
     </message>
     <message>
       <source>Skip this version</source>
@@ -1012,6 +1020,18 @@
       <translation>OpenLumière %1 disponible</translation>
     </message>
     <message>
+      <source>Downloading… %1 %</source>
+      <translation>Descargando… %1 %</translation>
+    </message>
+    <message>
+      <source>It could not be installed. You can try again or download it from its page.</source>
+      <translation>No se pudo instalar. Puedes volver a intentarlo o descargarla desde su página.</translation>
+    </message>
+    <message>
+      <source>You have %1. OpenLumière will close, update and open again.</source>
+      <translation>Tienes la %1. OpenLumière se cerrará, se actualizará y volverá a abrirse.</translation>
+    </message>
+    <message>
       <source>You have %1. See what is new and download it from its page.</source>
       <translation>Tienes la %1. Mira las novedades y descárgala desde su página.</translation>
     </message>
@@ -1026,6 +1046,14 @@
     <message>
       <source>Download</source>
       <translation>Descargar</translation>
+    </message>
+    <message>
+      <source>Try again</source>
+      <translation>Reintentar</translation>
+    </message>
+    <message>
+      <source>Update now</source>
+      <translation>Actualizar ahora</translation>
     </message>
   </context>
 </TS>
