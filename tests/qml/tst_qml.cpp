@@ -8,6 +8,7 @@
 #include "fake_player_backend.h"
 #include "fake_release_feed.h"
 #include "fake_subtitle_engine.h"
+#include "open_popups.h"
 #include "folder_playlist.h"
 #include "keymap.h"
 #include "osd.h"
@@ -27,6 +28,7 @@
 #include <QDir>
 #include <QFile>
 #include <QQmlContext>
+#include <QQuickItem>
 #include <QTemporaryDir>
 #include <QTranslator>
 #include <QQmlEngine>
@@ -99,6 +101,8 @@ public:
     }
 
     Q_INVOKABLE void unload() { m_backend.stop(); }
+    // What the app checks before turning the wheel into volume.
+    Q_INVOKABLE bool popupOpen(QQuickItem *item) const { return item && hasOpenPopup(item->window()); }
     // A newer version is published and found.
     Q_INVOKABLE void announceUpdate()
     {

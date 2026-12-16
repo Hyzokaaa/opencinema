@@ -46,6 +46,22 @@ Item {
             tryCompare(list, "count", 3)
         }
 
+        function test_wheelStaysInOpenPopups() {
+            // The dialog is open: the wheel scrolls it, not the volume.
+            verify(fixture.popupOpen(root))
+            dialog.category = "subtitles"
+            const combo = findChild(dialog.contentItem, "choiceList")
+            tryVerify(() => combo && combo.visible)
+            combo.popup.open()
+            tryVerify(() => combo.popup.opened)
+            verify(fixture.popupOpen(root))
+            combo.popup.close()
+            dialog.close()
+            tryVerify(() => !dialog.visible && !combo.popup.visible)
+            tryVerify(() => !fixture.popupOpen(root))
+            dialog.category = "interface"
+        }
+
         function test_longListsAreADropDown() {
             dialog.category = "subtitles"
             const combo = findChild(dialog.contentItem, "choiceList")

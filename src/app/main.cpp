@@ -14,6 +14,7 @@
 #include "input_controller.h"
 #include "keymap.h"
 #include "logging.h"
+#include "open_popups.h"
 #include "media_identifier.h"
 #include "mpv_backend.h"
 #include "osd.h"
@@ -42,6 +43,7 @@
 #include <QDesktopServices>
 #include <QDir>
 #include <QFileInfo>
+#include <QPointer>
 #include <QProcess>
 #include <QStandardPaths>
 #include <QTranslator>
@@ -308,10 +310,14 @@ int main(int argc, char **argv)
             return type == QEvent::MouseButtonPress ? onVideo : (onVideo && !onBar);
         });
     }
-    // The side panel scrolls with the wheel; elsewhere the wheel is volume.
-    if (auto *panel = window->findChild<QQuickItem *>(QStringLiteral("sidePanel"))) {
-        input.setWheelPassThrough([panel](QPointF pos) {
-            return panel->isVisible() && panel->contains(panel->mapFromScene(pos));
+    // Open menus and dialogs, and the side panel, scroll with the wheel;
+    // elsewhere the wheel is volume.
+    {
+        QPointer<QQuickItem> panel = window->findChild<QQuickItem *>(QStringLiteral("sidePanel"));
+        input.setWheelPassThrough([window = qobject_cast<QQuickWindow *>(window), panel](QPointF pos) {
+            if (ol::hasOpenPopup(window))
+                return true;
+            return panel && panel->isVisible() && panel->contains(panel->mapFromScene(pos));
         });
     }
 

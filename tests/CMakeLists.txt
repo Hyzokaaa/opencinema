@@ -56,7 +56,8 @@ set_tests_properties(tst_media_suite PROPERTIES TIMEOUT 600)
 
 # QML components over the real view-models and the fake backend. Offscreen,
 # no display needed.
-qt_add_executable(tst_qml qml/tst_qml.cpp)
+qt_add_executable(tst_qml qml/tst_qml.cpp ${PROJECT_SOURCE_DIR}/src/app/open_popups.cpp)
+target_include_directories(tst_qml PRIVATE ${PROJECT_SOURCE_DIR}/src/app)
 target_link_libraries(tst_qml PRIVATE
     Qt6::QuickTest Qt6::Qml Qt6::Quick
     ol_test_fakes

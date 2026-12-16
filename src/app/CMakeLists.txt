@@ -9,6 +9,7 @@ qt_add_executable(openlumiere
     engine_locator.h engine_locator.cpp
     file_open_filter.h file_open_filter.cpp
     stay_on_top.h stay_on_top.cpp
+    open_popups.h open_popups.cpp
     self_test.h self_test.cpp
 )
 
