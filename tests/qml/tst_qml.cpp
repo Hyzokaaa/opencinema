@@ -56,6 +56,7 @@ class Fixture : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QString shotsDir READ shotsDir CONSTANT)
+    Q_PROPERTY(QString landingFrame READ landingFrame CONSTANT)
 
 public:
     Fixture()
@@ -81,7 +82,7 @@ public:
         m_playback.registerInto(m_registry);
         m_shell.registerInto(m_registry);
         m_playlist.registerInto(m_registry);
-        for (const char *name : {"Heavenly Delusion 01.mkv", "Heavenly Delusion 02.mkv", "Heavenly Delusion 03.mkv"}) {
+        for (const char *name : {"Big Buck Bunny.mkv", "Sintel.mkv", "Tears of Steel.mkv"}) {
             QFile f(QDir(m_folder.path()).absoluteFilePath(QString::fromLatin1(name)));
             f.open(QIODevice::WriteOnly);
         }
@@ -96,7 +97,7 @@ public:
         m_backend.setMuted(false);
         if (m_shell.panel() != ShellVm::Panel::None)
             m_registry.trigger(QStringLiteral("view.closePanel"));
-        m_backend.load(MediaSource{QDir(m_folder.path()).absoluteFilePath(QStringLiteral("Heavenly Delusion 01.mkv"))});
+        m_backend.load(MediaSource{QDir(m_folder.path()).absoluteFilePath(QStringLiteral("Big Buck Bunny.mkv"))});
         m_backend.state()->setTracks({
             Track{TrackType::Video, 1, {}, {}, QStringLiteral("hevc"), true, false},
             Track{TrackType::Audio, 1, {}, QStringLiteral("jpn"), QStringLiteral("aac"), true, false},
@@ -116,22 +117,28 @@ public:
         m_releases.answer = QList<ReleaseInfo>{FakeReleaseFeed::release(QStringLiteral("v0.1.0-beta.3"), true)};
         m_registry.trigger(QStringLiteral("updates.check"));
     }
-    // Episodes 1 and 2 were watched, 2 last and left at 13:14.
-    Q_INVOKABLE void watchedTwoEpisodes()
+    // Two films were watched, Sintel last and left at 13:14.
+    Q_INVOKABLE void watchedTwoFilms()
     {
         const QDir folder(m_folder.path());
         const MediaKey one{QStringLiteral("0000000000000001"), 1};
         const MediaKey two{QStringLiteral("0000000000000002"), 2};
-        m_history.recordOpened(one, folder.absoluteFilePath(QStringLiteral("Heavenly Delusion 01.mkv")), {});
+        m_history.recordOpened(one, folder.absoluteFilePath(QStringLiteral("Big Buck Bunny.mkv")), {});
         PlaybackMemory left;
         left.position = 794.0;
         left.duration = 1432.0;
         m_history.saveMemory(two, left);
-        m_history.recordOpened(two, folder.absoluteFilePath(QStringLiteral("Heavenly Delusion 02.mkv")),
-                               QStringLiteral("Heavenly Delusion – Episode 2"));
+        m_history.recordOpened(two, folder.absoluteFilePath(QStringLiteral("Sintel.mkv")),
+                               QStringLiteral("Sintel (2010)"));
     }
     Q_INVOKABLE void forgetRecent() { m_history.clearHistory(); }
     Q_INVOKABLE void advance(double seconds) { m_backend.advance(seconds); }
+    // A film of real length, part watched (website screenshots).
+    Q_INVOKABLE void showFilmTime(double position, double duration)
+    {
+        m_backend.state()->setDuration(duration);
+        m_backend.state()->setPosition(position);
+    }
     // Fake online search: two providers, one slow, results as in a real search.
     Q_INVOKABLE void reportSearch()
     {
@@ -139,9 +146,9 @@ public:
         m_engine.emitStatus(QStringLiteral("animetosho_net"), ProviderState::Searching);
         m_engine.emitStatus(QStringLiteral("subdl"), ProviderState::Searching);
         SubtitleResult a = fakeResult(QStringLiteral("s1:1"), QStringLiteral("opensubtitlescom"), 100);
-        a.name = QStringLiteral("Tengoku.Daimakyou.S01E01.1080p.WEB");
+        a.name = QStringLiteral("Tears.of.Steel.2012.1080p.BluRay");
         SubtitleResult b = fakeResult(QStringLiteral("s1:2"), QStringLiteral("animetosho_net"), 87);
-        b.name = QStringLiteral("[Erai-raws] Tengoku Daimakyou - 01 [720p]");
+        b.name = QStringLiteral("Tears of Steel (2012) [720p]");
         b.matchedBy = QStringLiteral("title");
         b.language = QStringLiteral("spa-MX");
         m_engine.emitResults({a, b});
@@ -158,6 +165,13 @@ public:
 
     // Set OL_QML_SHOTS=<dir> to save component screenshots there.
     QString shotsDir() const { return qEnvironmentVariable("OL_QML_SHOTS"); }
+    // OL_LANDING_FRAME=<image>: a still of a free film for the website's
+    // screenshots (tst_landing.qml).
+    QString landingFrame() const
+    {
+        const QString path = qEnvironmentVariable("OL_LANDING_FRAME");
+        return path.isEmpty() ? QString() : QUrl::fromLocalFile(path).toString();
+    }
 
     void expose(QQmlContext *context)
     {

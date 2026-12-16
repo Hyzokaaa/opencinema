@@ -97,7 +97,7 @@ jobs:
             --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo \
             --repo-url="$FLATPAK_REPO_URL/repo/" --gpg-keys=packaging/linux/flatpak/openlumiere-repo.gpg
           du -h OpenLumiere-linux-x86_64.flatpak
-      # Releases (and by hand): the signed repository and its install page,
+      # Releases (and by hand): the signed repository and the website,
       # deployed to GitHub Pages by the "pages" job.
       - name: Flatpak repository
         if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
@@ -122,10 +122,12 @@ jobs:
           mkdir site
           mv repo site/repo
           key64=$(base64 -w0 packaging/linux/flatpak/openlumiere-repo.gpg)
+          # The website (website/) next to the repository.
           for f in openlumiere.flatpakref openlumiere.flatpakrepo; do
-            sed -e "s|@URL@|$FLATPAK_REPO_URL|g" -e "s|@GPGKEY@|$key64|" packaging/linux/flatpak/site/$f.in > site/$f
+            sed -e "s|@URL@|$FLATPAK_REPO_URL|g" -e "s|@GPGKEY@|$key64|" website/$f.in > site/$f
           done
-          sed "s|@URL@|$FLATPAK_REPO_URL|g" packaging/linux/flatpak/site/index.html > site/index.html
+          sed "s|@URL@|$FLATPAK_REPO_URL|g" website/index.html > site/index.html
+          cp -r website/img website/fonts site/
           cp packaging/icons/io.github.hyzokaaa.OpenLumiere.svg site/icon.svg
           du -sh site
       - if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'

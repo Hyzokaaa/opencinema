@@ -66,7 +66,7 @@ Item {
             compare(testPlaylist.currentIndex, 0)
             mouseDoubleClickSequence(third)
             tryCompare(testPlaylist, "currentIndex", 2)
-            compare(testPlayer.title, "Heavenly Delusion 03")
+            compare(testPlayer.title, "Tears of Steel")
         }
 
         function test_onlineSearchListsResultsAndUsesOne() {

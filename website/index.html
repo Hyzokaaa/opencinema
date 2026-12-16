@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 The OpenLumiere Authors -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenLumière</title>
+<meta name="description" content="Reproductor de vídeo gratuito y de código abierto que busca los subtítulos y los sincroniza con el audio automáticamente.">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="fonts/big-shoulders-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Big Shoulders Display"; src: url(fonts/big-shoulders-display.woff2) format("woff2");
+               font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Atkinson Hyperlegible Next"; src: url(fonts/atkinson-hyperlegible-next.woff2) format("woff2");
+               font-weight: 200 800; font-display: swap; }
+
+  :root {
+    --room: #191c23;
+    --raised: #20242c;
+    --rule: #2c313b;
+    --light: #f3efe6;
+    --dim: #9aa0ab;
+    --sync: #2dd4bf;
+    --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+    --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+    --mono: ui-monospace, "DejaVu Sans Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--room); }
+  body { margin: 0; color: var(--light); font: 18px/1.55 var(--text); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; height: auto; }
+  :focus-visible { outline: 2px solid var(--sync); outline-offset: 3px; }
+  .page { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+  [data-lang="en"] .es, [data-lang="es"] .en { display: none !important; }
+
+  header { display: flex; align-items: center; justify-content: space-between; padding: 24px 0; }
+  .name { display: flex; align-items: center; gap: 10px; font: 800 26px/1 var(--display); text-decoration: none; }
+  .name img { width: 24px; height: 24px; }
+  .lang { font: inherit; font-size: 15px; color: var(--dim); background: none; border: 0; padding: 0; cursor: pointer; }
+  .lang:hover { color: var(--light); }
+
+  /* The player itself is the hero, lit from behind in its own teal. */
+  .hero { text-align: center; padding: 56px 0 120px; }
+  .hero h1 { font: 800 clamp(44px, 7vw, 84px)/0.98 var(--display); margin: 0 auto 20px; max-width: 16ch; }
+  .hero p { margin: 0 auto 32px; color: var(--dim); font-size: 20px; max-width: 46ch; }
+  .actions { display: flex; gap: 12px; align-items: center; justify-content: center; }
+  .actions .dl { min-width: 150px; justify-content: center; }
+  .other { color: var(--dim); text-underline-offset: 4px; }
+  .other:hover { color: var(--light); }
+  .hero small { display: block; min-height: 1.5em; margin-top: 14px; color: var(--dim); font-size: 14px; }
+  .window { position: relative; margin: 48px auto 0; max-width: 1040px; }
+  .window::before { content: ""; position: absolute; inset: 8% -6% -10%; z-index: -1;
+                    background: radial-gradient(closest-side, rgba(45, 212, 191, 0.22), transparent); filter: blur(30px); }
+  .window img { border-radius: 10px; box-shadow: 0 0 0 1px #343a46, 0 40px 90px rgba(0, 0, 0, 0.55); }
+  .button { display: inline-block; flex: none; background: var(--light); color: var(--room); text-decoration: none;
+            font: 800 22px/1 var(--display); letter-spacing: 0.02em; padding: 15px 26px 13px; border-radius: 6px; }
+  .button:hover { background: #fff; }
+
+  h2 { font: 800 clamp(34px, 5vw, 52px)/1 var(--display); margin: 0 0 32px; }
+  section { padding-bottom: 120px; }
+
+  .perks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; margin: 0; }
+  .perks div { padding: 20px 0; border-top: 1px solid var(--rule); }
+  .perks dt { font: 800 28px/1.1 var(--display); }
+  .perks dd { margin: 6px 0 0; color: var(--dim); max-width: 42ch; }
+
+  .subs { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 48px; align-items: center; }
+  .subs p { color: var(--dim); max-width: 40ch; margin: 0; }
+  .frame { border-radius: 3px; overflow: hidden; background: #000; box-shadow: 0 0 0 1px var(--rule); }
+
+  /* Downloads, PotPlayer style: the name and a stack of plain outlined
+     buttons, what each needs underneath. */
+  .downloads { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; align-items: start; }
+  .downloads h2 { margin: 0; }
+  .downloads .lead { color: var(--dim); margin: 16px 0 0; max-width: 34ch; }
+  .stack { display: grid; gap: 12px; width: 340px; }
+  .dl { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 14px 18px;
+        border: 1px solid #4a515e; border-radius: 6px; text-decoration: none; color: var(--light); }
+  .dl:hover { border-color: var(--light); }
+  .dl b { font: 800 24px/1 var(--display); }
+  .dl span { color: var(--dim); font-size: 15px; }
+  .needs { margin: 6px 0 0; color: var(--dim); font-size: 14px; }
+  .terminal { margin-top: 28px; max-width: 46ch; }
+  .needs code { font: 12px/1.5 var(--mono); color: var(--light); word-break: break-all; }
+
+  footer { padding: 0 0 56px; color: var(--dim); font-size: 14px; }
+  footer a { color: var(--dim); }
+
+  @media (max-width: 760px) {
+    .actions { flex-wrap: wrap; }
+    .subs, .perks { grid-template-columns: minmax(0, 1fr); }
+    .downloads { grid-template-columns: minmax(0, 1fr); }
+    .stack { width: 100%; }
+  }
+</style>
+</head>
+<body data-lang="es">
+<div class="page">
+  <header>
+    <a class="name" href="#"><img src="icon.svg" alt="">OpenLumière</a>
+    <button class="lang" id="langButton" type="button">English</button>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>
+        <span class="es">Reproductor de vídeo con subtítulos sincronizados</span>
+        <span class="en">The video player with synced subtitles</span>
+      </h1>
+      <p>
+        <span class="es">Reproduce tus vídeos y, si no tienen subtítulos, los busca y los ajusta al audio automáticamente. Gratuito y de código abierto.</span>
+        <span class="en">It plays your videos and, when they have no subtitles, finds them and aligns them to the audio automatically. Free and open source.</span>
+      </p>
+      <div class="actions">
+        <a class="dl" href="openlumiere.flatpakref"><b>Linux</b></a>
+        <a class="dl" data-asset="windows-x64.zip" href="https://github.com/Hyzokaaa/openlumiere/releases"><b>Windows</b></a>
+        <a class="dl" data-asset="macos-arm64.dmg" href="https://github.com/Hyzokaaa/openlumiere/releases"><b>macOS</b></a>
+      </div>
+      <small id="version"></small>
+      <div class="window"><img id="heroShot" alt="" width="1280" height="720"></div>
+    </div>
+
+    <section>
+      <dl class="perks">
+        <div>
+          <dt class="es">Ligero</dt><dt class="en">Lightweight</dt>
+          <dd class="es">Basado en mpv. Arranca en un instante y consume pocos recursos.</dd>
+          <dd class="en">Built on mpv. Starts instantly and uses few resources.</dd>
+        </div>
+        <div>
+          <dt class="es">Formatos</dt><dt class="en">Formats</dt>
+          <dd class="es">MKV, MP4, AVI, WebM y la mayoría de códecs, con decodificación por hardware.</dd>
+          <dd class="en">MKV, MP4, AVI, WebM and most codecs, with hardware decoding.</dd>
+        </div>
+        <div>
+          <dt class="es">Reanudación</dt><dt class="en">Resume</dt>
+          <dd class="es">Retoma cada vídeo en el punto exacto, con la pista de audio y los subtítulos que tenías.</dd>
+          <dd class="en">Resumes each video at the exact point, with the audio track and subtitles you had.</dd>
+        </div>
+        <div>
+          <dt class="es">Privacidad</dt><dt class="en">Privacy</dt>
+          <dd class="es">Sin anuncios, sin cuentas y sin telemetría. Código abierto bajo GPL-3.0.</dd>
+          <dd class="en">No ads, no accounts, no telemetry. Open source under GPL-3.0.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="subs">
+      <div>
+        <h2><span class="es">Subtítulos sincronizados automáticamente</span><span class="en">Subtitles, synced automatically</span></h2>
+        <p class="es">Consulta varias fuentes a la vez e identifica los subtítulos que corresponden a tu archivo. Si están desfasados, los alinea con el audio sin que tengas que ajustar nada.</p>
+        <p class="en">It queries several sources at once and identifies the subtitles that match your file. If they are out of step, it aligns them to the audio with no manual adjustment.</p>
+      </div>
+      <div class="frame"><img id="shot" alt="" width="1280" height="720"></div>
+    </section>
+
+    <section id="download" class="downloads">
+      <div>
+        <h2><span class="es">Descargar</span><span class="en">Download</span></h2>
+        <p class="lead">
+          <span class="es">Gratuito para Linux, Windows y macOS. Las versiones beta aún no están firmadas, por lo que el sistema pedirá confirmación al abrirlo por primera vez.</span>
+          <span class="en">Free for Linux, Windows and macOS. Beta releases are not signed yet, so your system will ask for confirmation the first time you open it.</span>
+        </p>
+        <p class="needs terminal">
+          <span class="es">Instalación desde la terminal:</span><span class="en">Install from the terminal:</span><br>
+          <code>flatpak install --user @URL@/openlumiere.flatpakref</code>
+        </p>
+      </div>
+      <div class="stack">
+        <div>
+          <a class="dl" data-os="linux" href="openlumiere.flatpakref"><b>Linux</b><span>Flatpak</span></a>
+          <p class="needs"><span class="es">Cualquier distribución. Actualizaciones automáticas.</span><span class="en">Any distribution. Automatic updates.</span></p>
+        </div>
+        <div>
+          <a class="dl" data-os="windows" data-asset="windows-x64.zip" href="https://github.com/Hyzokaaa/openlumiere/releases"><b>Windows</b><span>64 bits</span></a>
+          <p class="needs">Windows 11 / 10</p>
+        </div>
+        <div>
+          <a class="dl" data-os="mac" data-asset="macos-arm64.dmg" href="https://github.com/Hyzokaaa/openlumiere/releases"><b>macOS</b><span>Apple Silicon</span></a>
+          <p class="needs">macOS 12+</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span class="es">Código abierto (GPL-3.0) en <a href="https://github.com/Hyzokaaa/openlumiere">GitHub</a>. Imágenes: <em>Tears of Steel</em>, Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</span>
+    <span class="en">Open source (GPL-3.0) on <a href="https://github.com/Hyzokaaa/openlumiere">GitHub</a>. Images: <em>Tears of Steel</em>, Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  let lang = localStorage.getItem("lang")
+    || ((navigator.language || "es").toLowerCase().startsWith("es") ? "es" : "en");
+  let release = null;
+
+  const shot = document.getElementById("shot");
+  const show = () => {
+    shot.src = `img/landing-subtitles-${lang}.png`;
+    document.getElementById("heroShot").src = `img/landing-player-${lang}.png`;
+  };
+
+  const showVersion = () => {
+    if (release)
+      document.getElementById("version").textContent =
+        (lang === "es" ? "Versión " : "Version ") + release.tag_name.replace(/^v/, "") + ".";
+  };
+  const setLang = (l) => {
+    lang = l;
+    document.body.dataset.lang = l;
+    document.documentElement.lang = l;
+    document.getElementById("langButton").textContent = l === "es" ? "English" : "Español";
+    show();
+    showVersion();
+  };
+  document.getElementById("langButton").addEventListener("click", () => {
+    setLang(lang === "es" ? "en" : "es");
+    localStorage.setItem("lang", lang);
+  });
+
+  // The newest published version, from GitHub.
+  fetch("https://api.github.com/repos/Hyzokaaa/openlumiere/releases?per_page=10")
+    .then((r) => (r.ok ? r.json() : []))
+    .then((list) => {
+      release = list.find((r) => !r.draft) || null;
+      if (!release) return;
+      for (const a of document.querySelectorAll("[data-asset]")) {
+        const asset = release.assets.find((x) => x.name.endsWith(a.dataset.asset));
+        if (asset) a.href = asset.browser_download_url;
+      }
+      showVersion();
+    })
+    .catch(() => {});
+
+  setLang(lang);
+})();
+</script>
+</body>
+</html>
