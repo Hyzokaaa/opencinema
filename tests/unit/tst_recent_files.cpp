@@ -46,10 +46,11 @@ private Q_SLOTS:
         // Ten files opened: the menu keeps eight, the taskbar four.
         for (int n = 1; n <= 10; ++n)
             history.recordOpened(key(n), touch(n), QStringLiteral("Episode %1").arg(n));
-        QTRY_COMPARE(recent.items().size(), RecentFiles::kMenuCount);
-        QCOMPARE(recent.items().first().title, QStringLiteral("Episode 10"));
+        // Each open refreshes the list: wait for the one after the last.
+        QTRY_COMPARE(recent.items().value(0).title, QStringLiteral("Episode 10"));
+        QCOMPARE(recent.items().size(), RecentFiles::kMenuCount);
+        QTRY_COMPARE(taskbar.lists.last().value(0).title, QStringLiteral("Episode 10"));
         QCOMPARE(taskbar.lists.last().size(), RecentFiles::kTaskbarCount);
-        QCOMPARE(taskbar.lists.last().first().title, QStringLiteral("Episode 10"));
     }
 
     void onlyPositionChangesLeaveTheTaskbarAlone()
