@@ -61,6 +61,7 @@
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QTimer>
 #include <QUrl>
 #include <QtQml/qqmlextensionplugin.h>
 
@@ -165,7 +166,11 @@ int main(int argc, char **argv)
     QCommandLineOption continueOpt(QStringLiteral("continue"),
                                    QStringLiteral("Play the last video from where it was left."));
     QCommandLineOption openOpt(QStringLiteral("open"), QStringLiteral("Start by asking which video to open."));
-    parser.addOptions({selfTestOpt, cyclesOpt, hwdecOpt, continueOpt, openOpt});
+    // Given by the Flatpak update, which opens the new version while the old
+    // one is still closing: that one must not get this start.
+    QCommandLineOption afterUpdateOpt(QStringLiteral("after-update"));
+    afterUpdateOpt.setFlags(QCommandLineOption::HiddenFromHelp);
+    parser.addOptions({selfTestOpt, cyclesOpt, hwdecOpt, continueOpt, openOpt, afterUpdateOpt});
     parser.addPositionalArgument(QStringLiteral("file"), QStringLiteral("Video file or URL to play."));
     parser.process(*app);
 
@@ -211,7 +216,7 @@ int main(int argc, char **argv)
 
     // "Use a single window": when one is already open, it does what this
     // start was asked for, and this start ends here.
-    if (!stressRun && settings.boolValue(ol::settings::kSingleWindow)
+    if (!stressRun && !parser.isSet(afterUpdateOpt) && settings.boolValue(ol::settings::kSingleWindow)
         && ol::handToOpenWindow(ol::singleWindowName(), launch.toMap())) {
         qCInfo(lcApp) << "handed to the window already open";
         return 0;
@@ -242,12 +247,23 @@ int main(int argc, char **argv)
     // No sleep and no screen blanking while something plays.
     const auto powerInhibitor = ol::createPowerInhibitor(QStringLiteral("Playing a video"));
     ol::SleepGuard sleepGuard(engineBackend->state(), powerInhibitor.get());
-    // Says when a newer version is out; the Windows setup copy can also
-    // update itself, the rest download it from its page.
+    // Says when a newer version is out; Windows copies and the Flatpak can
+    // also update themselves, the rest download it from its page.
+    // The system's dialogs (Flatpak asks before the first update) go over
+    // the main window, created further down.
+    QPointer<QWindow> mainWindow;
+    const auto parentWindow = [&mainWindow]() -> QString {
+        if (!mainWindow || QGuiApplication::platformName() != QLatin1String("xcb"))
+            return {};
+        return QStringLiteral("x11:%1").arg(mainWindow->winId(), 0, 16);
+    };
     const auto releaseFeed = ol::createReleaseFeed();
-    const auto updateInstaller = ol::createUpdateInstaller();
+    const auto updateInstaller = ol::createUpdateInstaller(parentWindow);
+    // OL_PRETEND_VERSION=0.1.0-beta.1 makes it look older, to try updating.
+    const QString pretendVersion = qEnvironmentVariable("OL_PRETEND_VERSION");
     ol::UpdateChecker updates(releaseFeed.get(), &settings, &osd, engineBackend->state(),
-                             QCoreApplication::applicationVersion(), updateInstaller.get());
+                             pretendVersion.isEmpty() ? QCoreApplication::applicationVersion() : pretendVersion,
+                             updateInstaller.get());
     QObject::connect(&updates, &ol::UpdateChecker::quitRequested, app.get(), &QCoreApplication::quit,
                      Qt::QueuedConnection);
     QObject::connect(&updates, &ol::UpdateChecker::openPageRequested, app.get(),
@@ -319,6 +335,7 @@ int main(int argc, char **argv)
     fileOpen.setHandler([&actions](const QUrl &url) { actions.trigger(QStringLiteral("file.open"), url); });
     // "Stay on top": the window decides when (setting, playing, dialogs open),
     // the platform code how.
+    mainWindow = qobject_cast<QWindow *>(window);
     if (auto *quickWindow = qobject_cast<QWindow *>(window))
         new ol::StayOnTopWatcher(quickWindow); // owned by the window
     // Not with --cycles: stress runs stay offline.
@@ -344,6 +361,10 @@ int main(int argc, char **argv)
             singleWindow.close();
     };
     followSingleWindow();
+    // Right after an update the old window may still hold the name: try again
+    // once it has closed.
+    if (parser.isSet(afterUpdateOpt))
+        QTimer::singleShot(5000, &singleWindow, followSingleWindow);
     QObject::connect(&settings, &ol::SettingsStore::changed, &singleWindow, [&](const QString &key) {
         if (key == ol::settings::kSingleWindow)
             followSingleWindow();

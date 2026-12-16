@@ -181,7 +181,11 @@ QString UpdateChecker::packageSuffix() const
 
 bool UpdateChecker::canInstall() const
 {
-    return m_available && !packageSuffix().isEmpty() && !m_package.isEmpty() && !m_checksums.isEmpty();
+    if (!m_available || !m_installer)
+        return false;
+    if (m_installer->updatesFromRepository())
+        return true;
+    return !packageSuffix().isEmpty() && !m_package.isEmpty() && !m_checksums.isEmpty();
 }
 
 void UpdateChecker::install()

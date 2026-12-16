@@ -75,3 +75,9 @@ target_compile_definitions(tst_qml PRIVATE QUICK_TEST_SOURCE_DIR="${CMAKE_CURREN
 add_dependencies(tst_qml openlumiere)
 add_test(NAME tst_qml COMMAND tst_qml)
 set_tests_properties(tst_qml PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# By hand: one Flatpak self-update through the portal (see the file).
+if(UNIX AND NOT APPLE)
+    qt_add_executable(flatpak_update manual/flatpak_update.cpp)
+    target_link_libraries(flatpak_update PRIVATE ol_platform)
+endif()

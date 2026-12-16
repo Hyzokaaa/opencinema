@@ -19,7 +19,7 @@ public:
 
 } // namespace
 
-std::unique_ptr<IUpdateInstaller> createUpdateInstaller()
+std::unique_ptr<IUpdateInstaller> createUpdateInstaller(std::function<QString()>)
 {
     return std::make_unique<NoUpdateInstaller>();
 }

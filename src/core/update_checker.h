@@ -22,10 +22,10 @@ class Osd;
 class PlayerState;
 class SettingsStore;
 
-// Tells when a newer OpenLumière is out. Where the app was installed with
-// the Windows installer it can also update itself ("updates.install":
-// download, check, run the installer, quit); elsewhere the user downloads
-// the new version from its page. Checks a little after start and once a day while open, unless
+// Tells when a newer OpenLumière is out. Where the app was installed in a
+// way that allows it (Windows installer or zip, Flatpak) it can also update
+// itself ("updates.install": install, then quit for the new version);
+// elsewhere the user downloads the new version from its page. Checks a little after start and once a day while open, unless
 // turned off in Options. Someone on a pre-release hears of pre-releases
 // too; someone on a final release only of final releases.
 //

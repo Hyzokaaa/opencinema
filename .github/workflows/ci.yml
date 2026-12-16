@@ -239,9 +239,59 @@ jobs:
           Remove-Item Env:QML2_IMPORT_PATH -ErrorAction SilentlyContinue
           & dist\OpenLumiere\openlumiere.exe --self-test | Out-Host
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      # The marker tells a copy from the zip that it may update itself
+      # (portable_update.ps1); the setup below must not carry it.
       - name: Zip
         shell: pwsh
-        run: Compress-Archive -Path dist\OpenLumiere -DestinationPath OpenLumiere-windows-x64.zip
+        run: |
+          Copy-Item packaging\windows\portable-copy dist\OpenLumiere
+          Compress-Archive -Path dist\OpenLumiere -DestinationPath OpenLumiere-windows-x64.zip
+          Remove-Item dist\OpenLumiere\portable-copy
+      - name: Portable update test (swap the folder, keep the data, roll back)
+        shell: pwsh
+        run: |
+          $root = "$env:RUNNER_TEMP\portable"
+          $app = "$root\OpenLumiere"
+          $staging = "$root\.openlumiere-update"
+          $script = "$PWD\src\platform\portable_update.ps1"
+          $log = "$env:TEMP\openlumiere-update.log"
+          $env:OL_UPDATE_LAUNCH = '--self-test'
+          Expand-Archive OpenLumiere-windows-x64.zip $root
+          if (-not (Test-Path "$app\portable-copy")) { throw "the zip lacks the self-update marker" }
+          New-Item "$app\portable.flag" -ItemType File | Out-Null
+          New-Item "$app\data" -ItemType Directory | Out-Null
+          'mine' | Set-Content "$app\data\settings.ini"
+          'old' | Set-Content "$app\version.txt"
+          # Unpacks the next copy beside the app, as the app does, and runs the
+          # script against a stand-in process that quits after 3 seconds.
+          function Update([string]$version, [bool]$broken) {
+            New-Item -ItemType Directory $staging | Out-Null
+            tar -xf OpenLumiere-windows-x64.zip -C $staging
+            if ($LASTEXITCODE -ne 0) { throw "tar could not unpack the zip" }
+            $version | Set-Content "$staging\OpenLumiere\version.txt"
+            if ($broken) { 'not a program' | Set-Content "$staging\OpenLumiere\openlumiere.exe" }
+            $app_process = Start-Process pwsh -ArgumentList '-NoProfile', '-Command', 'Start-Sleep 3' -PassThru
+            powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script -ProcessId $app_process.Id `
+              -App $app -New "$staging\OpenLumiere" -Staging $staging | Out-Host
+            $code = $LASTEXITCODE
+            Get-Content $log -ErrorAction SilentlyContinue | Out-Host
+            Remove-Item $log -ErrorAction SilentlyContinue
+            return $code
+          }
+          function Check([string]$version) {
+            if ((Get-Content "$app\version.txt") -ne $version) { throw "expected the $version copy" }
+            if ((Get-Content "$app\data\settings.ini") -ne 'mine') { throw "the data was lost" }
+            if (-not (Test-Path "$app\portable.flag")) { throw "portable.flag was lost" }
+            if (Test-Path "$app.old") { throw "the old copy was left behind" }
+            if (Test-Path $staging) { throw "the unpacked copy was left behind" }
+          }
+          $code = Update 'new' $false
+          if ($code -ne 0) { throw "the update failed with $code" }
+          Check 'new'
+          # A new copy that does not start: the old one comes back.
+          $code = Update 'broken' $true
+          if ($code -eq 0) { throw "a broken copy was accepted" }
+          Check 'new'
       - uses: actions/upload-artifact@v4
         with:
           name: openlumiere-windows-x64-${{ github.sha }}

@@ -237,6 +237,27 @@ private Q_SLOTS:
         QTRY_COMPARE(quit.size(), 1);
     }
 
+    void flatpakUpdatesWithoutReleaseFiles()
+    {
+        // A Flatpak updates from its repository: the release only says that
+        // a newer version is out.
+        FakeUpdateInstaller flatpak;
+        flatpak.suffix.clear();
+        flatpak.fromRepository = true;
+        m_feed.answer = QList<ReleaseInfo>{FakeReleaseFeed::release(QStringLiteral("v0.2.0-beta.1"), true)};
+        m_actions = std::make_unique<ActionRegistry>();
+        m_checker = std::make_unique<UpdateChecker>(&m_feed, m_settings.get(), &m_osd, &m_state,
+                                                    QStringLiteral("0.1.0-beta.1"), &flatpak);
+        QVERIFY(m_checker->registerInto(*m_actions));
+        QSignalSpy quit(m_checker.get(), &UpdateChecker::quitRequested);
+        m_checker->start(0);
+        QTRY_VERIFY(m_checker->canInstall());
+        QVERIFY(m_actions->trigger(QStringLiteral("updates.install")));
+        QCOMPARE(flatpak.asked, (QList<QUrl>{QUrl(), QUrl()}));
+        flatpak.finish({});
+        QTRY_COMPARE(quit.size(), 1);
+    }
+
     void failedInstallLeavesTheDownloadPage()
     {
         FakeUpdateInstaller installer;
