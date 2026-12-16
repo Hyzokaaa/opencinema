@@ -11,6 +11,11 @@ Button {
     property string iconPath
     property bool filledIcon: false
     property real iconSize: 20
+    property real iconRotation: 0
+    // Accent colour without the checked background.
+    property bool accentIcon: false
+    // Small filled mark at the bottom right ("" = none).
+    property string badgePath
     property string tip
 
     implicitWidth: Theme.buttonSize
@@ -21,7 +26,12 @@ Button {
     opacity: enabled ? 1 : 0.35
     Accessible.name: tip
 
-    ToolTip.visible: hovered && tip.length > 0
+    // Hidden from the click until the pointer leaves: what the click did is
+    // shown on screen, and the tip would cover it.
+    property bool tipDismissed: false
+    onPressed: tipDismissed = true
+    onHoveredChanged: if (!hovered) tipDismissed = false
+    ToolTip.visible: hovered && !tipDismissed && tip.length > 0
     ToolTip.text: tip
     ToolTip.delay: 700
 
@@ -36,7 +46,18 @@ Button {
             path: control.iconPath
             filled: control.filledIcon
             size: control.iconSize
-            color: control.checked ? Theme.accent : Theme.text
+            rotation: control.iconRotation
+            color: control.checked || control.accentIcon ? Theme.accent : Theme.text
+        }
+        SvgIcon {
+            objectName: "badge"
+            visible: control.badgePath.length > 0
+            x: parent.width / 2 + control.iconSize / 2 - width * 0.55
+            y: parent.height / 2 + control.iconSize / 2 - height * 0.75
+            path: control.badgePath
+            filled: true
+            size: Math.round(control.iconSize * 0.65)
+            color: Theme.accent
         }
     }
 }

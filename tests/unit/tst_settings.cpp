@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include "action_registry.h"
 #include "fake_player_backend.h"
 #include "player_preferences.h"
 #include "player_state.h"
 #include "languages.h"
+#include "osd.h"
 #include "settings_file.h"
 #include "settings_schema.h"
 #include "settings_store.h"
@@ -59,6 +61,28 @@ private Q_SLOTS:
         // Integers are fine for doubles.
         QVERIFY(store.set(settings::kVolume, 40));
         QCOMPARE(store.doubleValue(settings::kVolume), 40.0);
+    }
+
+    void cycleStepsThroughTheChoices()
+    {
+        SettingsStore store;
+        ActionRegistry registry;
+        Osd osd;
+        QSignalSpy shown(&osd, &Osd::message);
+        QVERIFY(store.registerInto(registry, &osd));
+        QCOMPARE(store.stringValue(settings::kStayOnTop), QStringLiteral("never"));
+        QVERIFY(registry.trigger(QStringLiteral("settings.cycle"), settings::kStayOnTop));
+        QCOMPARE(store.stringValue(settings::kStayOnTop), QStringLiteral("playing"));
+        // Says what it is now.
+        QCOMPARE(shown.count(), 1);
+        QCOMPARE(shown.first().at(0).toString(), QStringLiteral("Stay on top: While playing"));
+        QVERIFY(store.cycle(settings::kStayOnTop));
+        QCOMPARE(store.stringValue(settings::kStayOnTop), QStringLiteral("always"));
+        QVERIFY(store.cycle(settings::kStayOnTop)); // and back to the first
+        QCOMPARE(store.stringValue(settings::kStayOnTop), QStringLiteral("never"));
+        // Only settings with choices.
+        QCOMPARE(store.cycle(settings::kVolume).error().code, Error::Code::InvalidArgument);
+        QCOMPARE(store.cycle(QStringLiteral("no.such.key")).error().code, Error::Code::InvalidArgument);
     }
 
     void changedOnlyOnRealChanges()

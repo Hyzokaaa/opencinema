@@ -17,6 +17,7 @@ namespace ol {
 // Current preference values, always valid against the schema. Knows the
 // settings.json format but not where the file lives (see SettingsFile).
 class ActionRegistry;
+class Osd;
 
 class SettingsStore final : public QObject
 {
@@ -33,8 +34,16 @@ public:
     // Emits changed() only when the stored value actually changes.
     Result<void> set(const QString &key, const QVariant &value);
 
+    // Moves a choice setting to its next choice, after the last back to the
+    // first.
+    Result<void> cycle(const QString &key);
+    // "Stay on top: Always", translated: what a choice setting is now.
+    QString choiceText(const QString &key) const;
+
     // "settings.set" with {key, value}: how the Options dialog changes things.
-    Result<void> registerInto(ActionRegistry &registry);
+    // "settings.cycle" with the key: buttons that step through the choices;
+    // with an osd, the new choice is shown ("Stay on top: Always").
+    Result<void> registerInto(ActionRegistry &registry, Osd *osd = nullptr);
 
     // Reads settings.json. Unknown keys are dropped and invalid values fall
     // back to their default; each problem is returned as a warning. Fails

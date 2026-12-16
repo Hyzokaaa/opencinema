@@ -235,7 +235,7 @@ int main(int argc, char **argv)
     ol::SubtitleService subtitleService(&subtitleEngine, engineBackend, &settings, &osd,
                                         dataDir + QStringLiteral("/subtitles"));
     for (auto r : {playbackActions.registerInto(actions), shell.registerInto(actions), playlist.registerInto(actions),
-                   subtitleService.registerInto(actions), settings.registerInto(actions),
+                   subtitleService.registerInto(actions), settings.registerInto(actions, &osd),
                    updates.registerInto(actions)}) {
         if (!r) {
             qCCritical(lcApp).noquote() << "action setup:" << r.error().message;

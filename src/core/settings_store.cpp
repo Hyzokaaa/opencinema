@@ -3,6 +3,8 @@
 
 #include "settings_store.h"
 
+#include "osd.h"
+
 #include "action_registry.h"
 #include "languages.h"
 
@@ -10,6 +12,7 @@
 
 #include <algorithm>
 #include <QLoggingCategory>
+#include <QCoreApplication>
 #include <QJsonObject>
 
 namespace ol {
@@ -97,13 +100,50 @@ Result<QStringList> SettingsStore::loadJson(const QByteArray &json)
     return warnings;
 }
 
-Result<void> SettingsStore::registerInto(ActionRegistry &registry)
+QString SettingsStore::choiceText(const QString &key) const
 {
-    return registry.add({QStringLiteral("settings.set"), QStringLiteral(QT_TR_NOOP("Change a setting")),
-                         [this](const QVariant &arg) {
-                             const QVariantMap m = arg.toMap();
-                             if (auto r = set(m.value(QStringLiteral("key")).toString(), m.value(QStringLiteral("value"))); !r)
-                                 qWarning().noquote() << "settings.set:" << r.error().message;
+    const auto def = m_schema.find(key);
+    if (!def)
+        return {};
+    const auto at = def->choices.indexOf(m_values.value(key).toString());
+    const auto tr = [](const QString &source) {
+        return QCoreApplication::translate("SettingsSchema", source.toUtf8().constData());
+    };
+    const QString choice = at >= 0 && at < def->choiceTitles.size() ? tr(def->choiceTitles.at(at)) : m_values.value(key).toString();
+    return tr(def->title) + QStringLiteral(": ") + choice;
+}
+
+Result<void> SettingsStore::cycle(const QString &key)
+{
+    const auto def = m_schema.find(key);
+    if (!def || def->choices.isEmpty())
+        return fail(Error::Code::InvalidArgument, QStringLiteral("%1 has no choices").arg(key));
+    const auto at = def->choices.indexOf(m_values.value(key).toString());
+    return set(key, def->choices.at((at + 1) % def->choices.size()));
+}
+
+Result<void> SettingsStore::registerInto(ActionRegistry &registry, Osd *osd)
+{
+    if (auto r = registry.add({QStringLiteral("settings.set"), QStringLiteral(QT_TR_NOOP("Change a setting")),
+                               [this](const QVariant &arg) {
+                                   const QVariantMap m = arg.toMap();
+                                   if (auto r = set(m.value(QStringLiteral("key")).toString(),
+                                                    m.value(QStringLiteral("value")));
+                                       !r)
+                                       qWarning().noquote() << "settings.set:" << r.error().message;
+                               },
+                               {}, staticMetaObject.className()});
+        !r)
+        return r;
+    return registry.add({QStringLiteral("settings.cycle"), QStringLiteral(QT_TR_NOOP("Next choice of a setting")),
+                         [this, osd](const QVariant &arg) {
+                             const QString key = arg.toString();
+                             if (auto r = cycle(key); !r) {
+                                 qWarning().noquote() << "settings.cycle:" << r.error().message;
+                                 return;
+                             }
+                             if (osd)
+                                 osd->show(choiceText(key));
                          },
                          {}, staticMetaObject.className()});
 }

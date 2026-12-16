@@ -69,7 +69,7 @@ public:
         , m_updatesVm(&m_updates)
     {
         m_updates.registerInto(m_registry);
-        m_settings.registerInto(m_registry);
+        m_settings.registerInto(m_registry, &m_osd);
         m_subtitleService.registerInto(m_registry);
         m_playback.registerInto(m_registry);
         m_shell.registerInto(m_registry);

@@ -28,7 +28,7 @@ Item {
     signal maximizeRequested()
     signal closeRequested()
 
-    readonly property bool busy: hover.hovered || pinMenu.visible
+    readonly property bool busy: hover.hovered
 
     implicitHeight: 40
 
@@ -133,38 +133,28 @@ Item {
             onClicked: bar.actions.trigger("updates.show")
         }
 
+        // Stay on top. Each click moves to the next mode, and the pin shows
+        // which one is on: lying down = normal, upright with a play mark =
+        // while playing, upright and lit = always.
         IconButton {
             id: pinButton
             objectName: "pinButton"
             Layout.rightMargin: bar.windowButtons ? 4 : 8
             implicitWidth: 40
             implicitHeight: 36
-            tip: qsTr("Stay on top")
+            readonly property var modeNames: ({
+                never: qsTr("Normal"),
+                playing: qsTr("While playing"),
+                always: qsTr("Always"),
+            })
+            tip: qsTr("Stay on top: %1 (click to change)").arg(modeNames[bar.stayOnTop] || "")
             iconPath: Icons.pin
             iconSize: 18
-            checked: bar.stayOnTop !== "never"
-            onClicked: pinMenu.popup(pinButton, pinButton.width - pinMenu.implicitWidth, pinButton.height + 4)
-
-            StyledMenu {
-                id: pinMenu
-                actions: bar.actions
-                Instantiator {
-                    model: [
-                        { value: "never", title: qsTr("Normal") },
-                        { value: "playing", title: qsTr("While playing") },
-                        { value: "always", title: qsTr("Always") },
-                    ]
-                    delegate: ActionMenuItem {
-                        required property var modelData
-                        label: modelData.title
-                        markable: true
-                        marked: bar.stayOnTop === modelData.value
-                        onTriggered: bar.actions.trigger("settings.set", { key: "interface.stayOnTop", value: modelData.value })
-                    }
-                    onObjectAdded: (index, object) => pinMenu.insertItem(index, object)
-                    onObjectRemoved: (index, object) => pinMenu.removeItem(object)
-                }
-            }
+            iconRotation: bar.stayOnTop === "never" ? 45 : 0
+            accentIcon: bar.stayOnTop === "playing"
+            badgePath: bar.stayOnTop === "playing" ? Icons.playFilled : ""
+            checked: bar.stayOnTop === "always"
+            onClicked: bar.actions.trigger("settings.cycle", "interface.stayOnTop")
         }
 
         WindowButton {
