@@ -8,9 +8,10 @@ qt_add_library(ol_platform STATIC
     power_inhibitor.h
     taskbar_recent.h
     release_feed.h release_feed_github.cpp
+    single_window.h single_window.cpp
 )
 target_include_directories(ol_platform PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(ol_platform PUBLIC ol_core PRIVATE Qt6::Network)
+target_link_libraries(ol_platform PUBLIC ol_core Qt6::Network)
 
 if(WIN32)
     target_sources(ol_platform PRIVATE power_inhibitor_windows.cpp taskbar_recent_windows.cpp)

@@ -187,6 +187,18 @@
       <translation>Sistema</translation>
     </message>
     <message>
+      <source>Use a single window</source>
+      <translation>Usar una sola ventana</translation>
+    </message>
+    <message>
+      <source>Videos opened from the file manager or the taskbar play in the window that is already open, instead of a new one.</source>
+      <translation>Los vídeos que abres desde el gestor de archivos o la barra de tareas se reproducen en la ventana que ya está abierta, en vez de en una nueva.</translation>
+    </message>
+    <message>
+      <source>single window, one window, single instance, new window, reuse, multiple windows</source>
+      <translation>una sola ventana, ventana única, instancia única, nueva ventana, reutilizar, varias ventanas</translation>
+    </message>
+    <message>
       <source>Resume where you left off</source>
       <translation>Continuar donde lo dejaste</translation>
     </message>

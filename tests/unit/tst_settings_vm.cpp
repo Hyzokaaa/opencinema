@@ -48,7 +48,7 @@ private Q_SLOTS:
     {
         SettingsStore store;
         SettingsVm vm(&store, SettingsSchema::standard(), QStringLiteral(QM_DIR));
-        QCOMPARE(keys(vm.settings({}, QStringLiteral("interface"))), (QStringList{settings::kUiLanguage, settings::kStayOnTop, settings::kWindowFrame}));
+        QCOMPARE(keys(vm.settings({}, QStringLiteral("interface"))), (QStringList{settings::kUiLanguage, settings::kStayOnTop, settings::kWindowFrame, settings::kSingleWindow}));
         QVERIFY(!keys(vm.settings({}, {})).contains(settings::kVolume));
     }
 

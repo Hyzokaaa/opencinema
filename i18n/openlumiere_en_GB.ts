@@ -187,6 +187,18 @@
       <translation>System</translation>
     </message>
     <message>
+      <source>Use a single window</source>
+      <translation>Use a single window</translation>
+    </message>
+    <message>
+      <source>Videos opened from the file manager or the taskbar play in the window that is already open, instead of a new one.</source>
+      <translation>Videos opened from the file manager or the taskbar play in the window that is already open, instead of a new one.</translation>
+    </message>
+    <message>
+      <source>single window, one window, single instance, new window, reuse, multiple windows</source>
+      <translation>single window, one window, single instance, new window, reuse, multiple windows</translation>
+    </message>
+    <message>
       <source>Resume where you left off</source>
       <translation>Resume where you left off</translation>
     </message>

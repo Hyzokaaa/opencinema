@@ -10,6 +10,7 @@
 #include "history_store.h"
 #include "languages.h"
 #include "last_session.h"
+#include "launch_request.h"
 #include "actions_vm.h"
 #include "input_controller.h"
 #include "keymap.h"
@@ -36,6 +37,7 @@
 #include "subtitle_service.h"
 #include "subtitles_vm.h"
 #include "shell_vm.h"
+#include "single_window.h"
 #include "sleep_guard.h"
 #include "taskbar_recent.h"
 #include "update_checker.h"
@@ -200,6 +202,19 @@ int main(int argc, char **argv)
     if (!parser.positionalArguments().isEmpty())
         source = QUrl::fromUserInput(parser.positionalArguments().constFirst(), QDir::currentPath(),
                                      QUrl::AssumeLocalFile);
+    ol::LaunchRequest launch;
+    launch.file = source;
+    launch.resume = parser.isSet(continueOpt);
+    launch.askForFile = parser.isSet(openOpt);
+    const bool stressRun = parser.value(cyclesOpt).toInt() != 0;
+
+    // "Use a single window": when one is already open, it does what this
+    // start was asked for, and this start ends here.
+    if (!stressRun && settings.boolValue(ol::settings::kSingleWindow)
+        && ol::handToOpenWindow(ol::singleWindowName(), launch.toMap())) {
+        qCInfo(lcApp) << "handed to the window already open";
+        return 0;
+    }
 
     // Composition root: the only place that knows every concrete type.
     ol::MpvBackend::Options backendOptions;
@@ -309,14 +324,35 @@ int main(int argc, char **argv)
     // No file given: bring back the last one, paused where it was left
     // (playing with --continue), or ask for one with --open.
     ol::LastSession lastSession(&history, &settings, &actions);
-    if (source.isEmpty() && parser.value(cyclesOpt).toInt() == 0) {
-        if (parser.isSet(continueOpt))
-            lastSession.resume();
-        else if (parser.isSet(openOpt))
-            actions.trigger(QStringLiteral("file.openDialog"));
-        else
+    if (source.isEmpty() && !stressRun) {
+        if (launch.isEmpty())
             lastSession.restore();
+        else
+            ol::carryOut(launch, actions, lastSession);
     }
+    // "Use a single window": later starts hand their request to this one.
+    ol::SingleWindowServer singleWindow(ol::singleWindowName());
+    const auto followSingleWindow = [&] {
+        if (!stressRun && settings.boolValue(ol::settings::kSingleWindow))
+            singleWindow.listen();
+        else
+            singleWindow.close();
+    };
+    followSingleWindow();
+    QObject::connect(&settings, &ol::SettingsStore::changed, &singleWindow, [&](const QString &key) {
+        if (key == ol::settings::kSingleWindow)
+            followSingleWindow();
+    });
+    QObject::connect(&singleWindow, &ol::SingleWindowServer::requestReceived, &singleWindow,
+                     [&, window](const QVariantMap &request) {
+                         ol::carryOut(ol::LaunchRequest::fromMap(request), actions, lastSession);
+                         if (auto *w = qobject_cast<QWindow *>(window)) {
+                             if (w->windowStates() & Qt::WindowMinimized)
+                                 w->showNormal();
+                             w->raise();
+                             w->requestActivate();
+                         }
+                     });
     // Double click pauses on the video; on the title bar it maximizes.
     if (auto *video = window->findChild<QQuickItem *>(QStringLiteral("videoArea"))) {
         auto *titleBar = window->findChild<QQuickItem *>(QStringLiteral("titleBar"));

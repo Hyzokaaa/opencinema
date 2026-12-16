@@ -38,6 +38,8 @@ ol_add_test(tst_sleep_guard unit/tst_sleep_guard.cpp ol_core ol_test_fakes)
 ol_add_test(tst_app_version unit/tst_app_version.cpp ol_core)
 ol_add_test(tst_update_checker unit/tst_update_checker.cpp ol_core ol_test_fakes)
 ol_add_test(tst_recent_files unit/tst_recent_files.cpp ol_core ol_test_fakes)
+ol_add_test(tst_launch_request unit/tst_launch_request.cpp ol_core)
+ol_add_test(tst_single_window unit/tst_single_window.cpp ol_platform)
 ol_add_test(tst_subtitle_service unit/tst_subtitle_service.cpp ol_core ol_test_fakes)
 ol_add_test(tst_settings unit/tst_settings.cpp ol_core ol_test_fakes)
 

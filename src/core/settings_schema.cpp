@@ -113,6 +113,15 @@ const SettingsSchema &SettingsSchema::standard()
             .restartRequired = true,
         },
         {
+            .key = settings::kSingleWindow,
+            .type = QMetaType::fromType<bool>(),
+            .defaultValue = false,
+            .category = QStringLiteral("interface"),
+            .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Use a single window")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Videos opened from the file manager or the taskbar play in the window that is already open, instead of a new one.")),
+            .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "single window, one window, single instance, new window, reuse, multiple windows")),
+        },
+        {
             .key = settings::kResume,
             .type = QMetaType::fromType<bool>(),
             .defaultValue = true,

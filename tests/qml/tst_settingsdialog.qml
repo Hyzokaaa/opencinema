@@ -35,7 +35,7 @@ Item {
 
         function test_showsTheCategory() {
             const list = findChild(dialog.contentItem, "settingsList")
-            tryCompare(list, "count", 3) // language, stay on top, title bar
+            tryCompare(list, "count", 4) // language, stay on top, title bar, single window
         }
 
         function test_searchFindsAcrossCategories() {
