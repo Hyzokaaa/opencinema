@@ -292,6 +292,8 @@ jobs:
           $code = Update 'broken' $true
           if ($code -eq 0) { throw "a broken copy was accepted" }
           Check 'new'
+          # The step would end with the expected failure's exit code.
+          exit 0
       - uses: actions/upload-artifact@v4
         with:
           name: openlumiere-windows-x64-${{ github.sha }}
