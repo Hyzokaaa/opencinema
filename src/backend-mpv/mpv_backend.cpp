@@ -287,6 +287,18 @@ void MpvBackend::addSubtitle(const MediaSource &source)
     });
 }
 
+QFuture<Result<void>> MpvBackend::saveFrame(const QString &path)
+{
+    // "video": the decoded frame at the video's own size, before scaling,
+    // subtitles and OSD. PNG keeps it lossless, at full bit depth.
+    return m_mpv->command({"screenshot-to-file", path.toUtf8(), "video"})
+        .then([](const Result<QVariant> &r) -> Result<void> {
+            if (!r)
+                return std::unexpected(r.error());
+            return {};
+        });
+}
+
 QFuture<Result<QVariant>> MpvBackend::rawCommand(const QVariantList &args)
 {
     QList<QByteArray> bytes;

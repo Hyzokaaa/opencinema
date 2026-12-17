@@ -48,6 +48,7 @@ Q_SIGNALS:
     // QML owns the dialogs; these ask it to show one.
     void openFileRequested();
     void loadSubtitleRequested();
+    void saveFrameRequested();
     void settingsRequested();
     void minimizeRequested();
     void toggleMaximizeRequested();

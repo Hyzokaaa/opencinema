@@ -25,6 +25,7 @@ ol_add_test(tst_player_vm unit/tst_player_vm.cpp ol_ui_vm ol_test_fakes)
 ol_add_test(tst_action_registry unit/tst_action_registry.cpp ol_core)
 ol_add_test(tst_keymap unit/tst_keymap.cpp ol_core)
 ol_add_test(tst_playback_actions unit/tst_playback_actions.cpp ol_core ol_test_fakes)
+ol_add_test(tst_frame_capture unit/tst_frame_capture.cpp ol_core ol_test_fakes)
 ol_add_test(tst_ui_vm unit/tst_ui_vm.cpp ol_ui_vm)
 # Searches the compiled translations the app embeds.
 ol_add_test(tst_settings_vm unit/tst_settings_vm.cpp ol_ui_vm)

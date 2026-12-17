@@ -3,6 +3,7 @@
 
 #include "player_vm.h"
 
+#include "frame_capture.h"
 #include "i_player_backend.h"
 #include "player_state.h"
 
@@ -180,6 +181,13 @@ void PlayerVm::setError(const QString &error)
         return;
     m_error = error;
     Q_EMIT errorChanged();
+}
+
+QString PlayerVm::frameFileName() const
+{
+    if (!m_state)
+        return {};
+    return FrameCapture::fileName(m_state->mediaLocation(), m_state->mediaTitle(), m_state->position());
 }
 
 } // namespace ol

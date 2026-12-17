@@ -347,6 +347,25 @@
     </message>
   </context>
   <context>
+    <name>ol::FrameCapture</name>
+    <message>
+      <source>Save frame</source>
+      <translation>Save frame</translation>
+    </message>
+    <message>
+      <source>Could not save the frame: %1</source>
+      <translation>Could not save the frame: %1</translation>
+    </message>
+    <message>
+      <source>Frame saved: %1</source>
+      <translation>Frame saved: %1</translation>
+    </message>
+    <message>
+      <source>Could not save the frame</source>
+      <translation>Could not save the frame</translation>
+    </message>
+  </context>
+  <context>
     <name>ol::PlaybackActions</name>
     <message>
       <source>Open</source>
@@ -516,6 +535,10 @@
   </context>
   <context>
     <name>ol::ShellVm</name>
+    <message>
+      <source>Save frame as image…</source>
+      <translation>Save frame as image…</translation>
+    </message>
     <message>
       <source>Fullscreen</source>
       <translation>Fullscreen</translation>
@@ -721,6 +744,14 @@
   <context>
     <name>Main</name>
     <message>
+      <source>Save frame as image</source>
+      <translation>Save frame as image</translation>
+    </message>
+    <message>
+      <source>PNG image (*.png)</source>
+      <translation>PNG image (*.png)</translation>
+    </message>
+    <message>
       <source>Could not play the file</source>
       <translation>Could not play the file</translation>
     </message>
@@ -839,6 +870,10 @@
   <context>
     <name>SettingsDialog</name>
     <message>
+      <source>You have version %1</source>
+      <translation>You have version %1</translation>
+    </message>
+    <message>
       <source>Options</source>
       <translation>Options</translation>
     </message>
@@ -868,10 +903,6 @@
     <message>
       <source>Subtitles</source>
       <translation>Subtitles</translation>
-    </message>
-    <message>
-      <source>You have version %1</source>
-      <translation>You have version %1</translation>
     </message>
     <message>
       <source>Same folder</source>

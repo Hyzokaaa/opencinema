@@ -32,6 +32,9 @@ public:
     void setSpeed(double factor) override;
     void setSubtitleDelay(double seconds) override;
     void addSubtitle(const MediaSource &source) override;
+    // Writes a small file at `path`, or fails when `failFrames` is set.
+    QFuture<Result<void>> saveFrame(const QString &path) override;
+    bool failFrames = false;
     void setPreferredSubtitleLanguages(const QStringList &tags) override { m_subtitleTags = tags; }
     const QStringList &preferredSubtitleLanguages() const { return m_subtitleTags; }
     QFuture<Result<QVariant>> rawCommand(const QVariantList &args) override;

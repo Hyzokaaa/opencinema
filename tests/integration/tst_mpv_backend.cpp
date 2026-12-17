@@ -7,7 +7,10 @@
 #include "mpv_backend.h"
 #include "player_state.h"
 
+#include <QFile>
 #include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QtEndian>
 #include <QTest>
 
 #include <algorithm>
@@ -95,6 +98,34 @@ private Q_SLOTS:
 
         m_backend->seek(3.0, SeekMode::Absolute);
         QTRY_VERIFY(qAbs(m_backend->state()->position() - 3.0) < 0.1);
+    }
+
+    void savesTheFrameAtItsOwnSize()
+    {
+        auto future = m_backend->load(
+            MediaSource{QStringLiteral("av://lavfi:testsrc=duration=5:size=640x360:rate=25")});
+        QTRY_VERIFY_WITH_TIMEOUT(future.isFinished(), 10000);
+        m_backend->setPaused(true);
+        QTRY_VERIFY(m_backend->state()->paused());
+
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("frame.png"));
+        auto saved = m_backend->saveFrame(path);
+        QTRY_VERIFY_WITH_TIMEOUT(saved.isFinished(), 10000);
+        QVERIFY2(saved.result().has_value(), qPrintable(saved.result() ? QString() : saved.result().error().message));
+
+        // PNG signature, then the IHDR chunk: width and height, big endian.
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QByteArray head = file.read(24);
+        QVERIFY(head.startsWith("\x89PNG\r\n\x1a\n"));
+        const auto be32 = [&](int at) { return qFromBigEndian<quint32>(head.constData() + at); };
+        QCOMPARE(be32(16), 640u);
+        QCOMPARE(be32(20), 360u);
+
+        auto failed = m_backend->saveFrame(dir.filePath(QStringLiteral("no/such/folder.png")));
+        QTRY_VERIFY_WITH_TIMEOUT(failed.isFinished(), 10000);
+        QVERIFY(!failed.result().has_value());
     }
 
     void failsOnMissingFile()

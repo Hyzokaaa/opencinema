@@ -45,6 +45,7 @@ public:
     void setSpeed(double factor) override;
     void setSubtitleDelay(double seconds) override;
     void addSubtitle(const MediaSource &source) override;
+    QFuture<Result<void>> saveFrame(const QString &path) override;
     void setPreferredSubtitleLanguages(const QStringList &tags) override;
     QFuture<Result<QVariant>> rawCommand(const QVariantList &args) override;
 

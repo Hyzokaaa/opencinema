@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import QtCore
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Dialogs
@@ -112,7 +113,7 @@ Window {
     // Stay on top: never, while a video plays, or always (a setting).
     readonly property string stayOnTop: { settings.revision; return settings.value("interface.stayOnTop") }
     // Off while a file dialog is open, or the dialog would open beneath us.
-    readonly property bool onTop: !openDialog.visible && !subtitleDialog.visible
+    readonly property bool onTop: !openDialog.visible && !subtitleDialog.visible && !frameDialog.visible
                                   && (stayOnTop === "always" || (stayOnTop === "playing" && player.hasMedia && !player.paused))
     // Applied by the app (main.cpp) as the platform needs: on X11 a window
     // flag only counts when the window is shown, so it asks the window
@@ -422,8 +423,8 @@ Window {
         id: settingsDialog
         settings: root.settings
         actions: root.actions
-    }
         updates: root.updates
+    }
 
     PlayerMenu {
         id: contextMenu
@@ -453,6 +454,17 @@ Window {
         onAccepted: root.actions.trigger("subtitles.load", selectedFile)
     }
 
+    // The frame on screen, as a lossless PNG at the video's own size.
+    FileDialog {
+        id: frameDialog
+        title: qsTr("Save frame as image")
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "png"
+        nameFilters: [qsTr("PNG image (*.png)")]
+        currentFolder: StandardPaths.writableLocation(StandardPaths.PicturesLocation)
+        onAccepted: root.actions.trigger("video.saveFrame", selectedFile)
+    }
+
     Connections {
         target: root.shell
         // Opening the subtitles panel searches right away: one click less.
@@ -472,6 +484,12 @@ Window {
                 root.showNormal()
         }
         function onLoadSubtitleRequested() { subtitleDialog.open() }
+        function onSaveFrameRequested() {
+            // Still on the frame being saved while choosing where.
+            root.actions.trigger("playback.pause")
+            frameDialog.selectedFile = frameDialog.currentFolder + "/" + encodeURIComponent(root.player.frameFileName())
+            frameDialog.open()
+        }
     }
 
     // Stress test: tear down surface and file, bring both back, repeat.

@@ -66,6 +66,8 @@ public:
     bool subtitleSelected() const;
     QVariantMap stats() const;
     QObject *engine() const;
+    // Suggested file name for the frame on screen ("Film 00-12-34.png").
+    Q_INVOKABLE QString frameFileName() const;
 
 Q_SIGNALS:
     void hasMediaChanged();

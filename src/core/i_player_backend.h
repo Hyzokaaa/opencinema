@@ -49,6 +49,9 @@ public:
     virtual void setPreferredSubtitleLanguages(const QStringList &tags) = 0;
     // Adds an external subtitle file to the current media and selects it.
     virtual void addSubtitle(const MediaSource &source) = 0;
+    // Writes the current frame to `path` as the video has it: its own
+    // resolution, no subtitles, no OSD. The format follows the extension.
+    virtual QFuture<Result<void>> saveFrame(const QString &path) = 0;
 
     // Escape hatch to the engine, confined to "advanced" features.
     virtual QFuture<Result<QVariant>> rawCommand(const QVariantList &args) = 0;

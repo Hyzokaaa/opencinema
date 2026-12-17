@@ -5,6 +5,7 @@
 
 #include "player_state.h"
 
+#include <QFile>
 #include <QPromise>
 
 #include <algorithm>
@@ -124,6 +125,16 @@ void FakePlayerBackend::addSubtitle(const MediaSource &source)
     }
     tracks.append(Track{TrackType::Subtitle, id, source.fileName(), {}, QStringLiteral("subrip"), true, true, source.location});
     m_state->setTracks(tracks);
+}
+
+QFuture<Result<void>> FakePlayerBackend::saveFrame(const QString &path)
+{
+    if (failFrames)
+        return ready<Result<void>>(fail(Error::Code::Engine, QStringLiteral("no frame")));
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly) || file.write("frame") != 5)
+        return ready<Result<void>>(fail(Error::Code::Unknown, file.errorString()));
+    return ready<Result<void>>({});
 }
 
 QFuture<Result<QVariant>> FakePlayerBackend::rawCommand(const QVariantList &args)

@@ -347,6 +347,25 @@
     </message>
   </context>
   <context>
+    <name>ol::FrameCapture</name>
+    <message>
+      <source>Save frame</source>
+      <translation>Guardar fotograma</translation>
+    </message>
+    <message>
+      <source>Could not save the frame: %1</source>
+      <translation>No se pudo guardar el fotograma: %1</translation>
+    </message>
+    <message>
+      <source>Frame saved: %1</source>
+      <translation>Fotograma guardado: %1</translation>
+    </message>
+    <message>
+      <source>Could not save the frame</source>
+      <translation>No se pudo guardar el fotograma</translation>
+    </message>
+  </context>
+  <context>
     <name>ol::PlaybackActions</name>
     <message>
       <source>Open</source>
@@ -516,6 +535,10 @@
   </context>
   <context>
     <name>ol::ShellVm</name>
+    <message>
+      <source>Save frame as image…</source>
+      <translation>Guardar fotograma como imagen…</translation>
+    </message>
     <message>
       <source>Fullscreen</source>
       <translation>Pantalla completa</translation>
@@ -721,6 +744,14 @@
   <context>
     <name>Main</name>
     <message>
+      <source>Save frame as image</source>
+      <translation>Guardar fotograma como imagen</translation>
+    </message>
+    <message>
+      <source>PNG image (*.png)</source>
+      <translation>Imagen PNG (*.png)</translation>
+    </message>
+    <message>
       <source>Could not play the file</source>
       <translation>No se pudo reproducir el archivo</translation>
     </message>
@@ -839,6 +870,10 @@
   <context>
     <name>SettingsDialog</name>
     <message>
+      <source>You have version %1</source>
+      <translation>Tienes la versión %1</translation>
+    </message>
+    <message>
       <source>Options</source>
       <translation>Opciones</translation>
     </message>
@@ -868,10 +903,6 @@
     <message>
       <source>Subtitles</source>
       <translation>Subtítulos</translation>
-    </message>
-    <message>
-      <source>You have version %1</source>
-      <translation>Tienes la versión %1</translation>
     </message>
     <message>
       <source>Same folder</source>

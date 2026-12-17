@@ -7,6 +7,7 @@
 #include "engine_locator.h"
 #include "file_open_filter.h"
 #include "folder_playlist.h"
+#include "frame_capture.h"
 #include "history_store.h"
 #include "languages.h"
 #include "last_session.h"
@@ -242,6 +243,9 @@ int main(int argc, char **argv)
     ol::HistoryStore history(dataDir + QStringLiteral("/history.sqlite"));
     ol::ResumeService resume(engineBackend, &history, &identifier, &settings, &osd);
     ol::PlaybackActions playbackActions(engineBackend, &osd);
+    // The engine writes the frame to the temporary folder (private in a
+    // Flatpak), then it is copied to the chosen file.
+    ol::FrameCapture frameCapture(engineBackend, &osd, QDir::tempPath());
     ol::ShellVm shell;
     ol::FolderPlaylist playlist(engineBackend, &actions);
     // No sleep and no screen blanking while something plays.
@@ -284,7 +288,8 @@ int main(int argc, char **argv)
     ol::SubtitleService subtitleService(&subtitleEngine, engineBackend, &settings, &osd, subtitlesDir);
     for (auto r : {playbackActions.registerInto(actions), shell.registerInto(actions), playlist.registerInto(actions),
                    subtitleService.registerInto(actions), settings.registerInto(actions, &osd),
-                   updates.registerInto(actions), recentFiles.registerInto(actions)}) {
+                   updates.registerInto(actions), recentFiles.registerInto(actions),
+                   frameCapture.registerInto(actions)}) {
         if (!r) {
             qCCritical(lcApp).noquote() << "action setup:" << r.error().message;
             return 1;

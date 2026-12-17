@@ -46,6 +46,13 @@ Result<void> ShellVm::registerInto(ActionRegistry &registry)
          {}},
         {QStringLiteral("subtitles.loadDialog"), QStringLiteral(QT_TR_NOOP("Load subtitle file…")),
          [this](const QVariant &) { Q_EMIT loadSubtitleRequested(); }, {}},
+        // Asks where, then "video.saveFrame" saves it.
+        {QStringLiteral("video.saveFrameDialog"), QStringLiteral(QT_TR_NOOP("Save frame as image…")),
+         [this](const QVariant &) { Q_EMIT saveFrameRequested(); },
+         [&registry] {
+             const auto save = registry.info(QStringLiteral("video.saveFrame"));
+             return save && save->enabled;
+         }},
         {QStringLiteral("app.settings"), QStringLiteral(QT_TR_NOOP("Options…")), [this](const QVariant &) { Q_EMIT settingsRequested(); }, {}},
         {QStringLiteral("app.quit"), QStringLiteral(QT_TR_NOOP("Quit")), [](const QVariant &) { QCoreApplication::quit(); }, {}},
     };

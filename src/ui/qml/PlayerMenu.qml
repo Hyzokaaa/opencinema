@@ -64,6 +64,8 @@ StyledMenu {
         ActionMenuItem { actionId: "playback.speedStep"; arg: 0.1; label: qsTr("Faster") }
         ActionMenuItem { actionId: "playback.speedStep"; arg: -0.1; label: qsTr("Slower") }
         ActionMenuItem { actionId: "playback.speedReset" }
+        MenuLine {}
+        ActionMenuItem { actionId: "video.saveFrameDialog" }
     }
 
     StyledMenu {

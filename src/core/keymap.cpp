@@ -34,6 +34,7 @@ Keymap Keymap::defaults()
     m.bind(key(Qt::Key_X, Qt::NoModifier), {QStringLiteral("subtitles.delayStep"), 0.1});
     m.bind(key(Qt::Key_Z, Qt::ShiftModifier), {QStringLiteral("subtitles.delayReset"), {}});
     m.bind(key(Qt::Key_O, Qt::ControlModifier), {QStringLiteral("file.openDialog"), {}});
+    m.bind(key(Qt::Key_S, Qt::ControlModifier), {QStringLiteral("video.saveFrameDialog"), {}});
     m.bind(key(Qt::Key_Comma, Qt::ControlModifier), {QStringLiteral("app.settings"), {}});
     m.bind(key(Qt::Key_L, Qt::NoModifier), {QStringLiteral("view.togglePlaylist"), {}});
     m.bind(key(Qt::Key_F, Qt::NoModifier), {QStringLiteral("view.toggleFullscreen"), {}});
