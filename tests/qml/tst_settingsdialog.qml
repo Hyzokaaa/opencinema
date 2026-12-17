@@ -46,7 +46,29 @@ Item {
             const button = findChild(list.footerItem, "checkUpdatesButton")
             verify(button)
             tryVerify(() => list.footerItem.visible && button.enabled)
-            compare(button.text, "Check for updates")
+            const status = findChild(list.footerItem, "checkUpdatesStatus")
+            const before = button.text
+            compare(status.text, dialog.updateStatus)
+            verify(isNaN(testUpdates.lastChecked))
+            mouseClick(button)
+            tryVerify(() => !testUpdates.checking && !isNaN(testUpdates.lastChecked))
+            compare(button.text, before) // nothing newer: still the check
+            verify(button.enabled)
+            if (fixture.shotsDir.length > 0)
+                grabImage(dialog.contentItem).save(fixture.shotsDir + "/updates.png")
+
+            // Something newer: the button shows it, out of the dialog's way.
+            fixture.announceUpdate()
+            tryVerify(() => testUpdates.available)
+            verify(status.text.indexOf("0.1.0-beta.3") >= 0)
+            verify(button.text !== before)
+            if (fixture.shotsDir.length > 0)
+                grabImage(dialog.contentItem).save(fixture.shotsDir + "/updates-new.png")
+            mouseClick(button)
+            tryVerify(() => !dialog.visible)
+            verify(testUpdates.promptVisible)
+            dialog.open()
+            tryVerify(() => dialog.opened)
             dialog.category = "interface"
             tryVerify(() => !list.footerItem.visible)
         }

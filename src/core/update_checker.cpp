@@ -78,6 +78,11 @@ bool UpdateChecker::promptVisible() const
     return m_available && m_promptWanted && (m_promptForced || !playing);
 }
 
+QDateTime UpdateChecker::lastChecked() const
+{
+    return QDateTime::fromString(m_settings->stringValue(settings::kLastUpdateCheck), Qt::ISODate);
+}
+
 void UpdateChecker::setPrompt(bool wanted, bool forced)
 {
     if (wanted == m_promptWanted && forced == m_promptForced)
@@ -150,10 +155,16 @@ void UpdateChecker::check(bool manual)
     if (!m_current || m_checking)
         return;
     m_checking = true;
+    m_checkFailed = false;
+    Q_EMIT changed();
     if (manual)
         m_osd->show(tr("Checking for updates…"));
     m_feed->fetch().then(this, [this, manual](const Result<QList<ReleaseInfo>> &releases) {
         m_checking = false;
+        m_checkFailed = !releases;
+        if (releases)
+            (void)m_settings->set(settings::kLastUpdateCheck, QDateTime::currentDateTimeUtc().toString(Qt::ISODate));
+        Q_EMIT changed();
         if (!releases) {
             qCInfo(lcUpdates).noquote() << "check failed:" << releases.error().message;
             if (manual)

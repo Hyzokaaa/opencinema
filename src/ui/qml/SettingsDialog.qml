@@ -22,6 +22,21 @@ Popup {
     readonly property string query: search.text.trim()
     readonly property var items: { settings.revision; return settings.settings(query, category) }
 
+    readonly property string updateStatus: {
+        if (!updates)
+            return ""
+        if (updates.checking)
+            return qsTr("Checking for updates…")
+        const at = updates.lastChecked
+        const last = isNaN(at) ? qsTr("Never checked")
+                               : qsTr("Last checked: %1").arg(at.toLocaleString(Qt.locale(), Locale.ShortFormat))
+        if (updates.available)
+            return qsTr("Version %1 is available").arg(updates.version) + "\n" + last
+        if (updates.checkFailed)
+            return qsTr("Could not check for updates") + "\n" + last
+        return last
+    }
+
     modal: true
     focus: true
     anchors.centerIn: Overlay.overlay
@@ -169,34 +184,53 @@ Popup {
                 topMargin: 6
                 bottomMargin: 12
 
-                // Updates: which version this is, and a check right now.
+                // Updates: which version this is, when it last looked for a
+                // newer one, and a check right now. The answer shows here:
+                // the usual prompt and messages are beneath this dialog.
                 footer: Item {
-                    readonly property bool shown: dialog.category === "updates" && dialog.query.length === 0
-                    width: ListView.view ? ListView.view.width : 0
+                    readonly property bool shown: dialog.updates !== null && dialog.category === "updates"
+                                                  && dialog.query.length === 0
+                    width: list.width
                     height: shown ? checkRow.implicitHeight + 28 : 0
                     visible: shown
                     RowLayout {
                         id: checkRow
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.topMargin: 20
-                        anchors.leftMargin: 20
-                        anchors.rightMargin: 20
+                        anchors { left: parent.left; right: parent.right; top: parent.top }
+                        anchors { topMargin: 20; leftMargin: 20; rightMargin: 20 }
                         spacing: 16
-                        Text {
+                        ColumnLayout {
                             Layout.fillWidth: true
-                            visible: dialog.updates !== null
-                            text: dialog.updates ? qsTr("You have version %1").arg(dialog.updates.currentVersion) : ""
-                            color: Theme.textDim
-                            font.pixelSize: Theme.smallFontSize
-                            wrapMode: Text.WordWrap
+                            spacing: 3
+                            Text {
+                                Layout.fillWidth: true
+                                text: dialog.updates ? qsTr("You have version %1").arg(dialog.updates.currentVersion) : ""
+                                color: Theme.text
+                                font.pixelSize: 14
+                                font.weight: Font.DemiBold
+                                wrapMode: Text.WordWrap
+                            }
+                            Text {
+                                objectName: "checkUpdatesStatus"
+                                Layout.fillWidth: true
+                                text: dialog.updateStatus
+                                color: dialog.updates && dialog.updates.available ? Theme.accent : Theme.textDim
+                                font.pixelSize: Theme.smallFontSize
+                                wrapMode: Text.WordWrap
+                            }
                         }
                         Pill {
+                            readonly property string actionId: dialog.updates && dialog.updates.available
+                                                             ? "updates.show" : "updates.check"
                             objectName: "checkUpdatesButton"
-                            text: dialog.actions.title("updates.check")
-                            enabled: dialog.actions.isEnabled("updates.check")
-                            onClicked: dialog.actions.trigger("updates.check")
+                            selected: actionId === "updates.show"
+                            text: (dialog.actions.language, dialog.actions.title(actionId))
+                            enabled: dialog.updates !== null && !dialog.updates.checking
+                            opacity: enabled ? 1 : 0.5
+                            onClicked: {
+                                if (actionId === "updates.show")
+                                    dialog.close()
+                                dialog.actions.trigger(actionId)
+                            }
                         }
                     }
                 }

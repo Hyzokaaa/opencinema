@@ -24,6 +24,21 @@ QString UpdatesVm::currentVersion() const
     return m_checker->currentVersion();
 }
 
+bool UpdatesVm::checking() const
+{
+    return m_checker->checking();
+}
+
+bool UpdatesVm::checkFailed() const
+{
+    return m_checker->checkFailed();
+}
+
+QDateTime UpdatesVm::lastChecked() const
+{
+    return m_checker->lastChecked().toLocalTime();
+}
+
 bool UpdatesVm::promptVisible() const
 {
     return m_checker->promptVisible();

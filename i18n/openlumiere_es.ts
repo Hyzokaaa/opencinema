@@ -870,6 +870,26 @@
   <context>
     <name>SettingsDialog</name>
     <message>
+      <source>Checking for updates…</source>
+      <translation>Buscando actualizaciones…</translation>
+    </message>
+    <message>
+      <source>Never checked</source>
+      <translation>Nunca se ha consultado</translation>
+    </message>
+    <message>
+      <source>Last checked: %1</source>
+      <translation>Última consulta: %1</translation>
+    </message>
+    <message>
+      <source>Version %1 is available</source>
+      <translation>La versión %1 está disponible</translation>
+    </message>
+    <message>
+      <source>Could not check for updates</source>
+      <translation>No se pudieron buscar actualizaciones</translation>
+    </message>
+    <message>
       <source>You have version %1</source>
       <translation>Tienes la versión %1</translation>
     </message>

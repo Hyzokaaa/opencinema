@@ -193,6 +193,15 @@ const SettingsSchema &SettingsSchema::standard()
             .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "experimental, beta, test, nightly, development, preview, channel, update")),
         },
         {
+            // When the list of versions was last read (UTC, ISO 8601).
+            .key = settings::kLastUpdateCheck,
+            .type = QMetaType::fromType<QString>(),
+            .defaultValue = QString(),
+            .category = QStringLiteral("updates"),
+            .title = QStringLiteral("Last check"),
+            .hidden = true,
+        },
+        {
             // A version the user chose not to hear about again.
             .key = settings::kSkippedUpdate,
             .type = QMetaType::fromType<QString>(),

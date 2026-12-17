@@ -319,6 +319,28 @@ private Q_SLOTS:
         QVERIFY(!experimental.experimental());
     }
 
+    void remembersWhenItLastLooked()
+    {
+        make(QStringLiteral("0.2.0"));
+        QVERIFY(!m_checker->lastChecked().isValid());
+        const auto good = m_feed.answer;
+
+        m_feed.answer = fail(Error::Code::Timeout, QStringLiteral("no network"));
+        QVERIFY(m_actions->trigger(QStringLiteral("updates.check")));
+        QTRY_VERIFY(!m_checker->checking());
+        QVERIFY(m_checker->checkFailed());
+        QVERIFY(!m_checker->lastChecked().isValid()); // it saw nothing
+
+        m_feed.answer = good;
+        QVERIFY(m_actions->trigger(QStringLiteral("updates.check")));
+        QTRY_VERIFY(!m_checker->checking());
+        QVERIFY(!m_checker->checkFailed());
+        QVERIFY(qAbs(m_checker->lastChecked().secsTo(QDateTime::currentDateTimeUtc())) < 60);
+        // Kept for the next run.
+        make(QStringLiteral("0.2.0"));
+        QVERIFY(m_checker->lastChecked().isValid());
+    }
+
     void failedInstallLeavesTheDownloadPage()
     {
         FakeUpdateInstaller installer;

@@ -7,6 +7,7 @@
 #include "i_release_feed.h"
 #include "result.h"
 
+#include <QDateTime>
 #include <QObject>
 #include <QString>
 #include <QTimer>
@@ -58,6 +59,11 @@ public:
     QString availableVersion() const { return m_available ? m_available->toString() : QString(); }
     QString releasePage() const { return m_page; }
     QString currentVersion() const { return m_current ? m_current->toString() : QString(); }
+    // Looking right now; the last look failed; when one last succeeded
+    // (invalid: never), remembered between runs.
+    bool checking() const { return m_checking; }
+    bool checkFailed() const { return m_checkFailed; }
+    QDateTime lastChecked() const;
     // The announcement prompt is up.
     bool promptVisible() const;
     // The new version can be installed from here ("updates.install").
@@ -112,6 +118,7 @@ private:
     double m_progress = 0.0;
     QString m_announced; // shown on screen once per version and run
     bool m_checking = false;
+    bool m_checkFailed = false;
     bool m_promptWanted = false;
     bool m_promptForced = false; // asked for: shows even over a playing video
     QTimer m_timer;
