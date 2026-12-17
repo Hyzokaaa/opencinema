@@ -870,6 +870,10 @@
       <translation>Subtitles</translation>
     </message>
     <message>
+      <source>You have version %1</source>
+      <translation>You have version %1</translation>
+    </message>
+    <message>
       <source>Same folder</source>
       <translation>Same folder</translation>
     </message>

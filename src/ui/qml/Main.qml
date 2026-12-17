@@ -423,6 +423,7 @@ Window {
         settings: root.settings
         actions: root.actions
     }
+        updates: root.updates
 
     PlayerMenu {
         id: contextMenu

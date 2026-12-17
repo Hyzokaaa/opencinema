@@ -13,6 +13,8 @@ Popup {
 
     required property SettingsVm settings
     required property ActionsVm actions
+    // For the Updates category: the version and a check button.
+    property UpdatesVm updates: null
 
     // Up to this many choices show as buttons; more, as a drop-down list.
     readonly property int maxButtons: 6
@@ -166,6 +168,38 @@ Popup {
                 spacing: 0
                 topMargin: 6
                 bottomMargin: 12
+
+                // Updates: which version this is, and a check right now.
+                footer: Item {
+                    readonly property bool shown: dialog.category === "updates" && dialog.query.length === 0
+                    width: ListView.view ? ListView.view.width : 0
+                    height: shown ? checkRow.implicitHeight + 28 : 0
+                    visible: shown
+                    RowLayout {
+                        id: checkRow
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.topMargin: 20
+                        anchors.leftMargin: 20
+                        anchors.rightMargin: 20
+                        spacing: 16
+                        Text {
+                            Layout.fillWidth: true
+                            visible: dialog.updates !== null
+                            text: dialog.updates ? qsTr("You have version %1").arg(dialog.updates.currentVersion) : ""
+                            color: Theme.textDim
+                            font.pixelSize: Theme.smallFontSize
+                            wrapMode: Text.WordWrap
+                        }
+                        Pill {
+                            objectName: "checkUpdatesButton"
+                            text: dialog.actions.title("updates.check")
+                            enabled: dialog.actions.isEnabled("updates.check")
+                            onClicked: dialog.actions.trigger("updates.check")
+                        }
+                    }
+                }
 
                 delegate: ColumnLayout {
                     id: row

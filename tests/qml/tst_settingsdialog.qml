@@ -17,6 +17,7 @@ Item {
         parent: Overlay.overlay
         settings: testSettings
         actions: testActions
+        updates: testUpdates
     }
 
     TestCase {
@@ -38,7 +39,19 @@ Item {
             tryCompare(list, "count", 4) // language, stay on top, title bar, single window
         }
 
-        function test_searchFindsAcrossCategories() {
+        function test_updatesCanBeCheckedFromThere() {
+            const list = findChild(dialog.contentItem, "settingsList")
+            dialog.category = "updates"
+            tryCompare(list, "count", 2) // tell me, experimental versions
+            const button = findChild(list.footerItem, "checkUpdatesButton")
+            verify(button)
+            tryVerify(() => list.footerItem.visible && button.enabled)
+            compare(button.text, "Check for updates")
+            dialog.category = "interface"
+            tryVerify(() => !list.footerItem.visible)
+        }
+
+                function test_searchFindsAcrossCategories() {
             const search = findChild(dialog.contentItem, "settingsSearch")
             search.text = "idioma"
             const list = findChild(dialog.contentItem, "settingsList")
