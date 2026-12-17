@@ -220,13 +220,34 @@ private Q_SLOTS:
         QSignalSpy osd(m_osd.get(), &Osd::message);
         QVERIFY(trigger("subtitles.syncAudio"));
         QTRY_VERIFY(m_service->syncing());
-        QCOMPARE(m_engine->lastSyncOutput(), QStringLiteral("/cache/Show.spa.synced.srt"));
+        QCOMPARE(m_engine->lastSyncOutput(), QStringLiteral("/cache/subtitles/Show S01E01.Show.spa.synced.srt"));
         QVERIFY(!trigger("subtitles.syncAudio")); // already syncing
         m_engine->finishSync(SyncOutcome::Synced);
         QVERIFY(!m_service->syncing());
         QCOMPARE(tracksOfType(m_backend->state()->tracks(), TrackType::Subtitle).last().title,
-                 QStringLiteral("Show.spa.synced.srt"));
+                 QStringLiteral("Show S01E01.Show.spa.synced.srt"));
         QCOMPARE(lastOsd(osd), QStringLiteral("Subtitles synced"));
+
+        // The synced copy is now the selected one: syncing it again keeps the name.
+        QVERIFY(trigger("subtitles.syncAudio"));
+        QCOMPARE(m_engine->lastSyncOutput(), QStringLiteral("/cache/subtitles/Show S01E01.Show.spa.synced.srt"));
+    }
+
+    void syncWorksForAnyExternalSubtitle()
+    {
+        // Dropped in or found next to the video, not downloaded here.
+        m_backend->addSubtitle(MediaSource{QStringLiteral("/videos/English.srt")});
+        QVERIFY(trigger("subtitles.syncAudio"));
+        QCOMPARE(m_engine->lastSyncOutput(), QStringLiteral("/cache/subtitles/Show S01E01.English.synced.srt"));
+        m_engine->finishSync(SyncOutcome::AlreadyInSync);
+
+        // One inside the video cannot be synced: the engine needs a file.
+        TrackList tracks = m_backend->state()->tracks();
+        for (Track &t : tracks)
+            t.selected = false;
+        tracks.append(Track{TrackType::Subtitle, 9, QStringLiteral("English"), {}, QStringLiteral("subrip"), true, false, {}});
+        m_backend->state()->setTracks(tracks);
+        QVERIFY(!trigger("subtitles.syncAudio"));
     }
 
     void syncNeedsTheEngineToSupportIt()

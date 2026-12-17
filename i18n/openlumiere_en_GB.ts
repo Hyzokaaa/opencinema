@@ -978,8 +978,8 @@
       <translation>Delay: right click › Subtitles (Z / X). Out of sync? Right click › Subtitles › Sync with the audio.</translation>
     </message>
     <message>
-      <source>Delay and sync: right click › Subtitles (Z / X).</source>
-      <translation>Delay and sync: right click › Subtitles (Z / X).</translation>
+      <source>Delay: right click › Subtitles (Z / X). Only subtitles loaded from a file can be synced with the audio, not the ones inside the video.</source>
+      <translation>Delay: right click › Subtitles (Z / X). Only subtitles loaded from a file can be synced with the audio, not the ones inside the video.</translation>
     </message>
   </context>
   <context>

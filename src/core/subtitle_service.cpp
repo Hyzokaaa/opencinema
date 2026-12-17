@@ -14,6 +14,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QLocale>
+#include <QUrl>
 
 #include <algorithm>
 
@@ -70,6 +71,8 @@ SubtitleService::SubtitleService(ISubtitleEngine *engine, IPlayerBackend *backen
     connect(engine, &ISubtitleEngine::availabilityChanged, this, &SubtitleService::changed);
     // Another file: what was found belongs to the previous one.
     connect(backend->state(), &PlayerState::mediaLocationChanged, this, &SubtitleService::reset);
+    // Another subtitle selected: sync follows it.
+    connect(backend->state(), &PlayerState::tracksChanged, this, &SubtitleService::changed);
 }
 
 Result<void> SubtitleService::registerInto(ActionRegistry &registry)
@@ -97,9 +100,21 @@ Result<void> SubtitleService::registerInto(ActionRegistry &registry)
     return {};
 }
 
+QString SubtitleService::selectedSubtitleFile() const
+{
+    for (const Track &t : m_backend->state()->tracks()) {
+        if (t.type != TrackType::Subtitle || !t.selected || !t.external)
+            continue;
+        if (t.externalFile.startsWith(QLatin1String("file://")))
+            return QUrl(t.externalFile).toLocalFile();
+        return t.externalFile.contains(QLatin1String("://")) ? QString() : t.externalFile;
+    }
+    return {};
+}
+
 bool SubtitleService::canSyncLoaded() const
 {
-    return !m_loadedPath.isEmpty() && m_engine->canSync() && !syncing() && m_backend->state()->hasMedia();
+    return !selectedSubtitleFile().isEmpty() && m_engine->canSync() && !syncing() && m_backend->state()->hasMedia();
 }
 
 QStringList SubtitleService::searchLanguages() const
@@ -249,7 +264,6 @@ void SubtitleService::use(const QString &resultId)
                 return;
             }
             m_loadedResultId = resultId;
-            m_loadedPath = r->path;
             m_backend->addSubtitle(MediaSource{r->path});
             m_osd->show(tr("Subtitles: %1").arg(name));
             Q_EMIT changed();
@@ -260,9 +274,18 @@ void SubtitleService::syncAudio()
 {
     if (!canSyncLoaded())
         return;
-    const QFileInfo fi(m_loadedPath);
-    const QString output = fi.dir().filePath(fi.completeBaseName() + QStringLiteral(".synced.") + fi.suffix());
-    const QString subtitle = m_loadedPath;
+    const QString subtitle = selectedSubtitleFile();
+    // Into the download folder: the video's folder may be read-only (the
+    // Flatpak only reads Videos). "x.synced.srt" synced again stays so.
+    const QFileInfo fi(subtitle);
+    QString base = fi.completeBaseName();
+    if (base.endsWith(QLatin1String(".synced")))
+        base.chop(7);
+    // "English.srt" of two films must not share one synced file.
+    const QString video = QFileInfo(m_backend->state()->mediaLocation()).completeBaseName();
+    if (!base.startsWith(video))
+        base = video + QLatin1Char('.') + base;
+    const QString output = QDir(m_downloadDirectory).filePath(base + QStringLiteral(".synced.") + fi.suffix());
     m_syncStarting = true;
     m_osd->show(tr("Syncing subtitles…"));
     Q_EMIT changed();
@@ -286,10 +309,8 @@ void SubtitleService::onSyncFinished(const QString &syncId, SyncOutcome outcome,
     m_syncId.clear();
     switch (outcome) {
     case SyncOutcome::Synced:
-        if (m_backend->state()->hasMedia()) {
+        if (m_backend->state()->hasMedia())
             m_backend->addSubtitle(MediaSource{path});
-            m_loadedPath = path;
-        }
         m_osd->show(tr("Subtitles synced"));
         break;
     case SyncOutcome::AlreadyInSync:
@@ -315,7 +336,6 @@ void SubtitleService::reset()
     m_providers.clear();
     m_results.clear();
     m_loadedResultId.clear();
-    m_loadedPath.clear();
     m_syncId.clear();
     Q_EMIT changed();
 }

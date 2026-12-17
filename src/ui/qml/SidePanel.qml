@@ -452,7 +452,7 @@ Rectangle {
                 Layout.margins: 16
                 text: panel.subtitles.canSync
                       ? qsTr("Delay: right click › Subtitles (Z / X). Out of sync? Right click › Subtitles › Sync with the audio.")
-                      : qsTr("Delay and sync: right click › Subtitles (Z / X).")
+                      : qsTr("Delay: right click › Subtitles (Z / X). Only subtitles loaded from a file can be synced with the audio, not the ones inside the video.")
                 wrapMode: Text.WordWrap
                 color: Theme.textMuted
                 font.pixelSize: Theme.smallFontSize

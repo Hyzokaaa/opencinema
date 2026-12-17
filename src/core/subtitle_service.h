@@ -46,6 +46,8 @@ public:
     QString busyResultId() const { return m_busyResultId; }
     QString loadedResultId() const { return m_loadedResultId; }
     bool syncing() const { return !m_syncId.isEmpty() || m_syncStarting; }
+    // The selected subtitle can be synced: an external file (downloaded,
+    // dropped, or found next to the video), not one inside the video.
     bool canSyncLoaded() const;
     bool isAvailable() const { return m_engine->isAvailable(); }
 
@@ -57,6 +59,7 @@ Q_SIGNALS:
     void changed();
 
 private:
+    QString selectedSubtitleFile() const;
     void search();
     void cancel();
     void use(const QString &resultId);
@@ -90,7 +93,6 @@ private:
 
     QString m_busyResultId;
     QString m_loadedResultId;
-    QString m_loadedPath;
     QString m_syncId;
     bool m_syncStarting = false;
 };

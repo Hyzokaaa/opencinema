@@ -978,8 +978,8 @@
       <translation>Retraso: clic derecho › Subtítulos (Z / X). ¿Desincronizados? Clic derecho › Subtítulos › Sincronizar con el audio.</translation>
     </message>
     <message>
-      <source>Delay and sync: right click › Subtitles (Z / X).</source>
-      <translation>Retraso y sincronización: clic derecho › Subtítulos (Z / X).</translation>
+      <source>Delay: right click › Subtitles (Z / X). Only subtitles loaded from a file can be synced with the audio, not the ones inside the video.</source>
+      <translation>Retraso: clic derecho › Subtítulos (Z / X). Solo se pueden sincronizar con el audio los subtítulos cargados de un archivo, no los que van dentro del vídeo.</translation>
     </message>
   </context>
   <context>

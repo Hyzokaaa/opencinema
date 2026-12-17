@@ -278,8 +278,10 @@ int main(int argc, char **argv)
         engineCommand->environment << QStringLiteral("SUBHUNTER_DATA_DIR=") + dataDir + QStringLiteral("/subhunter");
     qCInfo(lcApp).noquote() << "subtitle engine:" << (engineCommand ? engineCommand->program : QStringLiteral("none"));
     ol::EngineClient subtitleEngine(engineCommand);
-    ol::SubtitleService subtitleService(&subtitleEngine, engineBackend, &settings, &osd,
-                                        dataDir + QStringLiteral("/subtitles"));
+    // Downloaded and synced subtitles; the engine only creates it to download.
+    const QString subtitlesDir = dataDir + QStringLiteral("/subtitles");
+    QDir().mkpath(subtitlesDir);
+    ol::SubtitleService subtitleService(&subtitleEngine, engineBackend, &settings, &osd, subtitlesDir);
     for (auto r : {playbackActions.registerInto(actions), shell.registerInto(actions), playlist.registerInto(actions),
                    subtitleService.registerInto(actions), settings.registerInto(actions, &osd),
                    updates.registerInto(actions), recentFiles.registerInto(actions)}) {
