@@ -1,0 +1,76 @@
+# SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# The website and the signed Flatpak repository on GitHub Pages. Called by
+# ci.yml after a release (branch "master") or a build of main (branch
+# "experimental"), with that run's "flatpak-repo" artifact.
+name: Pages
+
+on:
+  workflow_call:
+
+env:
+  FLATPAK_REPO_URL: https://hyzokaaa.github.io/openlumiere
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:kde-6.10
+    # One at a time: each one adds its branch to what is published.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: flatpak-repo-${{ github.sha }}
+      # The published repository, with the build's branch replaced: a
+      # release changes "master", a build of main "experimental".
+      - name: Flatpak repository
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY }}
+        run: |
+          command -v gpg >/dev/null || dnf install -y gnupg2
+          command -v ostree >/dev/null || dnf install -y ostree
+          export GNUPGHOME="$(mktemp -d)"
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          key=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')
+          test -n "$key"
+          tar -xf flatpak-repo.tar && mv repo build
+          mkdir site
+          ostree --repo=site/repo init --mode=archive-z2
+          # The signed summary vouches for every commit (appstream ones carry
+          # no signature of their own).
+          ostree --repo=site/repo remote add --gpg-import=packaging/linux/flatpak/openlumiere-repo.gpg \
+            --set=gpg-verify=false --set=gpg-verify-summary=true live "$FLATPAK_REPO_URL/repo/"
+          ostree --repo=site/repo pull --mirror live
+          ostree --repo=site/repo remote delete live
+          ostree --repo=site/repo refs
+          # Signed commits on top of the published ones: the update downloads
+          # only what changed (static deltas from them).
+          flatpak build-commit-from --src-repo=build --gpg-sign="$key" --gpg-homedir="$GNUPGHOME" \
+            site/repo $(flatpak repo --branches build | cut -f1)
+          flatpak build-update-repo site/repo --gpg-sign="$key" --gpg-homedir="$GNUPGHOME" \
+            --title="OpenLumière" --default-branch=master --generate-static-deltas \
+            --static-delta-ignore-ref='*.Debug' --prune --prune-depth=0
+          flatpak repo --branches site/repo
+          ostree --repo=site/repo static-delta list | head -20
+          key64=$(base64 -w0 packaging/linux/flatpak/openlumiere-repo.gpg)
+          # The website (website/) next to the repository.
+          for f in openlumiere.flatpakref openlumiere-experimental.flatpakref openlumiere.flatpakrepo; do
+            sed -e "s|@URL@|$FLATPAK_REPO_URL|g" -e "s|@GPGKEY@|$key64|" website/$f.in > site/$f
+          done
+          sed "s|@URL@|$FLATPAK_REPO_URL|g" website/index.html > site/index.html
+          cp -r website/img website/fonts site/
+          cp packaging/icons/io.github.hyzokaaa.OpenLumiere.svg site/icon.svg
+          du -sh site site/repo
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

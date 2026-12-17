@@ -434,16 +434,22 @@ jobs:
           gh release create "$GITHUB_REF_NAME" assets/* --repo "$GITHUB_REPOSITORY" \
             --title "OpenLumière $version" --notes-file notes.md "${flags[@]}"
 
-  # Each build of main replaces the release tagged "experimental" (a
-  # pre-release, never "latest"); the app reads its version from the title.
-  # After "pages", so the Flatpak branch is there when the app hears of it.
+  # Every build of main, once Linux and Windows pass: first the Flatpak
+  # branch, then the release tagged "experimental" (a pre-release, never
+  # "latest"), so the branch is there when the app hears of it. macOS does
+  # not hold them up: its package joins the release when its job ends.
+  experimental-pages:
+    needs: [architecture, sanitizers, linux-flatpak, windows]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    secrets: inherit
+
   experimental:
-    needs: [architecture, sanitizers, linux-flatpak, windows, macos, pages]
-    # "pages" passed only if everything else did; a plain condition would
-    # skip this job, as "pages" follows the (skipped) release job.
-    if: >-
-      !cancelled() && needs.pages.result == 'success' &&
-      github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: experimental-pages
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -454,95 +460,37 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: assets
-          pattern: openlumiere-*
+          pattern: openlumiere-{linux,windows}-*
           merge-multiple: true
-      - name: Publish
+      - run: scripts/publish-experimental.sh release assets
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          # As CMakeLists.txt builds it (project version, suffix, build number).
-          base=$(sed -n '/^project(OpenLumiere/,/)/p' CMakeLists.txt | grep -oP 'VERSION\s+\K[0-9.]+' | head -1)
-          suffix=$(grep -oP 'OL_VERSION_SUFFIX "\K[^"]*' CMakeLists.txt)
-          version="$base$suffix+dev.$(git rev-list --count HEAD)"
-          test -n "$base"
-          echo "$version"
-          cd assets
-          sha256sum OpenLumiere-* > SHA256SUMS
-          cd ..
-          gh release delete experimental --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
-          gh release create experimental assets/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --prerelease --latest=false --title "OpenLumière $version" \
-            --notes "Experimental build of main ($GITHUB_SHA). It may have bugs. Turn on \"Experimental versions\" in Options to update to these builds; on Linux install it from the website."
 
-  # The Flatpak repository goes live after the release (or by hand from
-  # main): "flatpak update" then finds the new version.
-  pages:
-    needs: [architecture, sanitizers, linux-flatpak, windows, macos, release]
-    # After a release, or for an experimental build when everything passed.
-    if: >-
-      !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') &&
-      (needs.release.result == 'success' ||
-       (needs.release.result == 'skipped' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'))
+  experimental-macos:
+    needs: [experimental, macos]
     runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:kde-6.10
-    # One at a time: each one adds its branch to what is published.
-    concurrency:
-      group: pages
-      cancel-in-progress: false
     permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
-          name: flatpak-repo-${{ github.sha }}
-      # The published repository, with the build's branch replaced: a
-      # release changes "master", a build of main "experimental".
-      - name: Flatpak repository
+          path: assets
+          pattern: openlumiere-macos-*
+          merge-multiple: true
+      - run: scripts/publish-experimental.sh macos assets
         env:
-          GPG_PRIVATE_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY }}
-        run: |
-          command -v gpg >/dev/null || dnf install -y gnupg2
-          command -v ostree >/dev/null || dnf install -y ostree
-          export GNUPGHOME="$(mktemp -d)"
-          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
-          key=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')
-          test -n "$key"
-          tar -xf flatpak-repo.tar && mv repo build
-          mkdir site
-          ostree --repo=site/repo init --mode=archive-z2
-          # The signed summary vouches for every commit (appstream ones carry
-          # no signature of their own).
-          ostree --repo=site/repo remote add --gpg-import=packaging/linux/flatpak/openlumiere-repo.gpg \
-            --set=gpg-verify=false --set=gpg-verify-summary=true live "$FLATPAK_REPO_URL/repo/"
-          ostree --repo=site/repo pull --mirror live
-          ostree --repo=site/repo remote delete live
-          ostree --repo=site/repo refs
-          # Signed commits on top of the published ones: the update downloads
-          # only what changed (static deltas from them).
-          flatpak build-commit-from --src-repo=build --gpg-sign="$key" --gpg-homedir="$GNUPGHOME" \
-            site/repo $(flatpak repo --branches build | cut -f1)
-          flatpak build-update-repo site/repo --gpg-sign="$key" --gpg-homedir="$GNUPGHOME" \
-            --title="OpenLumière" --default-branch=master --generate-static-deltas \
-            --static-delta-ignore-ref='*.Debug' --prune --prune-depth=0
-          flatpak repo --branches site/repo
-          ostree --repo=site/repo static-delta list | head -20
-          key64=$(base64 -w0 packaging/linux/flatpak/openlumiere-repo.gpg)
-          # The website (website/) next to the repository.
-          for f in openlumiere.flatpakref openlumiere-experimental.flatpakref openlumiere.flatpakrepo; do
-            sed -e "s|@URL@|$FLATPAK_REPO_URL|g" -e "s|@GPGKEY@|$key64|" website/$f.in > site/$f
-          done
-          sed "s|@URL@|$FLATPAK_REPO_URL|g" website/index.html > site/index.html
-          cp -r website/img website/fonts site/
-          cp packaging/icons/io.github.hyzokaaa.OpenLumiere.svg site/icon.svg
-          du -sh site site/repo
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-      - id: deploy
-        uses: actions/deploy-pages@v4
+          GH_TOKEN: ${{ github.token }}
+
+  # After a release, the Flatpak repository: "flatpak update" then finds the
+  # new version.
+  pages:
+    needs: release
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    secrets: inherit
