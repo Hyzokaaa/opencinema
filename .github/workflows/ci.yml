@@ -439,7 +439,11 @@ jobs:
   # After "pages", so the Flatpak branch is there when the app hears of it.
   experimental:
     needs: [architecture, sanitizers, linux-flatpak, windows, macos, pages]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    # "pages" passed only if everything else did; a plain condition would
+    # skip this job, as "pages" follows the (skipped) release job.
+    if: >-
+      !cancelled() && needs.pages.result == 'success' &&
+      github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write
