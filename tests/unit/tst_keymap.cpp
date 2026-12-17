@@ -36,6 +36,13 @@ private Q_SLOTS:
                  QStringLiteral("view.toggleFullscreen"));
     }
 
+    void pageKeysWalkTheFolder()
+    {
+        const Keymap m = Keymap::defaults();
+        QCOMPARE(m.lookup(InputChord::keyPress(Qt::Key_PageUp))->actionId, QStringLiteral("playlist.previous"));
+        QCOMPARE(m.lookup(InputChord::keyPress(Qt::Key_PageDown))->actionId, QStringLiteral("playlist.next"));
+    }
+
     void bindReplacesAndUnbindRemoves()
     {
         Keymap m;

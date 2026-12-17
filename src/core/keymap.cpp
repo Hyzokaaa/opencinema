@@ -18,6 +18,8 @@ Keymap Keymap::defaults()
     m.bind(key(Qt::Key_Right, Qt::NoModifier), {QStringLiteral("playback.seek"), 5.0});
     m.bind(key(Qt::Key_Left, Qt::ShiftModifier), {QStringLiteral("playback.seek"), -60.0});
     m.bind(key(Qt::Key_Right, Qt::ShiftModifier), {QStringLiteral("playback.seek"), 60.0});
+    m.bind(key(Qt::Key_PageUp, Qt::NoModifier), {QStringLiteral("playlist.previous"), {}});
+    m.bind(key(Qt::Key_PageDown, Qt::NoModifier), {QStringLiteral("playlist.next"), {}});
     m.bind(key(Qt::Key_Up, Qt::NoModifier), {QStringLiteral("audio.volumeStep"), 5.0});
     m.bind(key(Qt::Key_Down, Qt::NoModifier), {QStringLiteral("audio.volumeStep"), -5.0});
     m.bind(InputChord::of(K::WheelUp), {QStringLiteral("audio.volumeStep"), 5.0});
