@@ -53,6 +53,8 @@ public:
     QString pendingDownload() const { return m_downloadId; }
     void finishDownload(const Result<DownloadedSubtitle> &result);
 
+    // The next sync finishes before its id is handed out.
+    void finishNextSyncEarly() { m_syncEarly = true; }
     QString lastSyncOutput() const { return m_syncOutput; }
     void finishSync(SyncOutcome outcome, const QString &error = {});
 
@@ -63,6 +65,7 @@ private:
     QString m_failStart;
     int m_searches = 0;
     int m_syncs = 0;
+    bool m_syncEarly = false;
     SearchRequest m_lastRequest;
     QStringList m_cancelled;
     std::shared_ptr<QPromise<Result<QString>>> m_startPromise;

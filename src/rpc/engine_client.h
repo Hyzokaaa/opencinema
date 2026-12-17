@@ -58,7 +58,7 @@ public:
     ~EngineClient() override;
 
     bool isAvailable() const override { return m_command.has_value(); }
-    bool canSync() const override { return m_canSync; }
+    bool canSync() const override { return isAvailable() && m_canSync; }
     QFuture<Result<QString>> startSearch(const SearchRequest &request) override;
     void cancelSearch(const QString &searchId) override;
     QFuture<Result<DownloadedSubtitle>> download(const QString &resultId, const QString &directory,
@@ -81,6 +81,7 @@ private:
     void onInitialized(const Result<QJsonValue> &result);
     void onProcessGone(const QString &why);
     void onNotification(const QString &method, const QJsonObject &params);
+    void failSyncs(const QString &why);
     void heartbeat();
     void touch();
     void stop();
@@ -90,13 +91,15 @@ private:
     QProcess *m_process = nullptr;
     JsonRpcPeer *m_peer = nullptr;
     bool m_ready = false;
-    bool m_canSync = false;
+    bool m_canSync = true; // until the engine says otherwise
     std::shared_ptr<QPromise<Result<void>>> m_starting; // while starting
     QByteArray m_stderrBuffer;
 
     QTimer m_heartbeat;
     QTimer m_idle;
     int m_searchesInFlight = 0;
+    QStringList m_syncsInFlight;
+    QStringList m_syncsDone; // finished before their id was handed out
     int m_crashes = 0;          // consecutive, for the restart pause
     QElapsedTimer m_sinceCrash;
 };

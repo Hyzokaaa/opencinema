@@ -8,6 +8,7 @@
 //   crash-on-search  exits with code 3 on search.start
 //   silent-ping      stops answering after initialize (heartbeat test)
 //   no-sync          capabilities.sync = false
+//   crash-on-sync    accepts sync.start, then exits with code 3
 
 #include <QByteArray>
 #include <QDir>
@@ -130,6 +131,8 @@ int main()
         } else if (method == QLatin1String("sync.start")) {
             const QString yid = QStringLiteral("y%1").arg(++syncs);
             reply(id, QJsonObject{{QStringLiteral("syncId"), yid}});
+            if (mode == "crash-on-sync")
+                return 3;
             notify(QStringLiteral("sync.done"), {{QStringLiteral("syncId"), yid},
                                                  {QStringLiteral("result"), QStringLiteral("synced")},
                                                  {QStringLiteral("path"), params.value(QStringLiteral("outputPath"))}});

@@ -3,6 +3,8 @@
 
 #include "fake_subtitle_engine.h"
 
+#include <utility>
+
 namespace ol {
 
 namespace {
@@ -88,7 +90,10 @@ void FakeSubtitleEngine::finishDownload(const Result<DownloadedSubtitle> &result
 QFuture<Result<QString>> FakeSubtitleEngine::startSync(const QString &, const QString &, const QString &outputPath)
 {
     m_syncOutput = outputPath;
-    return ready<Result<QString>>(QStringLiteral("y%1").arg(++m_syncs));
+    const QString id = QStringLiteral("y%1").arg(++m_syncs);
+    if (std::exchange(m_syncEarly, false))
+        finishSync(SyncOutcome::AlreadyInSync);
+    return ready<Result<QString>>(id);
 }
 
 void FakeSubtitleEngine::finishSync(SyncOutcome outcome, const QString &error)

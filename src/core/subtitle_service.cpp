@@ -17,6 +17,7 @@
 #include <QUrl>
 
 #include <algorithm>
+#include <utility>
 
 namespace ol {
 
@@ -287,15 +288,23 @@ void SubtitleService::syncAudio()
         base = video + QLatin1Char('.') + base;
     const QString output = QDir(m_downloadDirectory).filePath(base + QStringLiteral(".synced.") + fi.suffix());
     m_syncStarting = true;
+    m_earlySync.reset();
+    const quint64 generation = ++m_syncGeneration;
     m_osd->show(tr("Syncing subtitles…"));
     Q_EMIT changed();
     m_engine->startSync(m_backend->state()->mediaLocation(), subtitle, output)
-        .then(this, [this](const Result<QString> &id) {
+        .then(this, [this, generation](const Result<QString> &id) {
+            if (generation != m_syncGeneration)
+                return; // another file now
             m_syncStarting = false;
             if (!id) {
                 m_osd->show(tr("Sync failed: %1").arg(id.error().message));
             } else {
                 m_syncId = *id;
+                if (const auto early = std::exchange(m_earlySync, std::nullopt); early && early->id == *id) {
+                    onSyncFinished(early->id, early->outcome, early->path, early->error);
+                    return;
+                }
             }
             Q_EMIT changed();
         });
@@ -304,7 +313,9 @@ void SubtitleService::syncAudio()
 void SubtitleService::onSyncFinished(const QString &syncId, SyncOutcome outcome, const QString &path,
                                      const QString &error)
 {
-    if (syncId != m_syncId)
+    if (m_syncStarting)
+        m_earlySync = EarlySync{syncId, outcome, path, error}; // its id is still on the way
+    if (syncId != m_syncId || m_syncId.isEmpty())
         return;
     m_syncId.clear();
     switch (outcome) {
@@ -337,6 +348,9 @@ void SubtitleService::reset()
     m_results.clear();
     m_loadedResultId.clear();
     m_syncId.clear();
+    ++m_syncGeneration;
+    m_syncStarting = false;
+    m_earlySync.reset();
     Q_EMIT changed();
 }
 

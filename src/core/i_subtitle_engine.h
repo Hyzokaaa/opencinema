@@ -69,7 +69,9 @@ public:
 
     // False when there is no engine installed: the UI hides online search.
     virtual bool isAvailable() const = 0;
-    // Whether sync works here (it needs ffmpeg next to the engine).
+    // Whether sync works here (it needs ffmpeg next to the engine). An
+    // engine that has not run yet counts as able: starting a sync runs it,
+    // and fails if it turns out it cannot.
     virtual bool canSync() const = 0;
 
     // Resolves with the search id once the search has started.
@@ -77,7 +79,8 @@ public:
     virtual void cancelSearch(const QString &searchId) = 0;
     virtual QFuture<Result<DownloadedSubtitle>> download(const QString &resultId, const QString &directory,
                                                          const QString &videoPath) = 0;
-    // Resolves with the sync id; the outcome arrives through syncFinished.
+    // Resolves with the sync id; the outcome arrives through syncFinished,
+    // always, also when the engine dies meanwhile.
     virtual QFuture<Result<QString>> startSync(const QString &videoPath, const QString &subtitlePath,
                                                const QString &outputPath) = 0;
 

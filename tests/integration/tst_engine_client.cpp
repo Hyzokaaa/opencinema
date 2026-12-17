@@ -48,6 +48,7 @@ private Q_SLOTS:
     {
         EngineClient client(std::nullopt);
         QVERIFY(!client.isAvailable());
+        QVERIFY(!client.canSync());
         QCOMPARE(await(client.startSearch({})).error().code, Error::Code::Unsupported);
     }
 
@@ -56,6 +57,7 @@ private Q_SLOTS:
         EngineClient client(fakeEngine());
         QVERIFY(client.isAvailable());
         QVERIFY(!client.isRunning()); // started lazily
+        QVERIFY(client.canSync());    // and sync does not wait for that
         QSignalSpy statuses(&client, &ISubtitleEngine::providerStatusChanged);
         QSignalSpy results(&client, &ISubtitleEngine::resultsFound);
         QSignalSpy done(&client, &ISubtitleEngine::searchFinished);
@@ -123,6 +125,30 @@ private Q_SLOTS:
         QVERIFY(client.isRunning());
     }
 
+    void syncStartsTheEngine()
+    {
+        EngineClient client(fakeEngine());
+        QSignalSpy done(&client, &ISubtitleEngine::syncFinished);
+        const auto id = await(client.startSync(QStringLiteral("/v.mkv"), QStringLiteral("/v.srt"), QStringLiteral("/o.srt")));
+        QVERIFY(id);
+        QTRY_COMPARE(done.count(), 1);
+        QCOMPARE(done[0][0].toString(), *id);
+        QCOMPARE(done[0][1].value<SyncOutcome>(), SyncOutcome::Synced);
+        QCOMPARE(done[0][2].toString(), QStringLiteral("/o.srt"));
+    }
+
+    void crashWhileSyncingIsReported()
+    {
+        qputenv("FAKE_ENGINE_MODE", "crash-on-sync");
+        EngineClient client(fakeEngine());
+        QSignalSpy done(&client, &ISubtitleEngine::syncFinished);
+        const auto id = await(client.startSync(QStringLiteral("/v.mkv"), QStringLiteral("/v.srt"), QStringLiteral("/o.srt")));
+        QVERIFY(id);
+        QTRY_COMPARE(done.count(), 1);
+        QCOMPARE(done[0][0].toString(), *id);
+        QCOMPARE(done[0][1].value<SyncOutcome>(), SyncOutcome::Failed);
+    }
+
     void missingProgramFailsCleanly()
     {
         EngineClient client(EngineCommand{QStringLiteral("/nonexistent/subhunter-engine"), {}});
@@ -169,6 +195,27 @@ private Q_SLOTS:
         const auto first = results[0][1].value<QList<SubtitleResult>>().first();
         QVERIFY(!first.id.isEmpty() && !first.name.isEmpty() && !first.provider.isEmpty());
         QVERIFY(first.score > 0);
+    }
+
+    // Against the real engine, by hand: a subtitle that is off, for a video
+    // with a right one inside (or speech to go by).
+    //   OL_REAL_ENGINE=… OL_REAL_VIDEO=/path/video.mkv OL_REAL_SUBTITLE=/path/late.srt tst_engine_client realSync
+    void realSync()
+    {
+        const QString command = qEnvironmentVariable("OL_REAL_ENGINE");
+        const QString video = qEnvironmentVariable("OL_REAL_VIDEO");
+        const QString subtitle = qEnvironmentVariable("OL_REAL_SUBTITLE");
+        if (command.isEmpty() || video.isEmpty() || subtitle.isEmpty())
+            QSKIP("OL_REAL_ENGINE / OL_REAL_VIDEO / OL_REAL_SUBTITLE not set");
+        QStringList parts = QProcess::splitCommand(command);
+        EngineClient client(EngineCommand{parts.takeFirst(), parts});
+        QSignalSpy done(&client, &ISubtitleEngine::syncFinished);
+        QVERIFY(client.canSync()); // before anything ran
+        const auto id = await(client.startSync(video, subtitle, subtitle + QStringLiteral(".synced.srt")), 30000);
+        QVERIFY2(id, qPrintable(id ? QString() : id.error().message));
+        QTRY_VERIFY_WITH_TIMEOUT(done.count() == 1, 120000);
+        QVERIFY2(done[0][1].value<SyncOutcome>() == SyncOutcome::Synced, qPrintable(done[0][3].toString()));
+        QVERIFY(QFile::exists(done[0][2].toString()));
     }
 
     void environmentReachesTheEngine()

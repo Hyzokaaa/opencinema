@@ -250,6 +250,23 @@ private Q_SLOTS:
         QVERIFY(!trigger("subtitles.syncAudio"));
     }
 
+    void syncIsAvailableAgainAfterAnyOutcome()
+    {
+        m_backend->addSubtitle(MediaSource{QStringLiteral("/videos/English.srt")});
+        QSignalSpy osd(m_osd.get(), &Osd::message);
+
+        // The outcome may come before the id.
+        m_engine->finishNextSyncEarly();
+        QVERIFY(trigger("subtitles.syncAudio"));
+        QVERIFY(!m_service->syncing());
+        QCOMPARE(lastOsd(osd), QStringLiteral("Subtitles were already in sync"));
+
+        QVERIFY(trigger("subtitles.syncAudio"));
+        m_engine->finishSync(SyncOutcome::Failed, QStringLiteral("the subtitle engine crashed"));
+        QVERIFY(!m_service->syncing());
+        QVERIFY(m_service->canSyncLoaded());
+    }
+
     void syncNeedsTheEngineToSupportIt()
     {
         m_engine->setCanSync(false);

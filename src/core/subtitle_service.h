@@ -10,6 +10,8 @@
 #include <QObject>
 #include <QTimer>
 
+#include <optional>
+
 namespace ol {
 
 class ActionRegistry;
@@ -95,6 +97,15 @@ private:
     QString m_loadedResultId;
     QString m_syncId;
     bool m_syncStarting = false;
+    quint64 m_syncGeneration = 0; // another file or sync: old answers do not count
+    struct EarlySync
+    {
+        QString id;
+        SyncOutcome outcome;
+        QString path;
+        QString error;
+    };
+    std::optional<EarlySync> m_earlySync; // the outcome came before the id
 };
 
 } // namespace ol

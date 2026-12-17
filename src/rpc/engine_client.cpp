@@ -81,7 +81,7 @@ EngineClient::EngineClient(std::optional<EngineCommand> command, Options options
     m_idle.setSingleShot(true);
     m_idle.setInterval(m_options.idleShutdownMs);
     connect(&m_idle, &QTimer::timeout, this, [this] {
-        if (m_searchesInFlight > 0) {
+        if (m_searchesInFlight > 0 || !m_syncsInFlight.isEmpty()) {
             m_idle.start();
             return;
         }
@@ -259,6 +259,14 @@ void EngineClient::onProcessGone(const QString &why)
         m_process = nullptr;
         m_peer = nullptr;
     }
+    failSyncs(why);
+}
+
+void EngineClient::failSyncs(const QString &why)
+{
+    m_syncsDone.clear();
+    for (const QString &id : std::exchange(m_syncsInFlight, {}))
+        Q_EMIT syncFinished(id, SyncOutcome::Failed, {}, why);
 }
 
 QFuture<Result<QJsonValue>> EngineClient::request(const QString &method, const QJsonObject &params)
@@ -311,10 +319,13 @@ QFuture<Result<QString>> EngineClient::startSync(const QString &videoPath, const
     const QJsonObject params{{QStringLiteral("videoPath"), videoPath},
                              {QStringLiteral("subtitlePath"), subtitlePath},
                              {QStringLiteral("outputPath"), outputPath}};
-    return request(QStringLiteral("sync.start"), params).then(this, [](const Result<QJsonValue> &r) -> Result<QString> {
+    return request(QStringLiteral("sync.start"), params).then(this, [this](const Result<QJsonValue> &r) -> Result<QString> {
         if (!r)
             return std::unexpected(r.error());
-        return r->toObject().value(QStringLiteral("syncId")).toString();
+        const QString id = r->toObject().value(QStringLiteral("syncId")).toString();
+        if (!m_syncsDone.removeOne(id))
+            m_syncsInFlight.append(id);
+        return id;
     });
 }
 
@@ -341,7 +352,10 @@ void EngineClient::onNotification(const QString &method, const QJsonObject &p)
         const SyncOutcome outcome = result == QLatin1String("synced")  ? SyncOutcome::Synced
                                     : result == QLatin1String("inSync") ? SyncOutcome::AlreadyInSync
                                                                         : SyncOutcome::Failed;
-        Q_EMIT syncFinished(p.value(QStringLiteral("syncId")).toString(), outcome, p.value(QStringLiteral("path")).toString(),
+        const QString id = p.value(QStringLiteral("syncId")).toString();
+        if (!m_syncsInFlight.removeOne(id))
+            m_syncsDone.append(id);
+        Q_EMIT syncFinished(id, outcome, p.value(QStringLiteral("path")).toString(),
                             p.value(QStringLiteral("error")).toString());
     }
 }
@@ -384,6 +398,7 @@ void EngineClient::stop()
     } else {
         process->deleteLater();
     }
+    failSyncs(QStringLiteral("engine stopped"));
 }
 
 } // namespace ol
