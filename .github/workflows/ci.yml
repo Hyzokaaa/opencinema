@@ -512,8 +512,10 @@ jobs:
           tar -xf flatpak-repo.tar && mv repo build
           mkdir site
           ostree --repo=site/repo init --mode=archive-z2
+          # The signed summary vouches for every commit (appstream ones carry
+          # no signature of their own).
           ostree --repo=site/repo remote add --gpg-import=packaging/linux/flatpak/openlumiere-repo.gpg \
-            live "$FLATPAK_REPO_URL/repo/"
+            --set=gpg-verify=false --set=gpg-verify-summary=true live "$FLATPAK_REPO_URL/repo/"
           ostree --repo=site/repo pull --mirror live
           ostree --repo=site/repo remote delete live
           ostree --repo=site/repo refs
