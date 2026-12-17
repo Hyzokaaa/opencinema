@@ -4,6 +4,8 @@
 /build*/
 /.flatpak-builder/
 /.flatpak-repo/
+# written by CI for experimental builds
+/build-number
 
 # internal docs (not published)
 /docs/

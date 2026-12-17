@@ -40,7 +40,7 @@ std::strong_ordering compareIdentifiers(const QString &a, const QString &b)
 std::optional<AppVersion> AppVersion::parse(QStringView text)
 {
     static const QRegularExpression pattern(
-        QStringLiteral(R"(^v?(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$)"));
+        QStringLiteral(R"(^v?(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})(?:-([0-9A-Za-z.-]+))?(?:\+([0-9A-Za-z.-]+))?$)"));
     const auto m = pattern.matchView(text.trimmed());
     if (!m.hasMatch())
         return std::nullopt;
@@ -54,6 +54,9 @@ std::optional<AppVersion> AppVersion::parse(QStringView text)
             if (!validIdentifier(id))
                 return std::nullopt;
     }
+    static const QRegularExpression devBuild(QStringLiteral(R"(^dev\.([1-9]\d{0,8})$)"));
+    if (const auto d = devBuild.match(m.captured(5)); d.hasMatch())
+        v.dev = d.captured(1).toInt();
     return v;
 }
 
@@ -62,6 +65,8 @@ QString AppVersion::toString() const
     QString s = QStringLiteral("%1.%2.%3").arg(major).arg(minor).arg(patch);
     if (isPrerelease())
         s += QLatin1Char('-') + prerelease.join(QLatin1Char('.'));
+    if (isDev())
+        s += QStringLiteral("+dev.%1").arg(dev);
     return s;
 }
 
@@ -75,7 +80,9 @@ std::strong_ordering operator<=>(const AppVersion &a, const AppVersion &b)
     for (qsizetype i = 0; i < std::min(a.prerelease.size(), b.prerelease.size()); ++i)
         if (auto c = compareIdentifiers(a.prerelease[i], b.prerelease[i]); c != 0)
             return c;
-    return a.prerelease.size() <=> b.prerelease.size();
+    if (auto c = a.prerelease.size() <=> b.prerelease.size(); c != 0)
+        return c;
+    return a.dev <=> b.dev;
 }
 
 } // namespace ol

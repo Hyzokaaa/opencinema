@@ -10,6 +10,7 @@
 #include <QUrl>
 
 #include <functional>
+#include <optional>
 
 namespace ol {
 
@@ -30,6 +31,11 @@ public:
     // It updates from its own source (Flatpak's repository) and needs no
     // release file: install() then gets empty URLs.
     virtual bool updatesFromRepository() const { return false; }
+
+    // Where the installation itself fixes the channel (a Flatpak's branch):
+    // true for experimental builds, false for releases. Empty: the user
+    // chooses in Options.
+    virtual std::optional<bool> fixedExperimental() const { return std::nullopt; }
 
     // Downloads the package and the release's SHA256SUMS, checks the
     // package against it (checksumFor) and starts installing. `progress`

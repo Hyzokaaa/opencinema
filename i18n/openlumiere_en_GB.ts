@@ -291,6 +291,18 @@
       <translation>update, updates, new version, upgrade, check, release, download</translation>
     </message>
     <message>
+      <source>Experimental versions</source>
+      <translation>Experimental versions</translation>
+    </message>
+    <message>
+      <source>Also get test builds of what comes next, made every time something changes. They may have bugs. On Linux the website's experimental install decides this instead.</source>
+      <translation>Also get test builds of what comes next, made every time something changes. They may have bugs. On Linux the website's experimental install decides this instead.</translation>
+    </message>
+    <message>
+      <source>experimental, beta, test, nightly, development, preview, channel, update</source>
+      <translation>experimental, beta, test, nightly, development, preview, channel, update</translation>
+    </message>
+    <message>
       <source>Volume</source>
       <translation>Volume</translation>
     </message>

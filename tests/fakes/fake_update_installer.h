@@ -19,6 +19,7 @@ class FakeUpdateInstaller final : public IUpdateInstaller
 public:
     QString packageSuffix() const override { return suffix; }
     bool updatesFromRepository() const override { return fromRepository; }
+    std::optional<bool> fixedExperimental() const override { return experimental; }
 
     QFuture<Result<void>> install(const QUrl &package, const QUrl &checksums,
                                   std::function<void(double)> progress) override
@@ -38,6 +39,7 @@ public:
 
     QString suffix = QStringLiteral("-windows-x64-setup.exe");
     bool fromRepository = false;
+    std::optional<bool> experimental;
     QList<QUrl> asked;
     std::function<void(double)> report;
     std::shared_ptr<QPromise<Result<void>>> promise;

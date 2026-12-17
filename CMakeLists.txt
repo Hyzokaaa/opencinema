@@ -16,6 +16,17 @@ endif()
 # release. The release command keeps it and the tag in step.
 set(OL_VERSION_SUFFIX "-beta.3")
 set(OL_VERSION "${PROJECT_VERSION}${OL_VERSION_SUFFIX}")
+# Experimental builds (CI, every push to main) write the number of commits
+# on main to build-number: "0.1.0-beta.3+dev.40", newer than 0.1.0-beta.3.
+if(EXISTS "${CMAKE_SOURCE_DIR}/build-number")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/build-number")
+    file(STRINGS "${CMAKE_SOURCE_DIR}/build-number" OL_BUILD_NUMBER LIMIT_COUNT 1 REGEX "^[1-9][0-9]*$")
+    if(NOT OL_BUILD_NUMBER)
+        message(FATAL_ERROR "build-number must hold a positive number")
+    endif()
+    string(APPEND OL_VERSION "+dev.${OL_BUILD_NUMBER}")
+endif()
+message(STATUS "OpenLumière ${OL_VERSION}")
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

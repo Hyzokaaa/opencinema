@@ -25,9 +25,12 @@ class SettingsStore;
 // Tells when a newer OpenLumière is out. Where the app was installed in a
 // way that allows it (Windows installer or zip, Flatpak) it can also update
 // itself ("updates.install": install, then quit for the new version);
-// elsewhere the user downloads the new version from its page. Checks a little after start and once a day while open, unless
-// turned off in Options. Someone on a pre-release hears of pre-releases
-// too; someone on a final release only of final releases.
+// elsewhere the user downloads the new version from its page. Checks a
+// little after start and once a day while open, unless turned off in
+// Options. Someone on a pre-release hears of pre-releases too; someone on a
+// final release only of final releases. On the experimental channel (an
+// option, or a Flatpak's branch) also of the newest build of main: the
+// release tagged "experimental", named "OpenLumière 0.1.0-beta.3+dev.40".
 //
 // A new version is announced once per run with a small prompt, never over
 // a playing video: it waits for a pause or the end. "Not now" leaves only
@@ -66,7 +69,8 @@ public:
     // "updates.skip" and "updates.install".
     Result<void> registerInto(ActionRegistry &registry);
 
-    // The newest release worth announcing to someone on `current`.
+    // The newest release worth announcing to someone on `current`; with
+    // `experimental`, the experimental build and pre-releases count too.
     struct Pick
     {
         AppVersion version;
@@ -75,7 +79,9 @@ public:
         QString checksums; // the release's SHA256SUMS, if published
     };
     static std::optional<Pick> newest(const QList<ReleaseInfo> &releases, const AppVersion &current,
-                                      const QString &packageSuffix = {});
+                                      const QString &packageSuffix = {}, bool experimental = false);
+    // On the experimental channel.
+    bool experimental() const;
 
 Q_SIGNALS:
     void changed();

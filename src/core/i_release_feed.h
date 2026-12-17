@@ -26,11 +26,12 @@ struct ReleaseAsset
 // One published version of OpenLumière.
 struct ReleaseInfo
 {
-    QString tag;     // "v0.1.0-beta.2"
+    QString tag;     // "v0.1.0-beta.2"; "experimental" for the newest build of main
     QString pageUrl; // where to read about it and download it
     bool prerelease = false;
     bool draft = false;
     QList<ReleaseAsset> assets;
+    QString name; // "OpenLumière 0.1.0-beta.2"; the experimental one names its version only here
 };
 
 // The list of published versions. Implemented over the network in

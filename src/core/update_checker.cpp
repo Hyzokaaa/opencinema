@@ -25,6 +25,8 @@ namespace {
 // downloaded.
 const QString kPagePrefix = QStringLiteral("https://github.com/Hyzokaaa/openlumiere/releases/");
 const QString kDownloadPrefix = QStringLiteral("https://github.com/Hyzokaaa/openlumiere/releases/download/");
+// The one release CI replaces with every build of main.
+const QString kExperimentalTag = QStringLiteral("experimental");
 
 } // namespace
 
@@ -51,6 +53,10 @@ UpdateChecker::UpdateChecker(IReleaseFeed *feed, SettingsStore *settings, Osd *o
             setAvailable(std::nullopt);
         else if (key == settings::kCheckUpdates)
             check(false);
+        else if (key == settings::kExperimentalUpdates && enabled()) {
+            setAvailable(std::nullopt);
+            check(false);
+        }
         else if (key == settings::kSkippedUpdate && m_available
                  && m_settings->stringValue(settings::kSkippedUpdate) == m_available->toString())
             setAvailable(std::nullopt);
@@ -81,6 +87,14 @@ void UpdateChecker::setPrompt(bool wanted, bool forced)
     Q_EMIT changed();
 }
 
+bool UpdateChecker::experimental() const
+{
+    if (m_installer)
+        if (const auto fixed = m_installer->fixedExperimental())
+            return *fixed;
+    return m_settings->boolValue(settings::kExperimentalUpdates);
+}
+
 bool UpdateChecker::enabled() const
 {
     return m_current && m_settings->boolValue(settings::kCheckUpdates);
@@ -92,15 +106,29 @@ void UpdateChecker::start(int firstDelayMs)
 }
 
 std::optional<UpdateChecker::Pick> UpdateChecker::newest(const QList<ReleaseInfo> &releases, const AppVersion &current,
-                                                         const QString &packageSuffix)
+                                                         const QString &packageSuffix, bool experimental)
 {
+    const bool prereleases = current.isPrerelease() || experimental;
     std::optional<Pick> best;
     for (const ReleaseInfo &r : releases) {
-        if (r.draft || (r.prerelease && !current.isPrerelease()) || !r.pageUrl.startsWith(kPagePrefix))
+        if (r.draft || !r.pageUrl.startsWith(kPagePrefix))
             continue;
-        const auto v = AppVersion::parse(r.tag);
-        // A tag marked final but numbered as a pre-release counts as one.
-        if (!v || (v->isPrerelease() && !current.isPrerelease()) || *v <= current)
+        std::optional<AppVersion> v;
+        if (r.tag == kExperimentalTag) {
+            if (!experimental)
+                continue;
+            v = AppVersion::parse(r.name.section(u' ', -1));
+            if (!v || !v->isDev())
+                continue;
+        } else {
+            if (r.prerelease && !prereleases)
+                continue;
+            v = AppVersion::parse(r.tag);
+            // A tag marked final but numbered as a pre-release counts as one.
+            if (!v || (v->isPrerelease() && !prereleases))
+                continue;
+        }
+        if (*v <= current)
             continue;
         if (best && *v <= best->version)
             continue;
@@ -134,7 +162,7 @@ void UpdateChecker::check(bool manual)
         }
         if (!manual && !enabled())
             return; // turned off while checking
-        const auto pick = newest(*releases, *m_current, packageSuffix());
+        const auto pick = newest(*releases, *m_current, packageSuffix(), experimental());
         if (!pick) {
             qCInfo(lcUpdates) << "up to date";
             setAvailable(std::nullopt);

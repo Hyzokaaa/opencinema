@@ -30,6 +30,7 @@ Result<QList<ReleaseInfo>> parseGitHubReleases(const QByteArray &json)
             if (!entry.name.isEmpty() && !entry.url.isEmpty())
                 r.assets.append(entry);
         }
+        r.name = o.value(QLatin1String("name")).toString();
         if (!r.tag.isEmpty())
             releases.append(r);
     }

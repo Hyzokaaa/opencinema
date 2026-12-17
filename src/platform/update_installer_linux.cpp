@@ -15,6 +15,7 @@
 #include <QLoggingCategory>
 #include <QPointer>
 #include <QPromise>
+#include <QSettings>
 #include <QVariantMap>
 
 #include <memory>
@@ -201,10 +202,17 @@ public:
         qDBusRegisterMetaType<QList<QByteArray>>();
         qDBusRegisterMetaType<FdMap>();
         qDBusRegisterMetaType<EnvMap>();
+        // A few lines, read once at start.
+        m_branch = QSettings(QStringLiteral("/.flatpak-info"), QSettings::IniFormat)
+                       .value(QStringLiteral("Instance/branch"))
+                       .toString();
     }
 
     QString packageSuffix() const override { return {}; }
     bool updatesFromRepository() const override { return true; }
+    // The repository's "experimental" branch gets every build of main;
+    // updates stay on the installed branch.
+    std::optional<bool> fixedExperimental() const override { return m_branch == QLatin1String("experimental"); }
 
     QFuture<Result<void>> install(const QUrl &, const QUrl &, std::function<void(double)> progress) override
     {
@@ -217,6 +225,7 @@ public:
     }
 
 private:
+    QString m_branch;
     QStringList m_relaunch;
     std::function<QString()> m_parentWindow;
 };

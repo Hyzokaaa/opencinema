@@ -258,6 +258,67 @@ private Q_SLOTS:
         QTRY_COMPARE(quit.size(), 1);
     }
 
+    void experimentalBuildsOnlyOnThatChannel()
+    {
+        const AppVersion beta3 = *AppVersion::parse(u"0.1.0-beta.3");
+        const AppVersion final1 = *AppVersion::parse(u"0.1.0");
+        const QString suffix = QStringLiteral("-windows-x64-setup.exe");
+        QList<ReleaseInfo> releases{FakeReleaseFeed::experimental(QStringLiteral("0.1.0-beta.3+dev.40")),
+                                    FakeReleaseFeed::withFiles(QStringLiteral("v0.1.0-beta.3"), true)};
+        QVERIFY(!UpdateChecker::newest(releases, beta3, suffix));
+
+        auto pick = UpdateChecker::newest(releases, beta3, suffix, true);
+        QVERIFY(pick);
+        QCOMPARE(pick->version.toString(), QStringLiteral("0.1.0-beta.3+dev.40"));
+        QCOMPARE(pick->page, QStringLiteral("https://github.com/Hyzokaaa/openlumiere/releases/tag/experimental"));
+        QVERIFY(pick->package.endsWith(suffix));
+        QVERIFY(!pick->checksums.isEmpty());
+
+        // Already on that build, or on a newer one: nothing.
+        QVERIFY(!UpdateChecker::newest(releases, *AppVersion::parse(u"0.1.0-beta.3+dev.40"), suffix, true));
+        // The release that follows wins over the build before it.
+        releases.prepend(FakeReleaseFeed::withFiles(QStringLiteral("v0.1.0-beta.4"), true));
+        QCOMPARE(UpdateChecker::newest(releases, beta3, suffix, true)->version.toString(),
+                 QStringLiteral("0.1.0-beta.4"));
+        // From a final release the channel brings pre-releases too.
+        QCOMPARE(UpdateChecker::newest(releases, *AppVersion::parse(u"0.0.9"), suffix, true)->version.toString(),
+                 QStringLiteral("0.1.0-beta.4"));
+        QVERIFY(!UpdateChecker::newest(releases, final1, suffix, true));
+
+        // A name without a build number is not trusted.
+        QVERIFY(!UpdateChecker::newest({FakeReleaseFeed::experimental(QStringLiteral("0.2.0"))}, beta3, suffix, true));
+    }
+
+    void experimentalChannelFollowsTheOption()
+    {
+        m_feed.answer = QList<ReleaseInfo>{FakeReleaseFeed::experimental(QStringLiteral("0.1.0-beta.3+dev.40"))};
+        make(QStringLiteral("0.1.0-beta.3"));
+        QVERIFY(!m_checker->experimental());
+        m_checker->start(0);
+        QTRY_COMPARE(m_feed.requests, 1);
+        QVERIFY(m_checker->availableVersion().isEmpty());
+
+        QVERIFY(m_settings->set(settings::kExperimentalUpdates, true));
+        QTRY_COMPARE(m_checker->availableVersion(), QStringLiteral("0.1.0-beta.3+dev.40"));
+
+        QVERIFY(m_settings->set(settings::kExperimentalUpdates, false));
+        QTRY_COMPARE(m_feed.requests, 3);
+        QVERIFY(m_checker->availableVersion().isEmpty());
+    }
+
+    void flatpakBranchFixesTheChannel()
+    {
+        FakeUpdateInstaller flatpak;
+        flatpak.fromRepository = true;
+        flatpak.experimental = true;
+        UpdateChecker experimental(&m_feed, m_settings.get(), &m_osd, &m_state, QStringLiteral("0.1.0"), &flatpak);
+        QVERIFY(experimental.experimental()); // the option is off
+
+        flatpak.experimental = false;
+        QVERIFY(m_settings->set(settings::kExperimentalUpdates, true));
+        QVERIFY(!experimental.experimental());
+    }
+
     void failedInstallLeavesTheDownloadPage()
     {
         FakeUpdateInstaller installer;

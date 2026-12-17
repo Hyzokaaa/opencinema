@@ -37,6 +37,14 @@ public:
         return r;
     }
 
+    // The newest build of main, as CI publishes it.
+    static ReleaseInfo experimental(const QString &version)
+    {
+        ReleaseInfo r = withFiles(QStringLiteral("experimental"), true);
+        r.name = QStringLiteral("OpenLumière ") + version;
+        return r;
+    }
+
     Result<QList<ReleaseInfo>> answer = QList<ReleaseInfo>{};
     int requests = 0;
 };

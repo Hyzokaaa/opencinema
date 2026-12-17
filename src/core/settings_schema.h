@@ -28,6 +28,7 @@ inline const QString kStayOnTop = QStringLiteral("interface.stayOnTop");
 inline const QString kWindowFrame = QStringLiteral("interface.windowFrame");
 inline const QString kSingleWindow = QStringLiteral("interface.singleWindow");
 inline const QString kCheckUpdates = QStringLiteral("updates.check");
+inline const QString kExperimentalUpdates = QStringLiteral("updates.experimental");
 inline const QString kSkippedUpdate = QStringLiteral("updates.skipped");
 } // namespace settings
 

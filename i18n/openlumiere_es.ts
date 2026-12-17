@@ -291,6 +291,18 @@
       <translation>actualizar, actualización, actualizaciones, versión nueva, nueva versión, comprobar, buscar, descargar</translation>
     </message>
     <message>
+      <source>Experimental versions</source>
+      <translation>Versiones experimentales</translation>
+    </message>
+    <message>
+      <source>Also get test builds of what comes next, made every time something changes. They may have bugs. On Linux the website's experimental install decides this instead.</source>
+      <translation>Recibe también versiones de prueba de lo que viene, creadas cada vez que algo cambia. Pueden tener fallos. En Linux esto lo decide la instalación experimental de la web.</translation>
+    </message>
+    <message>
+      <source>experimental, beta, test, nightly, development, preview, channel, update</source>
+      <translation>experimental, beta, prueba, pruebas, desarrollo, avance, canal, actualizar, actualización</translation>
+    </message>
+    <message>
       <source>Volume</source>
       <translation>Volumen</translation>
     </message>

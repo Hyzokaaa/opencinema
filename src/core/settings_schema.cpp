@@ -184,6 +184,15 @@ const SettingsSchema &SettingsSchema::standard()
             .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "update, updates, new version, upgrade, check, release, download")),
         },
         {
+            .key = settings::kExperimentalUpdates,
+            .type = QMetaType::fromType<bool>(),
+            .defaultValue = false,
+            .category = QStringLiteral("updates"),
+            .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Experimental versions")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Also get test builds of what comes next, made every time something changes. They may have bugs. On Linux the website's experimental install decides this instead.")),
+            .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "experimental, beta, test, nightly, development, preview, channel, update")),
+        },
+        {
             // A version the user chose not to hear about again.
             .key = settings::kSkippedUpdate,
             .type = QMetaType::fromType<QString>(),

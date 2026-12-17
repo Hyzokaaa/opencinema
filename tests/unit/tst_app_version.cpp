@@ -25,6 +25,10 @@ private Q_SLOTS:
         QCOMPARE(a->prerelease, (QStringList{QStringLiteral("beta"), QStringLiteral("2")}));
         QCOMPARE(a->toString(), QStringLiteral("0.1.0-beta.2"));
         QCOMPARE(v("1.2.3+build.7").toString(), QStringLiteral("1.2.3"));
+        QCOMPARE(v("0.1.0-beta.3+dev.40").dev, 40);
+        QCOMPARE(v("0.1.0-beta.3+dev.40").toString(), QStringLiteral("0.1.0-beta.3+dev.40"));
+        QVERIFY(v("0.1.0-beta.3+dev.40").isDev());
+        QVERIFY(!v("1.2.3+dev.0").isDev()); // not a build number: plain metadata
     }
 
     void rejectsWhatIsNotAVersion_data()
@@ -42,13 +46,16 @@ private Q_SLOTS:
     void ordersLikeSemanticVersioning()
     {
         const QList<AppVersion> ascending{v("0.1.0-alpha"), v("0.1.0-beta"), v("0.1.0-beta.2"), v("0.1.0-beta.10"),
-                                          v("0.1.0-beta.10.1"), v("0.1.0-rc.1"), v("0.1.0"), v("0.1.1"),
+                                          v("0.1.0-beta.10.1"), v("0.1.0-beta.10.1+dev.9"),
+                                          v("0.1.0-beta.10.1+dev.10"), v("0.1.0-rc.1"), v("0.1.0"),
+                                          v("0.1.0+dev.3"), v("0.1.1"),
                                           v("0.2.0"), v("1.0.0")};
         for (qsizetype i = 1; i < ascending.size(); ++i) {
             QVERIFY2(ascending[i - 1] < ascending[i], qPrintable(ascending[i - 1].toString() + " < " + ascending[i].toString()));
             QVERIFY(ascending[i] > ascending[i - 1]);
         }
         QVERIFY(v("v1.0.0") == v("1.0.0"));
+        QVERIFY(v("1.0.0+build.7") == v("1.0.0"));
     }
 
     void readsGitHubReleases()
@@ -56,6 +63,7 @@ private Q_SLOTS:
         const QByteArray json =
             "[{\"tag_name\": \"v0.1.0-beta.2\","
             "  \"html_url\": \"https://github.com/Hyzokaaa/openlumiere/releases/tag/v0.1.0-beta.2\","
+            "  \"name\": \"OpenLumière 0.1.0-beta.2\","
             "  \"prerelease\": true, \"draft\": false, \"assets\": ["
             "    {\"name\": \"SHA256SUMS\", \"browser_download_url\": \"https://github.com/d/SHA256SUMS\"},"
             "    {\"name\": \"\", \"browser_download_url\": \"https://github.com/d/x\"}]},"
@@ -65,6 +73,7 @@ private Q_SLOTS:
         QVERIFY(releases);
         QCOMPARE(releases->size(), 2);
         QCOMPARE(releases->at(0).tag, QStringLiteral("v0.1.0-beta.2"));
+        QCOMPARE(releases->at(0).name, QStringLiteral("OpenLumière 0.1.0-beta.2"));
         QVERIFY(releases->at(0).prerelease);
         QVERIFY(!releases->at(1).prerelease);
         QCOMPARE(releases->at(0).assets,
