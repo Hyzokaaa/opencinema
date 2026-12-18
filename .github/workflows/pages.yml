@@ -29,6 +29,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: flatpak-repo-${{ github.sha }}
+      # The repository as last published, so only what is new is fetched:
+      # Pages answers "too many requests" to a full copy file by file.
+      - uses: actions/cache@v4
+        with:
+          path: site/repo
+          key: flatpak-published-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: flatpak-published-
       # The published repository, with the build's branch replaced: a
       # release changes "master", a build of main "experimental".
       - name: Flatpak repository
@@ -42,13 +49,18 @@ jobs:
           key=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')
           test -n "$key"
           tar -xf flatpak-repo.tar && mv repo build
-          mkdir site
-          ostree --repo=site/repo init --mode=archive-z2
+          mkdir -p site
+          test -f site/repo/config || ostree --repo=site/repo init --mode=archive-z2
+          ostree --repo=site/repo remote delete --if-exists live
           # The signed summary vouches for every commit (appstream ones carry
           # no signature of their own).
           ostree --repo=site/repo remote add --gpg-import=packaging/linux/flatpak/openlumiere-repo.gpg \
             --set=gpg-verify=false --set=gpg-verify-summary=true live "$FLATPAK_REPO_URL/repo/"
-          ostree --repo=site/repo pull --mirror live
+          for wait in 30 60 120 0; do
+            ostree --repo=site/repo pull --mirror live && break
+            test "$wait" -gt 0 || exit 1
+            echo "retrying in $wait s"; sleep "$wait"
+          done
           ostree --repo=site/repo remote delete live
           ostree --repo=site/repo refs
           # Signed commits on top of the published ones: the update downloads
