@@ -445,6 +445,7 @@ jobs:
       contents: read
       pages: write
       id-token: write
+      actions: read # the last published site, to start from
     uses: ./.github/workflows/pages.yml
     secrets: inherit
 
@@ -492,5 +493,6 @@ jobs:
       contents: read
       pages: write
       id-token: write
+      actions: read # the last published site, to start from
     uses: ./.github/workflows/pages.yml
     secrets: inherit

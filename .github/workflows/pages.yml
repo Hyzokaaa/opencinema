@@ -41,15 +41,31 @@ jobs:
       - name: Flatpak repository
         env:
           GPG_PRIVATE_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           command -v gpg >/dev/null || dnf install -y gnupg2
           command -v ostree >/dev/null || dnf install -y ostree
+          command -v python3 >/dev/null || dnf install -y python3
           export GNUPGHOME="$(mktemp -d)"
           printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
           key=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')
           test -n "$key"
           tar -xf flatpak-repo.tar && mv repo build
           mkdir -p site
+          # No cached copy: start from the last site uploaded to Pages (an
+          # artifact of this repository), not from Pages itself.
+          if [ ! -f site/repo/config ]; then
+            api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts?name=github-pages&per_page=1"
+            zip=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$api" \
+                  | python3 -c 'import json,sys; a=json.load(sys.stdin)["artifacts"]; print(a[0]["archive_download_url"] if a and not a[0]["expired"] else "")')
+            if [ -n "$zip" ]; then
+              curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -o pages.zip "$zip"
+              python3 -c 'import zipfile; zipfile.ZipFile("pages.zip").extract("artifact.tar", "seed")'
+              tar -xf seed/artifact.tar -C seed && mv seed/repo site/repo
+              rm -rf seed pages.zip
+              echo "started from the last uploaded site"
+            fi
+          fi
           test -f site/repo/config || ostree --repo=site/repo init --mode=archive-z2
           ostree --repo=site/repo remote delete --if-exists live
           # The signed summary vouches for every commit (appstream ones carry
@@ -84,5 +100,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+          # Also where the next run starts if its cache is gone.
+          retention-days: 30
       - id: deploy
         uses: actions/deploy-pages@v4
