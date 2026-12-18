@@ -333,7 +333,8 @@ void MpvBackend::setSubtitleStyle(const SubtitleStyle &style)
     m_mpv->setProperty("sub-back-color", style.background == Background::Solid ? QStringLiteral("#000000")
                                                                                 : QStringLiteral("#99000000"));
     // sub-pos: 100 is the bottom.
-    m_mpv->setProperty("sub-pos", qlonglong(qRound(100.0 - style.raise)));
+    // As text: an integer before mpv 0.38, a number since; mpv parses both.
+    m_mpv->setProperty("sub-pos", QString::number(qRound(100.0 - style.raise)));
     // "yes" keeps an ASS file's own style (only scaling applies); "force"
     // gives it ours.
     m_mpv->setProperty("sub-ass-override", style.overrideAss ? QStringLiteral("force") : QStringLiteral("yes"));

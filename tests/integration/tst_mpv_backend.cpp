@@ -187,7 +187,8 @@ private Q_SLOTS:
         QTRY_COMPARE(read("${sub-scale}").toDouble(), 1.5);
         QCOMPARE(read("${sub-font}"), QStringLiteral("DejaVu Serif"));
         QCOMPARE(read("${sub-bold}"), QStringLiteral("yes"));
-        QCOMPARE(read("${sub-pos}").remove(u'%').toDouble(), 90.0);
+        QString pos = read("${sub-pos}");
+        QVERIFY2(pos.remove(u'%').toDouble() == 90.0, qPrintable(u"sub-pos: " + read("${sub-pos}")));
         QCOMPARE(read("${sub-ass-override}"), QStringLiteral("force"));
         // Named "outline" since mpv 0.38, "border" before.
         QTRY_COMPARE(read("${?sub-outline-size:${sub-outline-size}}${!sub-outline-size:${sub-border-size}}").toDouble(), 5.0);
