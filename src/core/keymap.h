@@ -28,22 +28,32 @@ struct InputChord
     }
     static InputChord of(Kind kind, Qt::KeyboardModifiers mods = Qt::NoModifier) { return {kind, 0, mods}; }
 
+    // Portable text, for files: "Ctrl+Shift+Left", "Space", "Alt+WheelUp".
+    // Not for people: the UI shows the platform's own names.
+    QString toString() const;
+    static std::optional<InputChord> parse(QStringView text);
+
     friend bool operator==(const InputChord &, const InputChord &) = default;
 };
 
 struct Binding
 {
     QString actionId;
-    QVariant arg;
+    QVariant arg; // invalid, or a number (stored as double)
+
+    friend bool operator==(const Binding &a, const Binding &b);
 };
 
-// Maps input to actions. Only the "Default" preset for now; user edits and
-// other presets (mpv, PotPlayer-like, VLC-like) come with the shortcut
-// editor in phase 2.
+// Maps input to actions. Presets are built in; KeymapService puts the
+// user's changes on top of one.
 class Keymap
 {
 public:
+    // OpenLumière's own preset.
     static Keymap defaults();
+    // "openlumiere", "mpv", "vlc", "potplayer"; the first for anything else.
+    static QStringList presetIds();
+    static Keymap preset(const QString &id);
 
     // Replaces any existing binding for the same chord.
     void bind(const InputChord &chord, Binding binding);
@@ -51,6 +61,8 @@ public:
     std::optional<Binding> lookup(const InputChord &chord) const;
     // Bindings of an action in binding order, for showing shortcuts in menus.
     QList<std::pair<InputChord, Binding>> bindingsFor(const QString &actionId) const;
+    QList<std::pair<InputChord, Binding>> bindingsFor(const Binding &command) const;
+    const QList<std::pair<InputChord, Binding>> &bindings() const { return m_bindings; }
 
 private:
     QList<std::pair<InputChord, Binding>> m_bindings;

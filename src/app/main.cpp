@@ -14,7 +14,8 @@
 #include "launch_request.h"
 #include "actions_vm.h"
 #include "input_controller.h"
-#include "keymap.h"
+#include "keymap_service.h"
+#include "keymap_vm.h"
 #include "logging.h"
 #include "open_popups.h"
 #include "media_identifier.h"
@@ -295,12 +296,16 @@ int main(int argc, char **argv)
             return 1;
         }
     }
-    const ol::Keymap keymap = ol::Keymap::defaults();
-    ol::InputController input(&keymap, &actions);
+    // The chosen preset with the user's changes (Options › Keyboard and mouse).
+    ol::KeymapService keymaps(&settings);
+    if (auto r = keymaps.registerInto(actions); !r)
+        qCCritical(lcApp).noquote() << "action setup:" << r.error().message;
+    ol::InputController input(keymaps.keymap(), &actions);
 
     ol::PlayerVm player(engineBackend);
     ol::OsdVm osdVm(&osd);
-    ol::ActionsVm actionsVm(&actions, &keymap);
+    ol::ActionsVm actionsVm(&actions, keymaps.keymap());
+    ol::KeymapVm keymapVm(&keymaps, &actions, &input);
     ol::PlaylistVm playlistVm(&playlist);
     ol::SubtitlesVm subtitlesVm(&subtitleService);
     ol::SettingsVm settingsVm(&settings, ol::SettingsSchema::standard());
@@ -318,6 +323,7 @@ int main(int argc, char **argv)
         {QStringLiteral("settings"), QVariant::fromValue(&settingsVm)},
         {QStringLiteral("updates"), QVariant::fromValue(&updatesVm)},
         {QStringLiteral("recent"), QVariant::fromValue(&recentVm)},
+        {QStringLiteral("keymap"), QVariant::fromValue(&keymapVm)},
         {QStringLiteral("source"), source},
         {QStringLiteral("cycles"), parser.value(cyclesOpt).toInt()},
     });
@@ -330,6 +336,7 @@ int main(int argc, char **argv)
         engine.retranslate();
         actionsVm.notifyLanguageChanged();
         settingsVm.notifyLanguageChanged();
+        keymapVm.notifyLanguageChanged();
     });
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, app.get(),
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);

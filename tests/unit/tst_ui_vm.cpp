@@ -37,6 +37,65 @@ private Q_SLOTS:
         QVERIFY(!InputController::chordFor(&release));
     }
 
+    void symbolsDoNotDependOnTheLayout()
+    {
+        // "+" is Shift+= on a US keyboard and a key of its own on a Spanish
+        // one; "[" needs AltGr there.
+        QKeyEvent plus(QEvent::KeyPress, Qt::Key_Plus, Qt::ShiftModifier);
+        QCOMPARE(*InputController::chordFor(&plus), InputChord::keyPress(Qt::Key_Plus));
+        QKeyEvent ctrlPlus(QEvent::KeyPress, Qt::Key_Plus, Qt::ControlModifier | Qt::ShiftModifier);
+        QCOMPARE(*InputController::chordFor(&ctrlPlus), InputChord::keyPress(Qt::Key_Plus, Qt::ControlModifier));
+        QKeyEvent bracket(QEvent::KeyPress, Qt::Key_BracketLeft, Qt::GroupSwitchModifier);
+        QCOMPARE(*InputController::chordFor(&bracket), InputChord::keyPress(Qt::Key_BracketLeft));
+        QKeyEvent ntilde(QEvent::KeyPress, Qt::Key_Ntilde, Qt::ShiftModifier);
+        QCOMPARE(*InputController::chordFor(&ntilde), InputChord::keyPress(Qt::Key_Ntilde));
+        // Letters, digits and named keys keep Shift.
+        QKeyEvent shiftZ(QEvent::KeyPress, Qt::Key_Z, Qt::ShiftModifier);
+        QCOMPARE(*InputController::chordFor(&shiftZ), InputChord::keyPress(Qt::Key_Z, Qt::ShiftModifier));
+        QKeyEvent shiftTab(QEvent::KeyPress, Qt::Key_Tab, Qt::ShiftModifier);
+        QCOMPARE(InputController::chordFor(&shiftTab)->modifiers, Qt::ShiftModifier);
+    }
+
+    void captureReportsInsteadOfActing()
+    {
+        ActionRegistry registry;
+        int toggled = 0;
+        QVERIFY(registry.add({QStringLiteral("playback.togglePause"), {}, [&](const QVariant &) { ++toggled; }, {}}));
+        const Keymap keymap = Keymap::defaults();
+        InputController input(&keymap, &registry);
+        QObject target;
+        QList<InputChord> got;
+        int cancelled = 0;
+        connect(&input, &InputController::captured, this, [&](const InputChord &c) { got << c; });
+        connect(&input, &InputController::captureCancelled, this, [&] { ++cancelled; });
+
+        input.startCapture();
+        QKeyEvent ctrl(QEvent::KeyPress, Qt::Key_Control, Qt::ControlModifier);
+        QVERIFY(input.eventFilter(&target, &ctrl)); // waits for the rest
+        QVERIFY(got.isEmpty());
+        QKeyEvent ctrlSpace(QEvent::KeyPress, Qt::Key_Space, Qt::ControlModifier);
+        QVERIFY(input.eventFilter(&target, &ctrlSpace));
+        QCOMPARE(got, (QList<InputChord>{InputChord::keyPress(Qt::Key_Space, Qt::ControlModifier)}));
+        QVERIFY(!input.capturing());
+
+        // Over again: the wheel, then Escape cancels.
+        input.startCapture();
+        QWheelEvent notch(QPointF(), QPointF(), QPoint(), QPoint(0, -120), Qt::NoButton, Qt::AltModifier,
+                          Qt::NoScrollPhase, false);
+        QVERIFY(input.eventFilter(&target, &notch));
+        QCOMPARE(got.last(), InputChord::of(InputChord::Kind::WheelDown, Qt::AltModifier));
+        input.startCapture();
+        QKeyEvent escape(QEvent::KeyPress, Qt::Key_Escape, Qt::NoModifier);
+        QVERIFY(input.eventFilter(&target, &escape));
+        QCOMPARE(cancelled, 1);
+        QCOMPARE(got.size(), 2);
+
+        // Back to normal: Space plays.
+        QKeyEvent space(QEvent::KeyPress, Qt::Key_Space, Qt::NoModifier);
+        QVERIFY(input.eventFilter(&target, &space));
+        QCOMPARE(toggled, 1);
+    }
+
     void filterTriggersBoundActionsOnly()
     {
         ActionRegistry registry;

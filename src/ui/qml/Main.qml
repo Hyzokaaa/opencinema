@@ -24,6 +24,7 @@ Window {
     required property SubtitlesVm subtitles
     required property SettingsVm settings
     required property UpdatesVm updates
+    required property KeymapVm keymap
     required property RecentVm recent
     required property url source
     // > 0: open/close stress test, quits when done.
@@ -424,6 +425,7 @@ Window {
         settings: root.settings
         actions: root.actions
         updates: root.updates
+        keymap: root.keymap
     }
 
     PlayerMenu {

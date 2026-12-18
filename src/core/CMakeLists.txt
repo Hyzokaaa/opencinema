@@ -9,6 +9,8 @@ qt_add_library(ol_core STATIC
     i_player_backend.h
     action_registry.h action_registry.cpp
     keymap.h keymap.cpp
+    keymap_service.h keymap_service.cpp
+    key_commands.h key_commands.cpp
     frame_capture.h frame_capture.cpp
     osd.h
     playback_actions.h playback_actions.cpp

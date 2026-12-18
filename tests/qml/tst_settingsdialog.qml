@@ -18,6 +18,7 @@ Item {
         settings: testSettings
         actions: testActions
         updates: testUpdates
+        keymap: testKeymap
     }
 
     TestCase {
@@ -45,7 +46,7 @@ Item {
             tryCompare(list, "count", 2) // tell me, experimental versions
             const button = findChild(list.footerItem, "checkUpdatesButton")
             verify(button)
-            tryVerify(() => list.footerItem.visible && button.enabled)
+            tryVerify(() => findChild(list.footerItem, "updatesRow").visible && button.enabled)
             const status = findChild(list.footerItem, "checkUpdatesStatus")
             const before = button.text
             compare(status.text, dialog.updateStatus)
@@ -70,7 +71,7 @@ Item {
             dialog.open()
             tryVerify(() => dialog.opened)
             dialog.category = "interface"
-            tryVerify(() => !list.footerItem.visible)
+            tryVerify(() => !findChild(list.footerItem, "updatesRow").visible)
         }
 
                 function test_searchFindsAcrossCategories() {
@@ -117,6 +118,99 @@ Item {
             testActions.trigger("settings.set", { key: "ui.language", value: "" })
         }
 
+        function commandRow(title) {
+            const list = findChild(dialog.contentItem, "commandList")
+            for (let i = 0; i < list.count; ++i)
+                if (list.itemAt(i).modelData.title === title)
+                    return list.itemAt(i)
+            return null
+        }
+
+        function test_keyboardPageChangesShortcuts() {
+            fixture.resetKeymap()
+            dialog.category = "keyboard"
+            const list = findChild(dialog.contentItem, "settingsList")
+            tryVerify(() => findChild(list.footerItem, "drawnKeyboard") !== null)
+            tryVerify(() => commandRow("Statistics") !== null)
+            const stats = commandRow("Statistics")
+            compare(stats.modelData.inputs.length, 1)  // I
+            verify(!stats.modelData.changed)
+            const resetAll = findChild(list.footerItem, "resetAllShortcuts")
+            verify(!resetAll.enabled)
+
+            // Add Ctrl+T: free, so it is taken at once.
+            findChild(stats, "addShortcut").clicked()
+            const popup = findChild(dialog.contentItem, "capturePopup")
+            tryVerify(() => popup.opened && testKeymap.capturing)
+            fixture.pressKey(Qt.Key_T, Qt.ControlModifier)
+            tryVerify(() => !popup.visible)
+            tryVerify(() => commandRow("Statistics").modelData.inputs.length === 2)
+            verify(commandRow("Statistics").modelData.changed)
+            verify(resetAll.enabled)
+            compare(testActions.shortcut("view.toggleStats"), "I") // menus keep the first
+
+            // F is fullscreen's: it asks first.
+            findChild(commandRow("Statistics"), "addShortcut").clicked()
+            tryVerify(() => popup.opened)
+            fixture.pressKey(Qt.Key_F)
+            const conflict = findChild(popup.contentItem, "captureConflict")
+            tryVerify(() => conflict.visible)
+            verify(conflict.text.indexOf("Fullscreen") >= 0)
+            if (fixture.shotsDir.length > 0)
+                grabImage(root).save(fixture.shotsDir + "/keyboard-conflict.png")
+            // Another key instead.
+            verify(testKeymap.capturing)
+            fixture.pressKey(Qt.Key_M)  // mute's: asks about that one now
+            tryVerify(() => conflict.text.indexOf("Mute") >= 0)
+            fixture.pressKey(Qt.Key_F)
+            tryVerify(() => conflict.text.indexOf("Fullscreen") >= 0)
+            mouseClick(findChild(popup.contentItem, "replaceShortcut"))
+            tryVerify(() => !popup.visible)
+            tryVerify(() => commandRow("Statistics").modelData.inputs.length === 3)
+            verify(commandRow("Fullscreen").modelData.changed)
+            compare(testKeymap.usedBy("F"), "Statistics")
+
+            // Escape while it asks: nothing changes.
+            findChild(commandRow("Statistics"), "addShortcut").clicked()
+            tryVerify(() => popup.opened)
+            fixture.pressKey(Qt.Key_Q)
+            tryVerify(() => conflict.visible)
+            fixture.pressKey(Qt.Key_Escape)
+            tryVerify(() => !popup.visible && !testKeymap.capturing)
+            compare(testKeymap.usedBy("Q"), "Quit")
+
+            // Escape gives up without changing anything.
+            findChild(commandRow("Mute"), "addShortcut").clicked()
+            tryVerify(() => popup.opened)
+            fixture.pressKey(Qt.Key_Escape)
+            tryVerify(() => !popup.visible && !testKeymap.capturing)
+            compare(commandRow("Mute").modelData.inputs.length, 1)
+
+            if (fixture.shotsDir.length > 0) {
+                list.positionViewAtEnd()
+                wait(100)
+                grabImage(root).save(fixture.shotsDir + "/keyboard.png")
+                list.positionViewAtBeginning()
+            }
+            resetAll.clicked()
+            tryVerify(() => !commandRow("Statistics").modelData.changed)
+            compare(testKeymap.usedBy("F"), "Fullscreen")
+            verify(!resetAll.enabled)
+        }
+
+        function test_searchFindsShortcuts() {
+            fixture.resetKeymap()
+            const search = findChild(dialog.contentItem, "settingsSearch")
+            search.text = "subtitle"
+            const list = findChild(dialog.contentItem, "settingsList")
+            tryVerify(() => findChild(list.footerItem, "commandList") !== null)
+            verify(findChild(list.footerItem, "commandList").count > 0)
+            verify(!findChild(list.footerItem, "drawnKeyboard").visible)
+            search.text = "zzzz no such thing"
+            tryVerify(() => findChild(list.footerItem, "commandList") === null)
+            search.text = ""
+        }
+
         function test_zzScreenshots() {
             if (fixture.shotsDir.length === 0)
                 skip("OL_QML_SHOTS not set")
@@ -129,6 +223,9 @@ Item {
             dialog.category = "updates"
             wait(150)
             grabImage(root).save(fixture.shotsDir + "/options-updates.png")
+            dialog.category = "keyboard"
+            wait(150)
+            grabImage(root).save(fixture.shotsDir + "/options-keyboard.png")
             dialog.category = "subtitles"
             wait(150)
             grabImage(root).save(fixture.shotsDir + "/options-subtitles.png")

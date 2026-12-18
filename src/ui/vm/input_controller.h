@@ -40,10 +40,21 @@ public:
     // not buttons. Gets the position and the event type.
     void setClickArea(std::function<bool(QPointF, QEvent::Type)> area) { m_clickArea = std::move(area); }
 
+    // Capture: the next key (not a lone modifier), wheel notch, double or
+    // middle click is reported instead of acted on. Escape cancels.
+    void startCapture();
+    void cancelCapture();
+    bool capturing() const { return m_capturing; }
+
+Q_SIGNALS:
+    void captured(const ol::InputChord &chord);
+    void captureCancelled();
+
 private:
     const Keymap *m_keymap;
     ActionRegistry *m_actions;
     int m_wheelAccumulator = 0;
+    bool m_capturing = false;
     std::function<bool(QPointF)> m_wheelPassThrough;
     std::function<bool(QPointF, QEvent::Type)> m_clickArea;
 };

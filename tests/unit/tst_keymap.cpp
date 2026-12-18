@@ -1,9 +1,12 @@
 // SPDX-FileCopyrightText: 2026 The OpenLumiere Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include "key_commands.h"
 #include "keymap.h"
 
 #include <QTest>
+
+#include <algorithm>
 
 using namespace ol;
 
@@ -41,6 +44,57 @@ private Q_SLOTS:
         const Keymap m = Keymap::defaults();
         QCOMPARE(m.lookup(InputChord::keyPress(Qt::Key_PageUp))->actionId, QStringLiteral("playlist.previous"));
         QCOMPARE(m.lookup(InputChord::keyPress(Qt::Key_PageDown))->actionId, QStringLiteral("playlist.next"));
+    }
+
+    void inputsHaveAPortableText_data()
+    {
+        QTest::addColumn<QString>("text");
+        for (const char *t : {"Space", "Ctrl+S", "Ctrl+Alt+Shift+Meta+Left", "PgUp", "F12", "Ntilde", "WheelUp",
+                              "Alt+WheelDown", "DoubleClick", "Shift+MiddleClick", "Plus", "NumberSign"})
+            QTest::newRow(t) << QString::fromLatin1(t);
+    }
+    void inputsHaveAPortableText()
+    {
+        QFETCH(QString, text);
+        const auto chord = InputChord::parse(text);
+        if (text == QLatin1String("PgUp")) { // Qt calls it PageUp
+            QVERIFY(!chord);
+            QCOMPARE(InputChord::parse(u"PageUp")->key, int(Qt::Key_PageUp));
+            return;
+        }
+        QVERIFY2(chord, qPrintable(text));
+        QCOMPARE(chord->toString(), text);
+        QCOMPARE(InputChord::parse(u"Shift+Ctrl+S")->toString(), QStringLiteral("Ctrl+Shift+S")); // any order in
+        for (const char *bad : {"", "Ctrl+", "Hyper+S", "Nonsense", "Ctrl+Ctrl"})
+            QVERIFY2(!InputChord::parse(QString::fromLatin1(bad)) || QByteArray(bad) == "Ctrl+Ctrl", bad);
+    }
+
+    void everyPresetUsesListedCommands()
+    {
+        // Options can show and change everything a preset binds.
+        for (const QString &id : Keymap::presetIds()) {
+            const Keymap m = Keymap::preset(id);
+            QVERIFY(m.bindings().size() > 15);
+            for (const auto &[chord, binding] : m.bindings()) {
+                const bool listed = std::ranges::any_of(keyCommands(), [&](const KeyCommand &c) { return c.binding == binding; });
+                QVERIFY2(listed, qPrintable(id + u": " + chord.toString() + u" → " + binding.actionId));
+                QVERIFY2(!chord.toString().isEmpty(), qPrintable(id));
+            }
+            // Everyone can open a file, reach Options and pause.
+            for (const char *action : {"file.openDialog", "app.settings", "playback.togglePause", "view.escape"})
+                QVERIFY2(!m.bindingsFor(QString::fromLatin1(action)).isEmpty(), qPrintable(id + u": " + QLatin1StringView(action)));
+        }
+        QCOMPARE(Keymap::preset(QStringLiteral("nonsense")).bindings().size(), Keymap::defaults().bindings().size());
+        // Every group has commands, every command a known group.
+        for (const KeyCommand &c : keyCommands())
+            QVERIFY(std::ranges::any_of(keyCommandGroups(), [&](const KeyCommandGroup &g) { return g.id == c.group; }));
+    }
+
+    void bindingsCompareArgumentsAsNumbers()
+    {
+        QVERIFY((Binding{QStringLiteral("seek"), 5}) == (Binding{QStringLiteral("seek"), 5.0}));
+        QVERIFY(!((Binding{QStringLiteral("seek"), 5.0}) == (Binding{QStringLiteral("seek"), -5.0})));
+        QVERIFY(!((Binding{QStringLiteral("seek"), {}}) == (Binding{QStringLiteral("seek"), 0.0})));
     }
 
     void bindReplacesAndUnbindRemoves()

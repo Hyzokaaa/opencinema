@@ -11,6 +11,8 @@
 #include <QMouseEvent>
 #include <QWheelEvent>
 
+#include <utility>
+
 Q_LOGGING_CATEGORY(lcInput, "ol.input")
 
 namespace ol {
@@ -20,9 +22,47 @@ namespace {
 // One notch of a classic mouse wheel; touchpads send smaller deltas.
 constexpr int kWheelStep = 120;
 
+constexpr Qt::KeyboardModifiers kChordModifiers =
+    Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier | Qt::MetaModifier;
+
+// Only Ctrl, Alt, Shift and Meta count (not the keypad, nor AltGr's group
+// switch).
 Qt::KeyboardModifiers normalized(Qt::KeyboardModifiers mods)
 {
-    return mods & ~Qt::KeypadModifier;
+    return mods & kChordModifiers;
+}
+
+// A symbol needs Shift or AltGr on some layouts and not on others ("+" on a
+// US keyboard, "#" on a Spanish one): it counts as the symbol alone, so a
+// shortcut works on any layout. Letters, digits and named keys keep Shift.
+Qt::KeyboardModifiers forKey(int key, Qt::KeyboardModifiers mods)
+{
+    const bool letter = key >= Qt::Key_A && key <= Qt::Key_Z;
+    const bool digit = key >= Qt::Key_0 && key <= Qt::Key_9;
+    const bool symbol = key > Qt::Key_Space && key <= Qt::Key_ydiaeresis && !letter && !digit;
+    mods = normalized(mods);
+    return symbol ? mods & ~Qt::ShiftModifier : mods;
+}
+
+bool isModifierKey(int key)
+{
+    switch (key) {
+    case Qt::Key_Shift:
+    case Qt::Key_Control:
+    case Qt::Key_Alt:
+    case Qt::Key_AltGr:
+    case Qt::Key_Meta:
+    case Qt::Key_Super_L:
+    case Qt::Key_Super_R:
+    case Qt::Key_Hyper_L:
+    case Qt::Key_Hyper_R:
+    case Qt::Key_CapsLock:
+    case Qt::Key_NumLock:
+    case Qt::Key_unknown:
+        return true;
+    default:
+        return false;
+    }
 }
 
 } // namespace
@@ -39,7 +79,7 @@ std::optional<InputChord> InputController::chordFor(const QEvent *event)
     switch (event->type()) {
     case QEvent::KeyPress: {
         const auto *e = static_cast<const QKeyEvent *>(event);
-        return InputChord::keyPress(e->key(), normalized(e->modifiers()));
+        return InputChord::keyPress(e->key(), forKey(e->key(), e->modifiers()));
     }
     case QEvent::MouseButtonPress: {
         const auto *e = static_cast<const QMouseEvent *>(event);
@@ -58,8 +98,60 @@ std::optional<InputChord> InputController::chordFor(const QEvent *event)
     }
 }
 
+void InputController::startCapture()
+{
+    m_capturing = true;
+    m_wheelAccumulator = 0;
+}
+
+void InputController::cancelCapture()
+{
+    if (!std::exchange(m_capturing, false))
+        return;
+    Q_EMIT captureCancelled();
+}
+
 bool InputController::eventFilter(QObject *watched, QEvent *event)
 {
+    if (m_capturing) {
+        std::optional<InputChord> chord;
+        switch (event->type()) {
+        case QEvent::KeyPress: {
+            const auto *e = static_cast<const QKeyEvent *>(event);
+            if (e->key() == Qt::Key_Escape && normalized(e->modifiers()) == Qt::NoModifier) {
+                cancelCapture();
+                return true;
+            }
+            if (isModifierKey(e->key()) || e->isAutoRepeat())
+                return true;
+            chord = chordFor(event);
+            break;
+        }
+        case QEvent::KeyRelease:
+        case QEvent::ShortcutOverride:
+            return true;
+        case QEvent::Wheel: {
+            const auto *e = static_cast<const QWheelEvent *>(event);
+            m_wheelAccumulator += e->angleDelta().y();
+            if (std::abs(m_wheelAccumulator) < kWheelStep)
+                return true;
+            chord = InputChord::of(m_wheelAccumulator > 0 ? InputChord::Kind::WheelUp : InputChord::Kind::WheelDown,
+                                   normalized(e->modifiers()));
+            break;
+        }
+        case QEvent::MouseButtonPress:
+        case QEvent::MouseButtonDblClick:
+            chord = chordFor(event); // a single left click still reaches the buttons
+            break;
+        default:
+            break;
+        }
+        if (!chord)
+            return QObject::eventFilter(watched, event);
+        m_capturing = false;
+        Q_EMIT captured(*chord);
+        return true;
+    }
     // Typing in a text field (settings search…) is text, not shortcuts.
     if (event->type() == QEvent::KeyPress) {
         const QObject *focus = QGuiApplication::focusObject();

@@ -27,6 +27,8 @@ qt_add_qml_module(ol_ui_qml
         MenuLine.qml
         PlayerMenu.qml
         SettingsDialog.qml
+        KeymapPage.qml
+        KeyboardLayouts.js
         TitleBar.qml
         UpdatePrompt.qml
         ResizeEdges.qml

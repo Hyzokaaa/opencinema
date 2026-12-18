@@ -15,6 +15,9 @@ Popup {
     required property ActionsVm actions
     // For the Updates category: the version and a check button.
     property UpdatesVm updates: null
+    // For Keyboard and mouse, and for searches.
+    property KeymapVm keymap: null
+    readonly property int keymapMatches: keymap && query.length > 0 ? (keymap.revision, keymap.commands(query).length) : 0
 
     // Up to this many choices show as buttons; more, as a drop-down list.
     readonly property int maxButtons: 6
@@ -40,8 +43,8 @@ Popup {
     modal: true
     focus: true
     anchors.centerIn: Overlay.overlay
-    width: Math.min(760, parent ? parent.width - 48 : 760)
-    height: Math.min(520, parent ? parent.height - 48 : 520)
+    width: Math.min(900, parent ? parent.width - 48 : 900)
+    height: Math.min(640, parent ? parent.height - 48 : 640)
     padding: 0
     onOpened: search.forceActiveFocus()
     onClosed: search.text = ""
@@ -187,50 +190,77 @@ Popup {
                 // Updates: which version this is, when it last looked for a
                 // newer one, and a check right now. The answer shows here:
                 // the usual prompt and messages are beneath this dialog.
+                // Explicit heights, not a Column: a footer that takes its
+                // size a frame late leaves its buttons out of reach.
                 footer: Item {
-                    readonly property bool shown: dialog.updates !== null && dialog.category === "updates"
-                                                  && dialog.query.length === 0
                     width: list.width
-                    height: shown ? checkRow.implicitHeight + 28 : 0
-                    visible: shown
-                    RowLayout {
-                        id: checkRow
-                        anchors { left: parent.left; right: parent.right; top: parent.top }
-                        anchors { topMargin: 20; leftMargin: 20; rightMargin: 20 }
-                        spacing: 16
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 3
-                            Text {
+                    height: updatesRow.height + (keymapLoader.shown ? keymapLoader.height + 16 : 0)
+                    Item {
+                        id: updatesRow
+                        objectName: "updatesRow"
+                        readonly property bool shown: dialog.updates !== null && dialog.category === "updates"
+                                                      && dialog.query.length === 0
+                        width: parent.width
+                        height: shown ? checkRow.implicitHeight + 28 : 0
+                        visible: shown
+                        RowLayout {
+                            id: checkRow
+                            anchors { left: parent.left; right: parent.right; top: parent.top }
+                            anchors { topMargin: 20; leftMargin: 20; rightMargin: 20 }
+                            spacing: 16
+                            ColumnLayout {
                                 Layout.fillWidth: true
-                                text: dialog.updates ? qsTr("You have version %1").arg(dialog.updates.currentVersion) : ""
-                                color: Theme.text
-                                font.pixelSize: 14
-                                font.weight: Font.DemiBold
-                                wrapMode: Text.WordWrap
+                                spacing: 3
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: dialog.updates ? qsTr("You have version %1").arg(dialog.updates.currentVersion) : ""
+                                    color: Theme.text
+                                    font.pixelSize: 14
+                                    font.weight: Font.DemiBold
+                                    wrapMode: Text.WordWrap
+                                }
+                                Text {
+                                    objectName: "checkUpdatesStatus"
+                                    Layout.fillWidth: true
+                                    text: dialog.updateStatus
+                                    color: dialog.updates && dialog.updates.available ? Theme.accent : Theme.textDim
+                                    font.pixelSize: Theme.smallFontSize
+                                    wrapMode: Text.WordWrap
+                                }
                             }
-                            Text {
-                                objectName: "checkUpdatesStatus"
-                                Layout.fillWidth: true
-                                text: dialog.updateStatus
-                                color: dialog.updates && dialog.updates.available ? Theme.accent : Theme.textDim
-                                font.pixelSize: Theme.smallFontSize
-                                wrapMode: Text.WordWrap
+                            Pill {
+                                readonly property string actionId: dialog.updates && dialog.updates.available
+                                                                 ? "updates.show" : "updates.check"
+                                objectName: "checkUpdatesButton"
+                                selected: actionId === "updates.show"
+                                text: (dialog.actions.language, dialog.actions.title(actionId))
+                                enabled: dialog.updates !== null && !dialog.updates.checking
+                                opacity: enabled ? 1 : 0.5
+                                onClicked: {
+                                    if (actionId === "updates.show")
+                                        dialog.close()
+                                    dialog.actions.trigger(actionId)
+                                }
                             }
                         }
-                        Pill {
-                            readonly property string actionId: dialog.updates && dialog.updates.available
-                                                             ? "updates.show" : "updates.check"
-                            objectName: "checkUpdatesButton"
-                            selected: actionId === "updates.show"
-                            text: (dialog.actions.language, dialog.actions.title(actionId))
-                            enabled: dialog.updates !== null && !dialog.updates.checking
-                            opacity: enabled ? 1 : 0.5
-                            onClicked: {
-                                if (actionId === "updates.show")
-                                    dialog.close()
-                                dialog.actions.trigger(actionId)
-                            }
+                    }
+
+                    // Keyboard and mouse: the keymap page; with a search,
+                    // the commands that match.
+                    Loader {
+                        id: keymapLoader
+                        readonly property bool shown: dialog.keymap !== null
+                            && (dialog.query.length > 0 ? dialog.keymapMatches > 0 : dialog.category === "keyboard")
+                        x: 20
+                        y: updatesRow.height
+                        width: parent.width - 40
+                        height: item ? item.implicitHeight : 0
+                        active: shown
+                        visible: shown
+                        sourceComponent: KeymapPage {
+                            keymap: dialog.keymap
+                            actions: dialog.actions
+                            query: dialog.query
                         }
                     }
                 }
@@ -425,7 +455,7 @@ Popup {
 
                 Text {
                     anchors.centerIn: parent
-                    visible: list.count === 0
+                    visible: list.count === 0 && dialog.keymapMatches === 0
                     text: qsTr("No option matches “%1”.").arg(dialog.query)
                     color: Theme.textMuted
                     font.pixelSize: Theme.fontSize

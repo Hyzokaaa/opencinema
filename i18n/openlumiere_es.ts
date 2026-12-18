@@ -127,6 +127,34 @@
   <context>
     <name>SettingsSchema</name>
     <message>
+      <source>Keyboard and mouse</source>
+      <translation>Teclado y ratón</translation>
+    </message>
+    <message>
+      <source>Shortcuts</source>
+      <translation>Atajos</translation>
+    </message>
+    <message>
+      <source>Start from OpenLumière's keys or from those of another player. Your changes stay on top of it.</source>
+      <translation>Parte de las teclas de OpenLumière o de las de otro reproductor. Tus cambios se mantienen encima.</translation>
+    </message>
+    <message>
+      <source>keyboard, shortcuts, keys, hotkeys, mouse, wheel, preset, mpv, vlc, potplayer</source>
+      <translation>teclado, atajos, teclas, combinaciones, ratón, rueda, mpv, vlc, potplayer</translation>
+    </message>
+    <message>
+      <source>Like mpv</source>
+      <translation>Como mpv</translation>
+    </message>
+    <message>
+      <source>Like VLC</source>
+      <translation>Como VLC</translation>
+    </message>
+    <message>
+      <source>Like PotPlayer</source>
+      <translation>Como PotPlayer</translation>
+    </message>
+    <message>
       <source>Language</source>
       <translation>Idioma</translation>
     </message>
@@ -1121,6 +1149,298 @@
     <message>
       <source>Update now</source>
       <translation>Actualizar ahora</translation>
+    </message>
+  </context>
+  <context>
+    <name>KeymapPage</name>
+    <message>
+      <source>%1 already does “%2”. Use it here instead, or press another key.</source>
+      <translation>%1 ya hace «%2». Úsalo aquí en su lugar o pulsa otra tecla.</translation>
+    </message>
+    <message>
+      <source>Add a key or mouse input</source>
+      <translation>Añadir una tecla o una acción del ratón</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Cancelar</translation>
+    </message>
+    <message>
+      <source>Click a lit key to see only its command. Mouse inputs are in the list.</source>
+      <translation>Pulsa una tecla iluminada para ver solo su orden. El ratón está en la lista.</translation>
+    </message>
+    <message>
+      <source>Keyboard and mouse</source>
+      <translation>Teclado y ratón</translation>
+    </message>
+    <message>
+      <source>Keys with</source>
+      <translation>Teclas con</translation>
+    </message>
+    <message>
+      <source>Nothing else</source>
+      <translation>Nada más</translation>
+    </message>
+    <message>
+      <source>Nothing matches.</source>
+      <translation>No hay coincidencias.</translation>
+    </message>
+    <message>
+      <source>Press a key or a combination. The mouse works too: turn the wheel, double click or middle click. Escape cancels.</source>
+      <translation>Pulsa una tecla o una combinación. También vale el ratón: gira la rueda, haz doble clic o clic central. Esc cancela.</translation>
+    </message>
+    <message>
+      <source>Remove %1</source>
+      <translation>Quitar %1</translation>
+    </message>
+    <message>
+      <source>Restore</source>
+      <translation>Restablecer</translation>
+    </message>
+    <message>
+      <source>Restore all</source>
+      <translation>Restablecer todo</translation>
+    </message>
+    <message>
+      <source>Shift</source>
+      <translation>Mayús</translation>
+    </message>
+    <message>
+      <source>Show all</source>
+      <translation>Ver todo</translation>
+    </message>
+    <message>
+      <source>Use it here</source>
+      <translation>Usarlo aquí</translation>
+    </message>
+    <message>
+      <source>What %1 does</source>
+      <translation>Qué hace %1</translation>
+    </message>
+  </context>
+  <context>
+    <name>KeymapVm</name>
+    <message>
+      <source>Wheel up</source>
+      <translation>Rueda arriba</translation>
+    </message>
+    <message>
+      <source>Wheel down</source>
+      <translation>Rueda abajo</translation>
+    </message>
+    <message>
+      <source>Double click</source>
+      <translation>Doble clic</translation>
+    </message>
+    <message>
+      <source>Middle click</source>
+      <translation>Clic central</translation>
+    </message>
+  </context>
+  <context>
+    <name>ol::KeymapService</name>
+    <message>
+      <source>Change a shortcut</source>
+      <translation>Cambiar un atajo</translation>
+    </message>
+    <message>
+      <source>Remove a shortcut</source>
+      <translation>Quitar un atajo</translation>
+    </message>
+    <message>
+      <source>Restore a shortcut</source>
+      <translation>Restablecer un atajo</translation>
+    </message>
+    <message>
+      <source>Restore all shortcuts</source>
+      <translation>Restablecer todos los atajos</translation>
+    </message>
+  </context>
+  <context>
+    <name>KeyCommands</name>
+    <message>
+      <source>Playback</source>
+      <translation>Reproducción</translation>
+    </message>
+    <message>
+      <source>Moving through the video</source>
+      <translation>Moverse por el vídeo</translation>
+    </message>
+    <message>
+      <source>Audio</source>
+      <translation>Audio</translation>
+    </message>
+    <message>
+      <source>Subtitles</source>
+      <translation>Subtítulos</translation>
+    </message>
+    <message>
+      <source>Window</source>
+      <translation>Ventana</translation>
+    </message>
+    <message>
+      <source>Files and app</source>
+      <translation>Archivos y aplicación</translation>
+    </message>
+    <message>
+      <source>Play or pause</source>
+      <translation>Reproducir o pausar</translation>
+    </message>
+    <message>
+      <source>Play or pause, or open a file</source>
+      <translation>Reproducir o pausar, o abrir un archivo</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Detener</translation>
+    </message>
+    <message>
+      <source>Previous file</source>
+      <translation>Archivo anterior</translation>
+    </message>
+    <message>
+      <source>Next file</source>
+      <translation>Archivo siguiente</translation>
+    </message>
+    <message>
+      <source>Faster</source>
+      <translation>Más rápido</translation>
+    </message>
+    <message>
+      <source>Slower</source>
+      <translation>Más lento</translation>
+    </message>
+    <message>
+      <source>Normal speed</source>
+      <translation>Velocidad normal</translation>
+    </message>
+    <message>
+      <source>Forward 3 s</source>
+      <translation>Adelantar 3 s</translation>
+    </message>
+    <message>
+      <source>Back 3 s</source>
+      <translation>Retroceder 3 s</translation>
+    </message>
+    <message>
+      <source>Forward 5 s</source>
+      <translation>Adelantar 5 s</translation>
+    </message>
+    <message>
+      <source>Back 5 s</source>
+      <translation>Retroceder 5 s</translation>
+    </message>
+    <message>
+      <source>Forward 10 s</source>
+      <translation>Adelantar 10 s</translation>
+    </message>
+    <message>
+      <source>Back 10 s</source>
+      <translation>Retroceder 10 s</translation>
+    </message>
+    <message>
+      <source>Forward 30 s</source>
+      <translation>Adelantar 30 s</translation>
+    </message>
+    <message>
+      <source>Back 30 s</source>
+      <translation>Retroceder 30 s</translation>
+    </message>
+    <message>
+      <source>Forward 1 min</source>
+      <translation>Adelantar 1 min</translation>
+    </message>
+    <message>
+      <source>Back 1 min</source>
+      <translation>Retroceder 1 min</translation>
+    </message>
+    <message>
+      <source>Back to the start</source>
+      <translation>Volver al principio</translation>
+    </message>
+    <message>
+      <source>Volume up</source>
+      <translation>Subir volumen</translation>
+    </message>
+    <message>
+      <source>Volume down</source>
+      <translation>Bajar volumen</translation>
+    </message>
+    <message>
+      <source>Mute</source>
+      <translation>Silenciar</translation>
+    </message>
+    <message>
+      <source>Next audio track</source>
+      <translation>Siguiente pista de audio</translation>
+    </message>
+    <message>
+      <source>Next subtitle track</source>
+      <translation>Siguiente pista de subtítulos</translation>
+    </message>
+    <message>
+      <source>Show subtitles 0.1 s earlier</source>
+      <translation>Mostrar subtítulos 0,1 s antes</translation>
+    </message>
+    <message>
+      <source>Show subtitles 0.1 s later</source>
+      <translation>Mostrar subtítulos 0,1 s después</translation>
+    </message>
+    <message>
+      <source>Reset subtitle delay</source>
+      <translation>Restablecer el retraso de subtítulos</translation>
+    </message>
+    <message>
+      <source>Sync subtitles with the audio</source>
+      <translation>Sincronizar subtítulos con el audio</translation>
+    </message>
+    <message>
+      <source>Search subtitles online</source>
+      <translation>Buscar subtítulos en línea</translation>
+    </message>
+    <message>
+      <source>Load subtitle file</source>
+      <translation>Cargar archivo de subtítulos</translation>
+    </message>
+    <message>
+      <source>Fullscreen</source>
+      <translation>Pantalla completa</translation>
+    </message>
+    <message>
+      <source>Leave fullscreen or minimize</source>
+      <translation>Salir de pantalla completa o minimizar</translation>
+    </message>
+    <message>
+      <source>Playlist</source>
+      <translation>Lista de reproducción</translation>
+    </message>
+    <message>
+      <source>Statistics</source>
+      <translation>Estadísticas</translation>
+    </message>
+    <message>
+      <source>Minimize</source>
+      <translation>Minimizar</translation>
+    </message>
+    <message>
+      <source>Save frame as image</source>
+      <translation>Guardar fotograma como imagen</translation>
+    </message>
+    <message>
+      <source>Open file</source>
+      <translation>Abrir archivo</translation>
+    </message>
+    <message>
+      <source>Options</source>
+      <translation>Opciones</translation>
+    </message>
+    <message>
+      <source>Check for updates</source>
+      <translation>Buscar actualizaciones</translation>
+    </message>
+    <message>
+      <source>Quit</source>
+      <translation>Salir</translation>
     </message>
   </context>
 </TS>

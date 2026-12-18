@@ -175,6 +175,29 @@ const SettingsSchema &SettingsSchema::standard()
             .restartRequired = true,
         },
         {
+            .key = settings::kKeyboardPreset,
+            .type = QMetaType::fromType<QString>(),
+            .defaultValue = QStringLiteral("openlumiere"),
+            .choices = {QStringLiteral("openlumiere"), QStringLiteral("mpv"), QStringLiteral("vlc"), QStringLiteral("potplayer")},
+            .category = QStringLiteral("keyboard"),
+            .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Shortcuts")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Start from OpenLumière's keys or from those of another player. Your changes stay on top of it.")),
+            .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "keyboard, shortcuts, keys, hotkeys, mouse, wheel, preset, mpv, vlc, potplayer")),
+            .choiceTitles = {QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "OpenLumière")),
+                             QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Like mpv")),
+                             QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Like VLC")),
+                             QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Like PotPlayer"))},
+        },
+        {
+            // The user's changes to the preset (KeymapService).
+            .key = settings::kKeyboardBindings,
+            .type = QMetaType::fromType<QString>(),
+            .defaultValue = QString(),
+            .category = QStringLiteral("keyboard"),
+            .title = QStringLiteral("Shortcut changes"),
+            .hidden = true,
+        },
+        {
             .key = settings::kCheckUpdates,
             .type = QMetaType::fromType<bool>(),
             .defaultValue = true,
@@ -232,6 +255,7 @@ const QList<SettingCategory> &SettingsSchema::categories()
         {QStringLiteral("subtitles"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Subtitles"))},
         {QStringLiteral("video"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Video"))},
         {QStringLiteral("audio"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Audio"))},
+        {QStringLiteral("keyboard"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Keyboard and mouse"))},
         {QStringLiteral("updates"), QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Updates"))},
     };
     return list;

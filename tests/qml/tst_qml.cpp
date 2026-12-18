@@ -14,7 +14,9 @@
 #include "fake_subtitle_engine.h"
 #include "open_popups.h"
 #include "folder_playlist.h"
-#include "keymap.h"
+#include "input_controller.h"
+#include "keymap_service.h"
+#include "keymap_vm.h"
 #include "osd.h"
 #include "playback_actions.h"
 #include "player_state.h"
@@ -31,6 +33,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QKeyEvent>
 #include <QQmlContext>
 #include <QQuickItem>
 #include <QTemporaryDir>
@@ -62,9 +65,10 @@ class Fixture : public QObject
 public:
     Fixture()
         : m_playback(&m_backend, &m_osd)
-        , m_keymap(Keymap::defaults())
+        , m_keymaps(&m_settings)
+        , m_input(m_keymaps.keymap(), &m_registry)
         , m_player(&m_backend)
-        , m_actionsVm(&m_registry, &m_keymap)
+        , m_actionsVm(&m_registry, m_keymaps.keymap())
         , m_playlist(&m_backend, &m_registry)
         , m_playlistVm(&m_playlist)
         , m_subtitleService(&m_engine, &m_backend, &m_settings, &m_osd, QStringLiteral("/tmp/subs"))
@@ -75,7 +79,9 @@ public:
         , m_history(QStringLiteral(":memory:"))
         , m_recent(&m_history, nullptr)
         , m_recentVm(&m_recent)
+        , m_keymapVm(&m_keymaps, &m_registry, &m_input)
     {
+        m_keymaps.registerInto(m_registry);
         m_recent.registerInto(m_registry);
         m_updates.registerInto(m_registry);
         m_settings.registerInto(m_registry, &m_osd);
@@ -88,6 +94,16 @@ public:
             f.open(QIODevice::WriteOnly);
         }
     }
+
+    // A key pressed on the window, as the app's input filter sees it.
+    Q_INVOKABLE void pressKey(int key, int modifiers = 0)
+    {
+        QObject window;
+        QKeyEvent press(QEvent::KeyPress, key, Qt::KeyboardModifiers(modifiers));
+        m_input.eventFilter(&window, &press);
+    }
+    // Shortcuts as they come, settings as they come.
+    Q_INVOKABLE void resetKeymap() { m_settings.set(settings::kKeyboardBindings, QString()); }
 
     // A loaded file with two audio and two subtitle tracks, panel closed.
     Q_INVOKABLE void reset()
@@ -198,6 +214,7 @@ public:
         context->setContextProperty(QStringLiteral("testSettings"), &m_settingsVm);
         context->setContextProperty(QStringLiteral("testUpdates"), &m_updatesVm);
         context->setContextProperty(QStringLiteral("testRecent"), &m_recentVm);
+        context->setContextProperty(QStringLiteral("testKeymap"), &m_keymapVm);
     }
 
 private:
@@ -205,15 +222,16 @@ private:
     FakePlayerBackend m_backend;
     Osd m_osd;
     ActionRegistry m_registry;
+    SettingsStore m_settings;
     PlaybackActions m_playback;
     ShellVm m_shell;
-    Keymap m_keymap;
+    KeymapService m_keymaps;
+    InputController m_input;
     PlayerVm m_player;
     ActionsVm m_actionsVm;
     FolderPlaylist m_playlist;
     PlaylistVm m_playlistVm;
     FakeSubtitleEngine m_engine;
-    SettingsStore m_settings;
     SubtitleService m_subtitleService;
     SubtitlesVm m_subtitlesVm;
     SettingsVm m_settingsVm;
@@ -224,6 +242,7 @@ private:
     HistoryStore m_history;
     RecentFiles m_recent;
     RecentVm m_recentVm;
+    KeymapVm m_keymapVm;
 };
 
 class Setup : public QObject
