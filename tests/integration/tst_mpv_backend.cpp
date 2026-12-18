@@ -195,8 +195,12 @@ private Q_SLOTS:
         QCOMPARE(read("${sub-ass-override}"), QStringLiteral("force"));
         // Named "outline" since mpv 0.38, "border" before.
         QTRY_COMPARE(read("${?sub-outline-size:${sub-outline-size}}${!sub-outline-size:${sub-border-size}}").toDouble(), 5.0);
+        // The box came with mpv 0.38 (the CI's Ubuntu has 0.37).
         const QString box = read("${sub-border-style}");
-        QVERIFY2(box == u"background-box" || box == u"opaque-box", qPrintable(box));
+        if (box == u"(error)")
+            qInfo() << "no subtitle background box in this mpv";
+        else
+            QCOMPARE(box, QStringLiteral("background-box"));
         qInfo().noquote() << "mpv" << m_backend->state()->engineVersion() << "color" << read("${sub-color}");
     }
 

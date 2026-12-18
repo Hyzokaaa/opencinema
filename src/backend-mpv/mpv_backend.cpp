@@ -322,14 +322,9 @@ void MpvBackend::setSubtitleStyle(const SubtitleStyle &style)
     m_mpv->setProperty("sub-shadow-offset", style.shadow ? 2.0 : 0.0);
     m_mpv->setProperty("sub-shadow-color", QStringLiteral("#c0000000"));
     // A box behind the text; the outline stays on the letters.
-    if (style.background == Background::None) {
-        m_mpv->setProperty("sub-border-style", QStringLiteral("outline-and-shadow"));
-    } else {
-        m_mpv->setProperty("sub-border-style", QStringLiteral("background-box")).then(this, [this](const Result<QVariant> &r) {
-            if (!r) // before mpv 0.38: a box around each line, no outline
-                m_mpv->setProperty("sub-border-style", QStringLiteral("opaque-box"));
-        });
-    }
+    // A box behind the text (mpv 0.38 and later; older ones ignore it).
+    m_mpv->setProperty("sub-border-style", style.background == Background::None ? QStringLiteral("outline-and-shadow")
+                                                                                 : QStringLiteral("background-box"));
     m_mpv->setProperty("sub-back-color", style.background == Background::Solid ? QStringLiteral("#000000")
                                                                                 : QStringLiteral("#99000000"));
     // sub-pos: 100 is the bottom.
