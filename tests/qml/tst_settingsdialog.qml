@@ -111,10 +111,13 @@ Item {
         }
 
         function test_choosingAChoiceChangesTheSetting() {
+            const list = findChild(dialog.contentItem, "settingsList")
+            tryVerify(() => list.itemAtIndex(0) !== null)
+            compare(list.itemAtIndex(0).modelData.key, "ui.language")
             testActions.trigger("settings.set", { key: "ui.language", value: "" })
-            compare(dialog.items[0].value, "")
+            compare(list.itemAtIndex(0).value, "")
             testActions.trigger("settings.set", { key: "ui.language", value: "es" })
-            compare(dialog.items[0].value, "es")
+            compare(list.itemAtIndex(0).value, "es")
             testActions.trigger("settings.set", { key: "ui.language", value: "" })
         }
 
@@ -247,6 +250,33 @@ Item {
             testActions.trigger("settings.set", { key: "subtitleStyle.background", value: "none" })
             dialog.category = "interface"
             tryVerify(() => !preview.visible)
+        }
+
+        function test_changingAValueKeepsTheListWhereItIs() {
+            dialog.category = "subtitleStyle"
+            const list = findChild(dialog.contentItem, "settingsList")
+            tryVerify(() => list.count > 5)
+            list.positionViewAtEnd()
+            wait(50)
+            const y = list.contentY
+            verify(y > 0)
+            testActions.trigger("settings.set", { key: "subtitleStyle.raise", value: 12 })
+            testActions.trigger("settings.set", { key: "subtitleStyle.background", value: "solid" })
+            wait(50)
+            compare(list.contentY, y)
+            // And the rows show the new values.
+            let found = false
+            for (let i = 0; i < list.count; ++i) {
+                const item = list.itemAtIndex(i)
+                if (item && item.modelData.key === "subtitleStyle.raise") {
+                    compare(item.value, 12)
+                    found = true
+                }
+            }
+            verify(found)
+            testActions.trigger("settings.set", { key: "subtitleStyle.raise", value: 0 })
+            testActions.trigger("settings.set", { key: "subtitleStyle.background", value: "none" })
+            list.positionViewAtBeginning()
         }
 
         function test_zzScreenshots() {

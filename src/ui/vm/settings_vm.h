@@ -29,6 +29,9 @@ class SettingsVm : public QObject
     Q_PROPERTY(QVariantList categories READ categories NOTIFY changed)
     // Bumped when any value changes, so bindings on settings() refresh.
     Q_PROPERTY(int revision READ revision NOTIFY changed)
+    // Bumped only when the language changes: lists of settings depend on it,
+    // not on every value (rebuilding them would scroll them to the top).
+    Q_PROPERTY(int language READ language NOTIFY languageChanged)
 
 public:
     // languageDir holds the compiled translations searched besides English.
@@ -37,6 +40,7 @@ public:
 
     QVariantList categories() const;
     int revision() const { return m_revision; }
+    int language() const { return m_language; }
 
     // Visible settings: of one category (empty = all) when query is empty,
     // else every setting matching all words of the query.
@@ -52,12 +56,15 @@ public:
 
 Q_SIGNALS:
     void changed();
+    void languageChanged();
 
 public:
     // The interface language changed: titles must be read again.
     void notifyLanguageChanged()
     {
         ++m_revision;
+        ++m_language;
+        Q_EMIT languageChanged();
         Q_EMIT changed();
     }
 
@@ -68,6 +75,7 @@ private:
     const SettingsSchema &m_schema;
     QHash<QString, QString> m_searchText; // key → folded text in every language
     int m_revision = 0;
+    int m_language = 0;
 };
 
 } // namespace ol

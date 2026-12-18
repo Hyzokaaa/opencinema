@@ -194,8 +194,10 @@ Window {
             }
 
             // Drag anywhere on the video to move the window.
+            // Not under Options: its sliders and lists win.
             DragHandler {
                 target: null
+                enabled: !settingsDialog.visible
                 grabPermissions: PointerHandler.CanTakeOverFromHandlersOfDifferentType | PointerHandler.ApprovesTakeOverByAnything
                 onActiveChanged: if (active && !root.shell.fullscreen) root.startSystemMove()
             }

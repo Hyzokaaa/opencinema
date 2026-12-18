@@ -23,7 +23,9 @@ Popup {
     readonly property int maxButtons: 6
     property string category: settings.categories.length > 0 ? settings.categories[0].id : ""
     readonly property string query: search.text.trim()
-    readonly property var items: { settings.revision; return settings.settings(query, category) }
+    // Rebuilt for another category, search or language, not for a value:
+    // each row reads its own value (rebuilding would jump to the top).
+    readonly property var items: { settings.language; return settings.settings(query, category) }
 
     readonly property string updateStatus: {
         if (!updates)
@@ -282,6 +284,7 @@ Popup {
                     delegate: ColumnLayout {
                         id: row
                         required property var modelData
+                        readonly property var value: { dialog.settings.revision; return dialog.settings.value(modelData.key) }
                         width: ListView.view.width
                         spacing: 6
 
@@ -324,7 +327,7 @@ Popup {
                             Switch {
                                 id: toggle
                                 visible: row.modelData.kind === "bool"
-                                checked: row.modelData.value === true
+                                checked: row.value === true
                                 focusPolicy: Qt.NoFocus
                                 onToggled: dialog.actions.trigger("settings.set", { key: row.modelData.key, value: checked })
                                 indicator: Rectangle {
@@ -358,7 +361,7 @@ Popup {
                             model: visible ? choices : []
                             textRole: "title"
                             valueRole: "value"
-                            currentIndex: choices.findIndex(c => c.value === row.modelData.value)
+                            currentIndex: choices.findIndex(c => c.value === row.value)
                             onActivated: index => dialog.actions.trigger("settings.set",
                                                                          { key: row.modelData.key, value: choices[index].value })
                             background: Rectangle {
@@ -433,7 +436,7 @@ Popup {
                                 delegate: Rectangle {
                                     id: swatch
                                     required property var modelData
-                                    readonly property bool current: row.modelData.value === modelData.value
+                                    readonly property bool current: row.value === modelData.value
                                     width: 30
                                     height: 30
                                     radius: 15
@@ -469,7 +472,7 @@ Popup {
                                 to: row.modelData.maximum !== undefined ? row.modelData.maximum : 100
                                 stepSize: row.modelData.step || 1
                                 snapMode: Slider.SnapAlways
-                                value: row.modelData.kind === "number" ? row.modelData.value : 0
+                                value: row.modelData.kind === "number" ? row.value : 0
                                 onMoved: dialog.actions.trigger("settings.set", { key: row.modelData.key, value: value })
                                 background: Rectangle {
                                     x: slider.leftPadding
@@ -515,7 +518,7 @@ Popup {
                             hoverEnabled: true
                             readonly property var fonts: visible ? [""].concat(Qt.fontFamilies()) : []
                             model: fonts
-                            currentIndex: Math.max(0, fonts.indexOf(row.modelData.value))
+                            currentIndex: Math.max(0, fonts.indexOf(row.value))
                             displayText: currentIndex <= 0 ? qsTr("Default") : fonts[currentIndex]
                             onActivated: index => dialog.actions.trigger("settings.set", { key: row.modelData.key, value: fonts[index] })
                             background: Rectangle {
@@ -592,7 +595,7 @@ Popup {
                                 delegate: Pill {
                                     required property var modelData
                                     text: modelData.title
-                                    selected: row.modelData.value === modelData.value
+                                    selected: row.value === modelData.value
                                     onClicked: dialog.actions.trigger("settings.set", { key: row.modelData.key, value: modelData.value })
                                 }
                             }
@@ -603,7 +606,7 @@ Popup {
                             Layout.fillWidth: true
                             Layout.leftMargin: 20
                             Layout.rightMargin: 20
-                            text: row.modelData.value
+                            text: row.value
                             color: Theme.text
                             font.pixelSize: Theme.fontSize
                             background: Rectangle {
@@ -612,7 +615,7 @@ Popup {
                                 color: Theme.control
                                 border.color: textValue.activeFocus ? Theme.accent : Theme.track
                             }
-                            onEditingFinished: if (text !== row.modelData.value)
+                            onEditingFinished: if (text !== row.value)
                                 dialog.actions.trigger("settings.set", { key: row.modelData.key, value: text })
                         }
                         Text {
