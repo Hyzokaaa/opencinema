@@ -128,6 +128,38 @@ private Q_SLOTS:
         QVERIFY(!failed.result().has_value());
     }
 
+    void seekingPastTheEndEndsTheFile_data()
+    {
+        QTest::addColumn<bool>("paused");
+        QTest::newRow("playing") << false;
+        QTest::newRow("paused") << true;
+    }
+    void seekingPastTheEndEndsTheFile()
+    {
+        // Right arrow near the end: the folder's next file must follow.
+        QFETCH(bool, paused);
+        QSignalSpy eof(m_backend.get(), &IPlayerBackend::endOfFile);
+        auto future = m_backend->load(testClip(5));
+        QTRY_VERIFY_WITH_TIMEOUT(future.isFinished(), 10000);
+        m_backend->setPaused(paused);
+        m_backend->seek(3.0, SeekMode::Absolute);
+        QTRY_VERIFY(qAbs(m_backend->state()->position() - 3.0) < 0.2);
+        m_backend->seek(10.0, SeekMode::Relative);
+        QTRY_COMPARE_WITH_TIMEOUT(eof.count(), 1, 5000);
+        // Once: mpv's own report and the seek's do not both count.
+        QTest::qWait(500);
+        QCOMPARE(eof.count(), 1);
+
+        // The end starts another file at once: a late answer to the seek
+        // must not end that one too.
+        QSignalSpy again(m_backend.get(), &IPlayerBackend::endOfFile);
+        m_backend->seek(10.0, SeekMode::Relative);
+        auto next = m_backend->load(testClip(5));
+        QTRY_VERIFY_WITH_TIMEOUT(next.isFinished(), 10000);
+        QTest::qWait(500);
+        QCOMPARE(again.count(), 0);
+    }
+
     void failsOnMissingFile()
     {
         QSignalSpy failed(m_backend.get(), &IPlayerBackend::playbackFailed);

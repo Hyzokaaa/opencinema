@@ -82,6 +82,8 @@ void FakePlayerBackend::seek(double value, SeekMode mode)
     else if (mode == SeekMode::AbsolutePercent)
         target = m_state->duration() * value / 100.0;
     m_state->setPosition(std::clamp(target, 0.0, m_state->duration()));
+    if (m_state->duration() > 0 && target >= m_state->duration())
+        Q_EMIT endOfFile(); // as the contract says, paused or not
 }
 
 void FakePlayerBackend::selectTrack(TrackType type, int id)

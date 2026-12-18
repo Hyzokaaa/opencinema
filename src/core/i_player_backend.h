@@ -35,6 +35,7 @@ public:
     virtual QFuture<Result<void>> load(const MediaSource &source) = 0;
     virtual void stop() = 0;
     virtual void setPaused(bool paused) = 0;
+    // At or past the end, the file ends (endOfFile), paused or not.
     virtual void seek(double value, SeekMode mode) = 0;
     // id < 0 disables the track type.
     virtual void selectTrack(TrackType type, int id) = 0;

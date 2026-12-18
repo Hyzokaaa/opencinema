@@ -194,6 +194,8 @@ MpvBackend::~MpvBackend()
 QFuture<Result<void>> MpvBackend::load(const MediaSource &source)
 {
     finishLoad(fail(Error::Code::Cancelled, QStringLiteral("superseded by a newer load")));
+    m_endReported = false;
+    ++m_loads;
 
     m_pendingLoad = std::make_shared<QPromise<Result<void>>>();
     m_pendingLoad->start();
@@ -246,7 +248,31 @@ void MpvBackend::setPaused(bool paused)
 
 void MpvBackend::seek(double value, SeekMode mode)
 {
-    m_mpv->command({"seek", QByteArray::number(value, 'f', 3), seekModeName(mode)});
+    // Past the end mpv stops on the last frame, and when paused it never
+    // says the file is over: say it here, so the next file follows.
+    const double duration = m_state->duration();
+    const double target = mode == SeekMode::Relative          ? m_latestPosition + value
+                          : mode == SeekMode::AbsolutePercent ? duration * value / 100.0
+                                                              : value;
+    const bool pastTheEnd = m_state->hasMedia() && duration > 0 && target >= duration;
+    if (!pastTheEnd)
+        m_endReported = false;
+    m_mpv->command({"seek", QByteArray::number(value, 'f', 3), seekModeName(mode)})
+        .then(this, [this, pastTheEnd, load = m_loads](const Result<QVariant> &) {
+            // Not if another file is on its way meanwhile (the end may
+            // already have started it).
+            if (pastTheEnd && m_state->hasMedia() && load == m_loads)
+                reportEnd();
+        });
+}
+
+void MpvBackend::reportEnd()
+{
+    // While another file loads, an end is the old one's: already handled.
+    if (m_pendingLoad || std::exchange(m_endReported, true))
+        return;
+    flushPosition();
+    Q_EMIT endOfFile();
 }
 
 void MpvBackend::selectTrack(TrackType type, int id)
@@ -317,10 +343,10 @@ void MpvBackend::onPropertyChanged(const QByteArray &name, const QVariant &value
         return;
     }
     if (name == "eof-reached") {
-        if (value.toBool()) {
-            flushPosition();
-            Q_EMIT endOfFile();
-        }
+        if (value.toBool())
+            reportEnd();
+        else
+            m_endReported = false;
         return;
     }
     if (name == "hwdec-current" && value.isValid() && value.toString() != m_state->hwdecCurrent())

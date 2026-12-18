@@ -61,6 +61,7 @@ private:
     void onEndFile(int reason, int error);
     void onRenderContextReady();
     void flushPosition();
+    void reportEnd();
 
     std::shared_ptr<MpvHandle> m_mpv;
     PlayerState *m_state = nullptr;
@@ -74,6 +75,8 @@ private:
     // time-pos arrives many times per second; the UI gets at most ~30 Hz.
     QTimer m_positionTimer;
     double m_latestPosition = 0.0;
+    bool m_endReported = false; // once per arrival at the end
+    quint64 m_loads = 0;        // load() calls, to drop answers for an older file
 };
 
 } // namespace ol

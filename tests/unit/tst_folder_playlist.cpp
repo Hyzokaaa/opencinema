@@ -136,6 +136,18 @@ private Q_SLOTS:
         QCOMPARE(m_backend->state()->mediaTitle(), QStringLiteral("Show - 10.mkv"));
     }
 
+    void seekingPastTheEndAdvancesEvenWhenPaused()
+    {
+        // Right arrow a few seconds before the end, paused.
+        openAndScan(QStringLiteral("Show - 1.mkv"));
+        m_backend->setPaused(true);
+        m_backend->seek(FakePlayerBackend::kDuration - 2, SeekMode::Absolute);
+        QCOMPARE(m_backend->state()->mediaTitle(), QStringLiteral("Show - 1.mkv"));
+        m_backend->seek(5, SeekMode::Relative);
+        QTRY_COMPARE(m_backend->state()->mediaTitle(), QStringLiteral("Show - 2.mkv"));
+        QTRY_COMPARE(m_playlist->currentIndex(), 1);
+    }
+
     void playByIndex()
     {
         openAndScan(QStringLiteral("Show - 1.mkv"));
