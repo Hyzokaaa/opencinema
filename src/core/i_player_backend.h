@@ -5,6 +5,7 @@
 
 #include "media.h"
 #include "result.h"
+#include "subtitle_style.h"
 
 #include <QFuture>
 #include <QObject>
@@ -45,6 +46,8 @@ public:
     virtual void setSpeed(double factor) = 0;
     // Seconds; positive shows subtitles later.
     virtual void setSubtitleDelay(double seconds) = 0;
+    // Applies at once, also to the subtitle on screen.
+    virtual void setSubtitleStyle(const SubtitleStyle &style) = 0;
     // Track language tags preferred when a file picks its subtitle track
     // ("spa", "es"…), first match wins. Applies to files opened afterwards.
     virtual void setPreferredSubtitleLanguages(const QStringList &tags) = 0;

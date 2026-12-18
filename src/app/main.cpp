@@ -290,7 +290,7 @@ int main(int argc, char **argv)
     for (auto r : {playbackActions.registerInto(actions), shell.registerInto(actions), playlist.registerInto(actions),
                    subtitleService.registerInto(actions), settings.registerInto(actions, &osd),
                    updates.registerInto(actions), recentFiles.registerInto(actions),
-                   frameCapture.registerInto(actions)}) {
+                   frameCapture.registerInto(actions), preferences.registerInto(actions, &osd)}) {
         if (!r) {
             qCCritical(lcApp).noquote() << "action setup:" << r.error().message;
             return 1;

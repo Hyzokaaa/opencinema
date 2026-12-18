@@ -127,6 +127,158 @@
   <context>
     <name>SettingsSchema</name>
     <message>
+      <source>Subtitle style</source>
+      <translation>Estilo de subtítulos</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>Tamaño</translation>
+    </message>
+    <message>
+      <source>subtitles, size, bigger, smaller, font size, text, read</source>
+      <translation>subtítulos, tamaño, más grande, más pequeño, letra, texto, leer</translation>
+    </message>
+    <message>
+      <source>Font</source>
+      <translation>Tipo de letra</translation>
+    </message>
+    <message>
+      <source>subtitles, font, typeface, letters, text</source>
+      <translation>subtítulos, fuente, tipo de letra, letras, texto</translation>
+    </message>
+    <message>
+      <source>Bold</source>
+      <translation>Negrita</translation>
+    </message>
+    <message>
+      <source>subtitles, bold, thick, heavy, text</source>
+      <translation>subtítulos, negrita, gruesa, texto</translation>
+    </message>
+    <message>
+      <source>Text colour</source>
+      <translation>Color del texto</translation>
+    </message>
+    <message>
+      <source>subtitles, colour, color, text, yellow, white</source>
+      <translation>subtítulos, color, texto, amarillo, blanco</translation>
+    </message>
+    <message>
+      <source>White</source>
+      <translation>Blanco</translation>
+    </message>
+    <message>
+      <source>Yellow</source>
+      <translation>Amarillo</translation>
+    </message>
+    <message>
+      <source>Light blue</source>
+      <translation>Azul claro</translation>
+    </message>
+    <message>
+      <source>Light green</source>
+      <translation>Verde claro</translation>
+    </message>
+    <message>
+      <source>Pink</source>
+      <translation>Rosa</translation>
+    </message>
+    <message>
+      <source>Grey</source>
+      <translation>Gris</translation>
+    </message>
+    <message>
+      <source>Outline</source>
+      <translation>Contorno</translation>
+    </message>
+    <message>
+      <source>A border around the letters, to read them over any picture.</source>
+      <translation>Un borde alrededor de las letras, para leerlas sobre cualquier imagen.</translation>
+    </message>
+    <message>
+      <source>subtitles, outline, border, edge, contrast</source>
+      <translation>subtítulos, contorno, borde, contraste</translation>
+    </message>
+    <message>
+      <source>Thin</source>
+      <translation>Fino</translation>
+    </message>
+    <message>
+      <source>Thick</source>
+      <translation>Grueso</translation>
+    </message>
+    <message>
+      <source>Outline colour</source>
+      <translation>Color del contorno</translation>
+    </message>
+    <message>
+      <source>subtitles, outline, border, colour, color</source>
+      <translation>subtítulos, contorno, borde, color</translation>
+    </message>
+    <message>
+      <source>Black</source>
+      <translation>Negro</translation>
+    </message>
+    <message>
+      <source>Dark grey</source>
+      <translation>Gris oscuro</translation>
+    </message>
+    <message>
+      <source>Navy</source>
+      <translation>Azul marino</translation>
+    </message>
+    <message>
+      <source>Shadow</source>
+      <translation>Sombra</translation>
+    </message>
+    <message>
+      <source>subtitles, shadow, drop shadow, depth</source>
+      <translation>subtítulos, sombra, profundidad</translation>
+    </message>
+    <message>
+      <source>Background</source>
+      <translation>Fondo</translation>
+    </message>
+    <message>
+      <source>A box behind the text, for bright scenes.</source>
+      <translation>Una caja detrás del texto, para escenas claras.</translation>
+    </message>
+    <message>
+      <source>subtitles, background, box, behind, dark, contrast, bright</source>
+      <translation>subtítulos, fondo, caja, detrás, oscuro, contraste, claro</translation>
+    </message>
+    <message>
+      <source>Translucent</source>
+      <translation>Translúcido</translation>
+    </message>
+    <message>
+      <source>Solid</source>
+      <translation>Opaco</translation>
+    </message>
+    <message>
+      <source>Height</source>
+      <translation>Altura</translation>
+    </message>
+    <message>
+      <source>How far above the bottom of the picture. Where the video has black bars, subtitles use them.</source>
+      <translation>A qué distancia del borde inferior de la imagen. Si el vídeo tiene bandas negras, los subtítulos las aprovechan.</translation>
+    </message>
+    <message>
+      <source>subtitles, position, height, raise, higher, lower, bottom, black bars</source>
+      <translation>subtítulos, posición, altura, subir, más arriba, más abajo, bandas negras</translation>
+    </message>
+    <message>
+      <source>Also for subtitles with their own style</source>
+      <translation>También en subtítulos con estilo propio</translation>
+    </message>
+    <message>
+      <source>ASS subtitles (common in anime) bring their own fonts, colours and signs. On: they look like the others, but signs and karaoke may break.</source>
+      <translation>Los subtítulos ASS (habituales en el anime) traen sus propias fuentes, colores y carteles. Activado: se ven como los demás, pero los carteles y el karaoke pueden romperse.</translation>
+    </message>
+    <message>
+      <source>subtitles, ass, ssa, anime, style, override, force, karaoke</source>
+      <translation>subtítulos, ass, ssa, anime, estilo, forzar, karaoke</translation>
+    </message>
+    <message>
       <source>Keyboard and mouse</source>
       <translation>Teclado y ratón</translation>
     </message>
@@ -898,6 +1050,10 @@
   <context>
     <name>SettingsDialog</name>
     <message>
+      <source>Default</source>
+      <translation>Predeterminada</translation>
+    </message>
+    <message>
       <source>Checking for updates…</source>
       <translation>Buscando actualizaciones…</translation>
     </message>
@@ -1259,6 +1415,14 @@
   <context>
     <name>KeyCommands</name>
     <message>
+      <source>Bigger subtitles</source>
+      <translation>Subtítulos más grandes</translation>
+    </message>
+    <message>
+      <source>Smaller subtitles</source>
+      <translation>Subtítulos más pequeños</translation>
+    </message>
+    <message>
       <source>Playback</source>
       <translation>Reproducción</translation>
     </message>
@@ -1441,6 +1605,24 @@
     <message>
       <source>Quit</source>
       <translation>Salir</translation>
+    </message>
+  </context>
+  <context>
+    <name>SubtitlePreview</name>
+    <message>
+      <source>This is how your subtitles will look.</source>
+      <translation>Así se verán tus subtítulos.</translation>
+    </message>
+  </context>
+  <context>
+    <name>ol::PlayerPreferences</name>
+    <message>
+      <source>Subtitle size</source>
+      <translation>Tamaño de los subtítulos</translation>
+    </message>
+    <message>
+      <source>Subtitle size: %1 %</source>
+      <translation>Tamaño de los subtítulos: %1 %</translation>
     </message>
   </context>
 </TS>

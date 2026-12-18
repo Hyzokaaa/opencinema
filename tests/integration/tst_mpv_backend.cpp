@@ -7,6 +7,8 @@
 #include "mpv_backend.h"
 #include "player_state.h"
 
+#include <QCoreApplication>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -158,6 +160,40 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(next.isFinished(), 10000);
         QTest::qWait(500);
         QCOMPARE(again.count(), 0);
+    }
+
+    void appliesTheSubtitleStyle()
+    {
+        auto future = m_backend->load(testClip(2));
+        QTRY_VERIFY_WITH_TIMEOUT(future.isFinished(), 10000);
+        SubtitleStyle style;
+        style.scale = 1.5;
+        style.font = QStringLiteral("DejaVu Serif");
+        style.bold = true;
+        style.color = QStringLiteral("#ffe94d");
+        style.border = 5.0;
+        style.background = SubtitleStyle::Background::Solid;
+        style.raise = 10.0;
+        style.overrideAss = true;
+        m_backend->setSubtitleStyle(style);
+        const auto read = [&](const char *text) {
+            auto r = m_backend->rawCommand({QStringLiteral("expand-text"), QString::fromLatin1(text)});
+            QElapsedTimer t;
+            t.start();
+            while (!r.isFinished() && t.elapsed() < 5000)
+                QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+            return r.isFinished() && r.result() ? r.result()->toString() : QString();
+        };
+        QTRY_COMPARE(read("${sub-scale}").toDouble(), 1.5);
+        QCOMPARE(read("${sub-font}"), QStringLiteral("DejaVu Serif"));
+        QCOMPARE(read("${sub-bold}"), QStringLiteral("yes"));
+        QCOMPARE(read("${sub-pos}").remove(u'%').toDouble(), 90.0);
+        QCOMPARE(read("${sub-ass-override}"), QStringLiteral("force"));
+        // Named "outline" since mpv 0.38, "border" before.
+        QTRY_COMPARE(read("${?sub-outline-size:${sub-outline-size}}${!sub-outline-size:${sub-border-size}}").toDouble(), 5.0);
+        const QString box = read("${sub-border-style}");
+        QVERIFY2(box == u"background-box" || box == u"opaque-box", qPrintable(box));
+        qInfo().noquote() << "mpv" << m_backend->state()->engineVersion() << "color" << read("${sub-color}");
     }
 
     void failsOnMissingFile()

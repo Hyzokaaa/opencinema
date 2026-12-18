@@ -211,6 +211,44 @@ Item {
             search.text = ""
         }
 
+        function test_subtitleAppearanceShowsWhatItDoes() {
+            dialog.category = "subtitleStyle"
+            const list = findChild(dialog.contentItem, "settingsList")
+            const preview = findChild(dialog.contentItem, "subtitlePreview")
+            tryVerify(() => preview.visible)
+            const text = findChild(preview, "previewText")
+            const before = text.font.pixelSize
+            testActions.trigger("settings.set", { key: "subtitleStyle.size", value: 150 })
+            tryVerify(() => text.font.pixelSize > before * 1.4)
+            testActions.trigger("settings.set", { key: "subtitleStyle.color", value: "#ffe94d" })
+            tryCompare(text, "color", "#ffe94d")
+            // Colours as swatches (in the colour rows only).
+            let swatchRows = 0
+            for (let i = 0; i < list.count; ++i) {
+                list.positionViewAtIndex(i, ListView.Contain)
+                const item = list.itemAtIndex(i)
+                const swatches = item ? findChild(item, "colorSwatches") : null
+                if (swatches && swatches.visible)
+                    ++swatchRows
+            }
+            compare(swatchRows, 2)
+            list.positionViewAtBeginning()
+            if (fixture.shotsDir.length > 0) {
+                testActions.trigger("settings.set", { key: "subtitleStyle.background", value: "translucent" })
+                wait(150)
+                grabImage(root).save(fixture.shotsDir + "/options-subtitle-style.png")
+                list.positionViewAtEnd()
+                wait(150)
+                grabImage(root).save(fixture.shotsDir + "/options-subtitle-style-2.png")
+                list.positionViewAtBeginning()
+            }
+            testActions.trigger("settings.set", { key: "subtitleStyle.size", value: 100 })
+            testActions.trigger("settings.set", { key: "subtitleStyle.color", value: "#ffffff" })
+            testActions.trigger("settings.set", { key: "subtitleStyle.background", value: "none" })
+            dialog.category = "interface"
+            tryVerify(() => !preview.visible)
+        }
+
         function test_zzScreenshots() {
             if (fixture.shotsDir.length === 0)
                 skip("OL_QML_SHOTS not set")

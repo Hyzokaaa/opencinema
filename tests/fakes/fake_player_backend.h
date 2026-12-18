@@ -31,6 +31,9 @@ public:
     void setMuted(bool muted) override;
     void setSpeed(double factor) override;
     void setSubtitleDelay(double seconds) override;
+    void setSubtitleStyle(const SubtitleStyle &style) override { lastSubtitleStyle = style; ++subtitleStyles; }
+    SubtitleStyle lastSubtitleStyle;
+    int subtitleStyles = 0;
     void addSubtitle(const MediaSource &source) override;
     // Writes a small file at `path`, or fails when `failFrames` is set.
     QFuture<Result<void>> saveFrame(const QString &path) override;

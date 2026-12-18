@@ -27,6 +27,16 @@ inline const QString kReopenLast = QStringLiteral("playback.reopenLast");
 inline const QString kStayOnTop = QStringLiteral("interface.stayOnTop");
 inline const QString kWindowFrame = QStringLiteral("interface.windowFrame");
 inline const QString kSingleWindow = QStringLiteral("interface.singleWindow");
+inline const QString kSubtitleSize = QStringLiteral("subtitleStyle.size");
+inline const QString kSubtitleFont = QStringLiteral("subtitleStyle.font");
+inline const QString kSubtitleBold = QStringLiteral("subtitleStyle.bold");
+inline const QString kSubtitleColor = QStringLiteral("subtitleStyle.color");
+inline const QString kSubtitleBorder = QStringLiteral("subtitleStyle.border");
+inline const QString kSubtitleBorderColor = QStringLiteral("subtitleStyle.borderColor");
+inline const QString kSubtitleShadow = QStringLiteral("subtitleStyle.shadow");
+inline const QString kSubtitleBackground = QStringLiteral("subtitleStyle.background");
+inline const QString kSubtitleRaise = QStringLiteral("subtitleStyle.raise");
+inline const QString kSubtitleOverrideAss = QStringLiteral("subtitleStyle.overrideAss");
 inline const QString kKeyboardPreset = QStringLiteral("keyboard.preset");
 inline const QString kKeyboardBindings = QStringLiteral("keyboard.bindings");
 inline const QString kCheckUpdates = QStringLiteral("updates.check");
@@ -53,6 +63,11 @@ struct SettingDef
     QStringList choiceTitles;  // one per choice
     bool hidden = false;       // kept by the app itself, not shown in Options
     bool restartRequired = false;
+    // How Options shows it, when not the plain control of its type:
+    // "color" (choices are #rrggbb swatches), "font" (the system's fonts).
+    QString widget;
+    QVariant step;  // numbers: slider step
+    QString unit;   // numbers: shown after the value ("%")
 
     QString displayTitle() const;
 };

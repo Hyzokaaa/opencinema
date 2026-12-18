@@ -300,6 +300,45 @@ void MpvBackend::setSubtitleDelay(double seconds)
     m_mpv->setProperty("sub-delay", seconds);
 }
 
+void MpvBackend::setWithFallback(const char *name, const char *oldName, const QVariant &value)
+{
+    // mpv 0.38 renamed some options; older builds (Ubuntu 24.04) know only
+    // the old name.
+    m_mpv->setProperty(name, value).then(this, [this, oldName, value](const Result<QVariant> &r) {
+        if (!r)
+            m_mpv->setProperty(oldName, value);
+    });
+}
+
+void MpvBackend::setSubtitleStyle(const SubtitleStyle &style)
+{
+    using Background = SubtitleStyle::Background;
+    m_mpv->setProperty("sub-scale", style.scale);
+    m_mpv->setProperty("sub-font", style.font.isEmpty() ? QStringLiteral("sans-serif") : style.font);
+    m_mpv->setProperty("sub-bold", style.bold);
+    m_mpv->setProperty("sub-color", style.color);
+    setWithFallback("sub-outline-size", "sub-border-size", style.border);
+    setWithFallback("sub-outline-color", "sub-border-color", style.borderColor);
+    m_mpv->setProperty("sub-shadow-offset", style.shadow ? 2.0 : 0.0);
+    m_mpv->setProperty("sub-shadow-color", QStringLiteral("#c0000000"));
+    // A box behind the text; the outline stays on the letters.
+    if (style.background == Background::None) {
+        m_mpv->setProperty("sub-border-style", QStringLiteral("outline-and-shadow"));
+    } else {
+        m_mpv->setProperty("sub-border-style", QStringLiteral("background-box")).then(this, [this](const Result<QVariant> &r) {
+            if (!r) // before mpv 0.38: a box around each line, no outline
+                m_mpv->setProperty("sub-border-style", QStringLiteral("opaque-box"));
+        });
+    }
+    m_mpv->setProperty("sub-back-color", style.background == Background::Solid ? QStringLiteral("#000000")
+                                                                                : QStringLiteral("#99000000"));
+    // sub-pos: 100 is the bottom.
+    m_mpv->setProperty("sub-pos", qlonglong(qRound(100.0 - style.raise)));
+    // "yes" keeps an ASS file's own style (only scaling applies); "force"
+    // gives it ours.
+    m_mpv->setProperty("sub-ass-override", style.overrideAss ? QStringLiteral("force") : QStringLiteral("yes"));
+}
+
 void MpvBackend::setPreferredSubtitleLanguages(const QStringList &tags)
 {
     m_mpv->setProperty("slang", tags.join(QLatin1Char(',')));

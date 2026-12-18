@@ -44,6 +44,7 @@ public:
     void setMuted(bool muted) override;
     void setSpeed(double factor) override;
     void setSubtitleDelay(double seconds) override;
+    void setSubtitleStyle(const SubtitleStyle &style) override;
     void addSubtitle(const MediaSource &source) override;
     QFuture<Result<void>> saveFrame(const QString &path) override;
     void setPreferredSubtitleLanguages(const QStringList &tags) override;
@@ -62,6 +63,7 @@ private:
     void onRenderContextReady();
     void flushPosition();
     void reportEnd();
+    void setWithFallback(const char *name, const char *oldName, const QVariant &value);
 
     std::shared_ptr<MpvHandle> m_mpv;
     PlayerState *m_state = nullptr;

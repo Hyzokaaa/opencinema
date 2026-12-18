@@ -190,6 +190,53 @@ private Q_SLOTS:
         QCOMPARE(store.doubleValue(settings::kVolume), 80.0);
     }
 
+    void subtitleStyleApplies()
+    {
+        SettingsStore store;
+        FakePlayerBackend backend;
+        PlayerPreferences prefs(&store, &backend);
+        // The engine's own look until someone chooses.
+        QCOMPARE(backend.subtitleStyles, 1);
+        QVERIFY(backend.lastSubtitleStyle == SubtitleStyle{});
+
+        QVERIFY(store.set(settings::kSubtitleSize, 130.0));
+        QVERIFY(store.set(settings::kSubtitleColor, QStringLiteral("#ffe94d")));
+        QVERIFY(store.set(settings::kSubtitleBorder, QStringLiteral("thick")));
+        QVERIFY(store.set(settings::kSubtitleBackground, QStringLiteral("translucent")));
+        QVERIFY(store.set(settings::kSubtitleRaise, 10.0));
+        QVERIFY(store.set(settings::kSubtitleOverrideAss, true));
+        const SubtitleStyle &s = backend.lastSubtitleStyle;
+        QCOMPARE(s.scale, 1.3);
+        QCOMPARE(s.color, QStringLiteral("#ffe94d"));
+        QCOMPARE(s.border, 5.0);
+        QCOMPARE(s.background, SubtitleStyle::Background::Translucent);
+        QCOMPARE(s.raise, 10.0);
+        QVERIFY(s.overrideAss);
+        QCOMPARE(backend.subtitleStyles, 7); // live, one change at a time
+
+        QVERIFY(!store.set(settings::kSubtitleSize, 500.0));   // out of range
+        QVERIFY(!store.set(settings::kSubtitleColor, QStringLiteral("red")));
+        QVERIFY(store.set(settings::kVolume, 50.0));
+        QCOMPARE(backend.subtitleStyles, 7); // other settings leave it alone
+    }
+
+    void subtitleSizeStepsWithinItsRange()
+    {
+        SettingsStore store;
+        FakePlayerBackend backend;
+        PlayerPreferences prefs(&store, &backend);
+        ActionRegistry registry;
+        Osd osd;
+        QVERIFY(prefs.registerInto(registry, &osd));
+        QSignalSpy shown(&osd, &Osd::message);
+        QVERIFY(registry.trigger(QStringLiteral("subtitles.sizeStep"), 10));
+        QCOMPARE(store.doubleValue(settings::kSubtitleSize), 110.0);
+        QCOMPARE(shown.last().first().toString(), QStringLiteral("Subtitle size: 110 %"));
+        for (int i = 0; i < 20; ++i)
+            QVERIFY(registry.trigger(QStringLiteral("subtitles.sizeStep"), -10));
+        QCOMPARE(store.doubleValue(settings::kSubtitleSize), 50.0);
+    }
+
     void subtitleLanguagesFollowTheInterface()
     {
         SettingsStore store;

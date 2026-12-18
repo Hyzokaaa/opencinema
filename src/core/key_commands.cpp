@@ -63,6 +63,8 @@ const QList<KeyCommand> &keyCommands()
         command("subtitles", "subtitles.delayStep", QT_TRANSLATE_NOOP("KeyCommands", "Show subtitles 0.1 s earlier"), -0.1),
         command("subtitles", "subtitles.delayStep", QT_TRANSLATE_NOOP("KeyCommands", "Show subtitles 0.1 s later"), 0.1),
         command("subtitles", "subtitles.delayReset", QT_TRANSLATE_NOOP("KeyCommands", "Reset subtitle delay")),
+        command("subtitles", "subtitles.sizeStep", QT_TRANSLATE_NOOP("KeyCommands", "Bigger subtitles"), 10),
+        command("subtitles", "subtitles.sizeStep", QT_TRANSLATE_NOOP("KeyCommands", "Smaller subtitles"), -10),
         command("subtitles", "subtitles.syncAudio", QT_TRANSLATE_NOOP("KeyCommands", "Sync subtitles with the audio")),
         command("subtitles", "view.toggleSubtitlePanel", QT_TRANSLATE_NOOP("KeyCommands", "Search subtitles online")),
         command("subtitles", "subtitles.loadDialog", QT_TRANSLATE_NOOP("KeyCommands", "Load subtitle file")),

@@ -150,6 +150,11 @@ QVariantMap SettingsVm::describe(const QString &key) const
         {QStringLiteral("value"), m_store->value(def.key)},
         {QStringLiteral("choices"), choices},
         {QStringLiteral("restartRequired"), def.restartRequired},
+        {QStringLiteral("widget"), def.widget},
+        {QStringLiteral("minimum"), def.minimum},
+        {QStringLiteral("maximum"), def.maximum},
+        {QStringLiteral("step"), def.step},
+        {QStringLiteral("unit"), def.unit},
     };
 }
 
