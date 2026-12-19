@@ -40,8 +40,6 @@ public:
     qreal bottomInset() const { return m_bottomInset; }
     void setBottomInset(qreal inset);
 
-    // mpv's sub-pos for subtitles where they belong (100 = bottom).
-    static constexpr int kSubtitleBottom = 100;
 
     // Read by the renderer in synchronize() (GUI thread blocked).
     std::shared_ptr<MpvHandle> handle() const { return m_handle; }
@@ -67,7 +65,7 @@ private:
     std::shared_ptr<MpvHandle> m_handle;
     QSize m_renderSize;
     qreal m_bottomInset = 0;
-    int m_appliedSubPos = kSubtitleBottom;
+    int m_appliedCover = -1; // percent of the height under the bar, last told
 
     void applySubtitlePosition();
     QTimer m_resizeSettle;

@@ -45,6 +45,9 @@ public:
     void setSpeed(double factor) override;
     void setSubtitleDelay(double seconds) override;
     void setSubtitleStyle(const SubtitleStyle &style) override;
+    // Percent of the picture's height covered at the bottom (the control
+    // bar in fullscreen): subtitles rise above it, on top of their height.
+    void setSubtitleCover(int percent);
     void addSubtitle(const MediaSource &source) override;
     QFuture<Result<void>> saveFrame(const QString &path) override;
     void setPreferredSubtitleLanguages(const QStringList &tags) override;
@@ -78,6 +81,9 @@ private:
     QTimer m_positionTimer;
     double m_latestPosition = 0.0;
     bool m_endReported = false; // once per arrival at the end
+    double m_subtitleRaise = 0.0; // the user's height, percent
+    int m_subtitleCover = 0;      // see setSubtitleCover
+    void applySubtitlePosition();
     quint64 m_loads = 0;        // load() calls, to drop answers for an older file
 };
 

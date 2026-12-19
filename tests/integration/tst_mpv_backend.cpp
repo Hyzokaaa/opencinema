@@ -203,6 +203,17 @@ private Q_SLOTS:
         else
             QCOMPARE(box, QStringLiteral("background-box"));
         qInfo().noquote() << "mpv" << m_backend->state()->engineVersion() << "color" << read("${sub-color}");
+
+        // The bar in fullscreen adds to the height chosen, whatever comes
+        // first, and neither undoes the other.
+        const auto position = [&] { return leading.match(read("${sub-pos}")).captured().toDouble(); };
+        m_backend->setSubtitleCover(5);
+        QTRY_COMPARE(position(), 85.0);
+        style.raise = 20.0;
+        m_backend->setSubtitleStyle(style);
+        QTRY_COMPARE(position(), 75.0);
+        m_backend->setSubtitleCover(0);
+        QTRY_COMPARE(position(), 80.0);
     }
 
     void failsOnMissingFile()

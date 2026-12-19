@@ -12,6 +12,7 @@
 
 #include <mpv/client.h>
 
+#include <algorithm>
 #include <functional>
 
 Q_LOGGING_CATEGORY(lcMpv, "ol.mpv")
@@ -310,6 +311,25 @@ void MpvBackend::setWithFallback(const char *name, const char *oldName, const QV
     });
 }
 
+void MpvBackend::setSubtitleCover(int percent)
+{
+    if (percent == m_subtitleCover)
+        return;
+    m_subtitleCover = percent;
+    applySubtitlePosition();
+}
+
+void MpvBackend::applySubtitlePosition()
+{
+    // sub-pos, not sub-margin-y: ASS subtitles (most anime) ignore the margin
+    // but follow the position, a percentage of the height (100 = bottom).
+    // One place sets it, so the height chosen in Options and the room left
+    // for the bar never undo each other. As text, which every mpv version
+    // parses for its own type.
+    const int pos = std::clamp(qRound(100.0 - m_subtitleRaise) - m_subtitleCover, 0, 100);
+    m_mpv->setProperty("sub-pos", QString::number(pos));
+}
+
 void MpvBackend::setSubtitleStyle(const SubtitleStyle &style)
 {
     using Background = SubtitleStyle::Background;
@@ -327,9 +347,8 @@ void MpvBackend::setSubtitleStyle(const SubtitleStyle &style)
                                                                                  : QStringLiteral("background-box"));
     m_mpv->setProperty("sub-back-color", style.background == Background::Solid ? QStringLiteral("#000000")
                                                                                 : QStringLiteral("#99000000"));
-    // sub-pos: 100 is the bottom.
-    // As text, which every mpv version parses for its own type.
-    m_mpv->setProperty("sub-pos", QString::number(qRound(100.0 - style.raise)));
+    m_subtitleRaise = style.raise;
+    applySubtitlePosition();
     // "yes" keeps an ASS file's own style (only scaling applies); "force"
     // gives it ours.
     m_mpv->setProperty("sub-ass-override", style.overrideAss ? QStringLiteral("force") : QStringLiteral("yes"));

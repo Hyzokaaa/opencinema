@@ -212,14 +212,16 @@ void MpvVideoItem::applySubtitlePosition()
 {
     if (!m_handle)
         return;
-    // sub-pos, not sub-margin-y: ASS subtitles (most anime) ignore the margin
-    // but follow the position, a percentage of the height (100 = bottom).
-    const qreal h = height();
-    const int pos = kSubtitleBottom - (h > 0 ? qCeil(m_bottomInset * 100.0 / h) : 0);
-    if (pos == m_appliedSubPos)
+    // The backend owns the subtitle position (the user's height plus this);
+    // the item only says how much of the bottom is covered, in percent.
+    if (!m_backend)
         return;
-    m_appliedSubPos = pos;
-    m_handle->setProperty("sub-pos", qlonglong(pos));
+    const qreal h = height();
+    const int covered = h > 0 ? qCeil(m_bottomInset * 100.0 / h) : 0;
+    if (covered == m_appliedCover)
+        return;
+    m_appliedCover = covered;
+    m_backend->setSubtitleCover(covered);
 }
 
 QQuickFramebufferObject::Renderer *MpvVideoItem::createRenderer() const
@@ -252,7 +254,7 @@ void MpvVideoItem::setBackend(QObject *backend)
         connect(m_handle.get(), &MpvHandle::renderUpdateRequested, this, &QQuickItem::update);
     if (mpvBackend)
         connect(mpvBackend->state(), &PlayerState::hasMediaChanged, this, &QQuickItem::update);
-    m_appliedSubPos = kSubtitleBottom;
+    m_appliedCover = -1;
     applySubtitlePosition();
     Q_EMIT backendChanged();
     update();
