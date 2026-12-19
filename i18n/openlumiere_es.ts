@@ -2,6 +2,220 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="es">
   <context>
+    <name>KeyCommands</name>
+    <message>
+      <source>Playback</source>
+      <translation>Reproducción</translation>
+    </message>
+    <message>
+      <source>Moving through the video</source>
+      <translation>Moverse por el vídeo</translation>
+    </message>
+    <message>
+      <source>Audio</source>
+      <translation>Audio</translation>
+    </message>
+    <message>
+      <source>Subtitles</source>
+      <translation>Subtítulos</translation>
+    </message>
+    <message>
+      <source>Window</source>
+      <translation>Ventana</translation>
+    </message>
+    <message>
+      <source>Files and app</source>
+      <translation>Archivos y aplicación</translation>
+    </message>
+    <message>
+      <source>Play or pause</source>
+      <translation>Reproducir o pausar</translation>
+    </message>
+    <message>
+      <source>Play or pause, or open a file</source>
+      <translation>Reproducir o pausar, o abrir un archivo</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Detener</translation>
+    </message>
+    <message>
+      <source>Previous file</source>
+      <translation>Archivo anterior</translation>
+    </message>
+    <message>
+      <source>Next file</source>
+      <translation>Archivo siguiente</translation>
+    </message>
+    <message>
+      <source>Faster</source>
+      <translation>Más rápido</translation>
+    </message>
+    <message>
+      <source>Slower</source>
+      <translation>Más lento</translation>
+    </message>
+    <message>
+      <source>Normal speed</source>
+      <translation>Velocidad normal</translation>
+    </message>
+    <message>
+      <source>Forward 3 s</source>
+      <translation>Adelantar 3 s</translation>
+    </message>
+    <message>
+      <source>Back 3 s</source>
+      <translation>Retroceder 3 s</translation>
+    </message>
+    <message>
+      <source>Forward 5 s</source>
+      <translation>Adelantar 5 s</translation>
+    </message>
+    <message>
+      <source>Back 5 s</source>
+      <translation>Retroceder 5 s</translation>
+    </message>
+    <message>
+      <source>Forward 10 s</source>
+      <translation>Adelantar 10 s</translation>
+    </message>
+    <message>
+      <source>Back 10 s</source>
+      <translation>Retroceder 10 s</translation>
+    </message>
+    <message>
+      <source>Forward 30 s</source>
+      <translation>Adelantar 30 s</translation>
+    </message>
+    <message>
+      <source>Back 30 s</source>
+      <translation>Retroceder 30 s</translation>
+    </message>
+    <message>
+      <source>Forward 1 min</source>
+      <translation>Adelantar 1 min</translation>
+    </message>
+    <message>
+      <source>Back 1 min</source>
+      <translation>Retroceder 1 min</translation>
+    </message>
+    <message>
+      <source>Back to the start</source>
+      <translation>Volver al principio</translation>
+    </message>
+    <message>
+      <source>Volume up</source>
+      <translation>Subir volumen</translation>
+    </message>
+    <message>
+      <source>Volume down</source>
+      <translation>Bajar volumen</translation>
+    </message>
+    <message>
+      <source>Mute</source>
+      <translation>Silenciar</translation>
+    </message>
+    <message>
+      <source>Next audio track</source>
+      <translation>Siguiente pista de audio</translation>
+    </message>
+    <message>
+      <source>Next subtitle track</source>
+      <translation>Siguiente pista de subtítulos</translation>
+    </message>
+    <message>
+      <source>Show subtitles 0.1 s earlier</source>
+      <translation>Mostrar subtítulos 0,1 s antes</translation>
+    </message>
+    <message>
+      <source>Show subtitles 0.1 s later</source>
+      <translation>Mostrar subtítulos 0,1 s después</translation>
+    </message>
+    <message>
+      <source>Reset subtitle delay</source>
+      <translation>Restablecer el retraso de subtítulos</translation>
+    </message>
+    <message>
+      <source>Bigger subtitles</source>
+      <translation>Subtítulos más grandes</translation>
+    </message>
+    <message>
+      <source>Smaller subtitles</source>
+      <translation>Subtítulos más pequeños</translation>
+    </message>
+    <message>
+      <source>Sync subtitles with the audio</source>
+      <translation>Sincronizar subtítulos con el audio</translation>
+    </message>
+    <message>
+      <source>Search subtitles online</source>
+      <translation>Buscar subtítulos en línea</translation>
+    </message>
+    <message>
+      <source>Load subtitle file</source>
+      <translation>Cargar archivo de subtítulos</translation>
+    </message>
+    <message>
+      <source>Fullscreen</source>
+      <translation>Pantalla completa</translation>
+    </message>
+    <message>
+      <source>Leave fullscreen or minimize</source>
+      <translation>Salir de pantalla completa o minimizar</translation>
+    </message>
+    <message>
+      <source>Playlist</source>
+      <translation>Lista de reproducción</translation>
+    </message>
+    <message>
+      <source>Statistics</source>
+      <translation>Estadísticas</translation>
+    </message>
+    <message>
+      <source>Minimize</source>
+      <translation>Minimizar</translation>
+    </message>
+    <message>
+      <source>Save frame as image</source>
+      <translation>Guardar fotograma como imagen</translation>
+    </message>
+    <message>
+      <source>Open file</source>
+      <translation>Abrir archivo</translation>
+    </message>
+    <message>
+      <source>Options</source>
+      <translation>Opciones</translation>
+    </message>
+    <message>
+      <source>Check for updates</source>
+      <translation>Buscar actualizaciones</translation>
+    </message>
+    <message>
+      <source>Quit</source>
+      <translation>Salir</translation>
+    </message>
+  </context>
+  <context>
+    <name>KeymapVm</name>
+    <message>
+      <source>Wheel up</source>
+      <translation>Rueda arriba</translation>
+    </message>
+    <message>
+      <source>Wheel down</source>
+      <translation>Rueda abajo</translation>
+    </message>
+    <message>
+      <source>Double click</source>
+      <translation>Doble clic</translation>
+    </message>
+    <message>
+      <source>Middle click</source>
+      <translation>Clic central</translation>
+    </message>
+  </context>
+  <context>
     <name>Languages</name>
     <message>
       <source>Arabic</source>
@@ -126,186 +340,6 @@
   </context>
   <context>
     <name>SettingsSchema</name>
-    <message>
-      <source>Subtitle style</source>
-      <translation>Estilo de subtítulos</translation>
-    </message>
-    <message>
-      <source>Size</source>
-      <translation>Tamaño</translation>
-    </message>
-    <message>
-      <source>subtitles, size, bigger, smaller, font size, text, read</source>
-      <translation>subtítulos, tamaño, más grande, más pequeño, letra, texto, leer</translation>
-    </message>
-    <message>
-      <source>Font</source>
-      <translation>Tipo de letra</translation>
-    </message>
-    <message>
-      <source>subtitles, font, typeface, letters, text</source>
-      <translation>subtítulos, fuente, tipo de letra, letras, texto</translation>
-    </message>
-    <message>
-      <source>Bold</source>
-      <translation>Negrita</translation>
-    </message>
-    <message>
-      <source>subtitles, bold, thick, heavy, text</source>
-      <translation>subtítulos, negrita, gruesa, texto</translation>
-    </message>
-    <message>
-      <source>Text colour</source>
-      <translation>Color del texto</translation>
-    </message>
-    <message>
-      <source>subtitles, colour, color, text, yellow, white</source>
-      <translation>subtítulos, color, texto, amarillo, blanco</translation>
-    </message>
-    <message>
-      <source>White</source>
-      <translation>Blanco</translation>
-    </message>
-    <message>
-      <source>Yellow</source>
-      <translation>Amarillo</translation>
-    </message>
-    <message>
-      <source>Light blue</source>
-      <translation>Azul claro</translation>
-    </message>
-    <message>
-      <source>Light green</source>
-      <translation>Verde claro</translation>
-    </message>
-    <message>
-      <source>Pink</source>
-      <translation>Rosa</translation>
-    </message>
-    <message>
-      <source>Grey</source>
-      <translation>Gris</translation>
-    </message>
-    <message>
-      <source>Outline</source>
-      <translation>Contorno</translation>
-    </message>
-    <message>
-      <source>A border around the letters, to read them over any picture.</source>
-      <translation>Un borde alrededor de las letras, para leerlas sobre cualquier imagen.</translation>
-    </message>
-    <message>
-      <source>subtitles, outline, border, edge, contrast</source>
-      <translation>subtítulos, contorno, borde, contraste</translation>
-    </message>
-    <message>
-      <source>Thin</source>
-      <translation>Fino</translation>
-    </message>
-    <message>
-      <source>Thick</source>
-      <translation>Grueso</translation>
-    </message>
-    <message>
-      <source>Outline colour</source>
-      <translation>Color del contorno</translation>
-    </message>
-    <message>
-      <source>subtitles, outline, border, colour, color</source>
-      <translation>subtítulos, contorno, borde, color</translation>
-    </message>
-    <message>
-      <source>Black</source>
-      <translation>Negro</translation>
-    </message>
-    <message>
-      <source>Dark grey</source>
-      <translation>Gris oscuro</translation>
-    </message>
-    <message>
-      <source>Navy</source>
-      <translation>Azul marino</translation>
-    </message>
-    <message>
-      <source>Shadow</source>
-      <translation>Sombra</translation>
-    </message>
-    <message>
-      <source>subtitles, shadow, drop shadow, depth</source>
-      <translation>subtítulos, sombra, profundidad</translation>
-    </message>
-    <message>
-      <source>Background</source>
-      <translation>Fondo</translation>
-    </message>
-    <message>
-      <source>A box behind the text, for bright scenes.</source>
-      <translation>Una caja detrás del texto, para escenas claras.</translation>
-    </message>
-    <message>
-      <source>subtitles, background, box, behind, dark, contrast, bright</source>
-      <translation>subtítulos, fondo, caja, detrás, oscuro, contraste, claro</translation>
-    </message>
-    <message>
-      <source>Translucent</source>
-      <translation>Translúcido</translation>
-    </message>
-    <message>
-      <source>Solid</source>
-      <translation>Opaco</translation>
-    </message>
-    <message>
-      <source>Height</source>
-      <translation>Altura</translation>
-    </message>
-    <message>
-      <source>How far above the bottom of the picture. Where the video has black bars, subtitles use them.</source>
-      <translation>A qué distancia del borde inferior de la imagen. Si el vídeo tiene bandas negras, los subtítulos las aprovechan.</translation>
-    </message>
-    <message>
-      <source>subtitles, position, height, raise, higher, lower, bottom, black bars</source>
-      <translation>subtítulos, posición, altura, subir, más arriba, más abajo, bandas negras</translation>
-    </message>
-    <message>
-      <source>Also for subtitles with their own style</source>
-      <translation>También en subtítulos con estilo propio</translation>
-    </message>
-    <message>
-      <source>ASS subtitles (common in anime) bring their own fonts, colours and signs. On: they look like the others, but signs and karaoke may break.</source>
-      <translation>Los subtítulos ASS (habituales en el anime) traen sus propias fuentes, colores y carteles. Activado: se ven como los demás, pero los carteles y el karaoke pueden romperse.</translation>
-    </message>
-    <message>
-      <source>subtitles, ass, ssa, anime, style, override, force, karaoke</source>
-      <translation>subtítulos, ass, ssa, anime, estilo, forzar, karaoke</translation>
-    </message>
-    <message>
-      <source>Keyboard and mouse</source>
-      <translation>Teclado y ratón</translation>
-    </message>
-    <message>
-      <source>Shortcuts</source>
-      <translation>Atajos</translation>
-    </message>
-    <message>
-      <source>Start from OpenLumière's keys or from those of another player. Your changes stay on top of it.</source>
-      <translation>Parte de las teclas de OpenLumière o de las de otro reproductor. Tus cambios se mantienen encima.</translation>
-    </message>
-    <message>
-      <source>keyboard, shortcuts, keys, hotkeys, mouse, wheel, preset, mpv, vlc, potplayer</source>
-      <translation>teclado, atajos, teclas, combinaciones, ratón, rueda, mpv, vlc, potplayer</translation>
-    </message>
-    <message>
-      <source>Like mpv</source>
-      <translation>Como mpv</translation>
-    </message>
-    <message>
-      <source>Like VLC</source>
-      <translation>Como VLC</translation>
-    </message>
-    <message>
-      <source>Like PotPlayer</source>
-      <translation>Como PotPlayer</translation>
-    </message>
     <message>
       <source>Language</source>
       <translation>Idioma</translation>
@@ -459,6 +493,178 @@
       <translation>Desactivada</translation>
     </message>
     <message>
+      <source>Size</source>
+      <translation>Tamaño</translation>
+    </message>
+    <message>
+      <source>subtitles, size, bigger, smaller, font size, text, read</source>
+      <translation>subtítulos, tamaño, más grande, más pequeño, letra, texto, leer</translation>
+    </message>
+    <message>
+      <source>Font</source>
+      <translation>Tipo de letra</translation>
+    </message>
+    <message>
+      <source>subtitles, font, typeface, letters, text</source>
+      <translation>subtítulos, fuente, tipo de letra, letras, texto</translation>
+    </message>
+    <message>
+      <source>Bold</source>
+      <translation>Negrita</translation>
+    </message>
+    <message>
+      <source>subtitles, bold, thick, heavy, text</source>
+      <translation>subtítulos, negrita, gruesa, texto</translation>
+    </message>
+    <message>
+      <source>Text colour</source>
+      <translation>Color del texto</translation>
+    </message>
+    <message>
+      <source>subtitles, colour, color, text, yellow, white</source>
+      <translation>subtítulos, color, texto, amarillo, blanco</translation>
+    </message>
+    <message>
+      <source>White</source>
+      <translation>Blanco</translation>
+    </message>
+    <message>
+      <source>Yellow</source>
+      <translation>Amarillo</translation>
+    </message>
+    <message>
+      <source>Light blue</source>
+      <translation>Azul claro</translation>
+    </message>
+    <message>
+      <source>Light green</source>
+      <translation>Verde claro</translation>
+    </message>
+    <message>
+      <source>Pink</source>
+      <translation>Rosa</translation>
+    </message>
+    <message>
+      <source>Grey</source>
+      <translation>Gris</translation>
+    </message>
+    <message>
+      <source>Outline</source>
+      <translation>Contorno</translation>
+    </message>
+    <message>
+      <source>A border around the letters, to read them over any picture.</source>
+      <translation>Un borde alrededor de las letras, para leerlas sobre cualquier imagen.</translation>
+    </message>
+    <message>
+      <source>subtitles, outline, border, edge, contrast</source>
+      <translation>subtítulos, contorno, borde, contraste</translation>
+    </message>
+    <message>
+      <source>Thin</source>
+      <translation>Fino</translation>
+    </message>
+    <message>
+      <source>Thick</source>
+      <translation>Grueso</translation>
+    </message>
+    <message>
+      <source>Outline colour</source>
+      <translation>Color del contorno</translation>
+    </message>
+    <message>
+      <source>subtitles, outline, border, colour, color</source>
+      <translation>subtítulos, contorno, borde, color</translation>
+    </message>
+    <message>
+      <source>Black</source>
+      <translation>Negro</translation>
+    </message>
+    <message>
+      <source>Dark grey</source>
+      <translation>Gris oscuro</translation>
+    </message>
+    <message>
+      <source>Navy</source>
+      <translation>Azul marino</translation>
+    </message>
+    <message>
+      <source>Shadow</source>
+      <translation>Sombra</translation>
+    </message>
+    <message>
+      <source>subtitles, shadow, drop shadow, depth</source>
+      <translation>subtítulos, sombra, profundidad</translation>
+    </message>
+    <message>
+      <source>Background</source>
+      <translation>Fondo</translation>
+    </message>
+    <message>
+      <source>A box behind the text, for bright scenes.</source>
+      <translation>Una caja detrás del texto, para escenas claras.</translation>
+    </message>
+    <message>
+      <source>subtitles, background, box, behind, dark, contrast, bright</source>
+      <translation>subtítulos, fondo, caja, detrás, oscuro, contraste, claro</translation>
+    </message>
+    <message>
+      <source>Translucent</source>
+      <translation>Translúcido</translation>
+    </message>
+    <message>
+      <source>Solid</source>
+      <translation>Opaco</translation>
+    </message>
+    <message>
+      <source>Height</source>
+      <translation>Altura</translation>
+    </message>
+    <message>
+      <source>How far above the bottom of the picture. Where the video has black bars, subtitles use them.</source>
+      <translation>A qué distancia del borde inferior de la imagen. Si el vídeo tiene bandas negras, los subtítulos las aprovechan.</translation>
+    </message>
+    <message>
+      <source>subtitles, position, height, raise, higher, lower, bottom, black bars</source>
+      <translation>subtítulos, posición, altura, subir, más arriba, más abajo, bandas negras</translation>
+    </message>
+    <message>
+      <source>Also for subtitles with their own style</source>
+      <translation>También en subtítulos con estilo propio</translation>
+    </message>
+    <message>
+      <source>ASS subtitles (common in anime) bring their own fonts, colours and signs. On: they look like the others, but signs and karaoke may break.</source>
+      <translation>Los subtítulos ASS (habituales en el anime) traen sus propias fuentes, colores y carteles. Activado: se ven como los demás, pero los carteles y el karaoke pueden romperse.</translation>
+    </message>
+    <message>
+      <source>subtitles, ass, ssa, anime, style, override, force, karaoke</source>
+      <translation>subtítulos, ass, ssa, anime, estilo, forzar, karaoke</translation>
+    </message>
+    <message>
+      <source>Shortcuts</source>
+      <translation>Atajos</translation>
+    </message>
+    <message>
+      <source>Start from OpenLumière's keys or from those of another player. Your changes stay on top of it.</source>
+      <translation>Parte de las teclas de OpenLumière o de las de otro reproductor. Tus cambios se mantienen encima.</translation>
+    </message>
+    <message>
+      <source>keyboard, shortcuts, keys, hotkeys, mouse, wheel, preset, mpv, vlc, potplayer</source>
+      <translation>teclado, atajos, teclas, combinaciones, ratón, rueda, mpv, vlc, potplayer</translation>
+    </message>
+    <message>
+      <source>Like mpv</source>
+      <translation>Como mpv</translation>
+    </message>
+    <message>
+      <source>Like VLC</source>
+      <translation>Como VLC</translation>
+    </message>
+    <message>
+      <source>Like PotPlayer</source>
+      <translation>Como PotPlayer</translation>
+    </message>
+    <message>
       <source>Tell me about new versions</source>
       <translation>Avisarme de versiones nuevas</translation>
     </message>
@@ -499,12 +705,20 @@
       <translation>Subtítulos</translation>
     </message>
     <message>
+      <source>Subtitle style</source>
+      <translation>Estilo de subtítulos</translation>
+    </message>
+    <message>
       <source>Video</source>
       <translation>Vídeo</translation>
     </message>
     <message>
       <source>Audio</source>
       <translation>Audio</translation>
+    </message>
+    <message>
+      <source>Keyboard and mouse</source>
+      <translation>Teclado y ratón</translation>
     </message>
     <message>
       <source>Updates</source>
@@ -543,6 +757,25 @@
     <message>
       <source>Could not save the frame</source>
       <translation>No se pudo guardar el fotograma</translation>
+    </message>
+  </context>
+  <context>
+    <name>ol::KeymapService</name>
+    <message>
+      <source>Change a shortcut</source>
+      <translation>Cambiar un atajo</translation>
+    </message>
+    <message>
+      <source>Remove a shortcut</source>
+      <translation>Quitar un atajo</translation>
+    </message>
+    <message>
+      <source>Restore a shortcut</source>
+      <translation>Restablecer un atajo</translation>
+    </message>
+    <message>
+      <source>Restore all shortcuts</source>
+      <translation>Restablecer todos los atajos</translation>
     </message>
   </context>
   <context>
@@ -685,6 +918,17 @@
     </message>
   </context>
   <context>
+    <name>ol::PlayerPreferences</name>
+    <message>
+      <source>Subtitle size</source>
+      <translation>Tamaño de los subtítulos</translation>
+    </message>
+    <message>
+      <source>Subtitle size: %1 %</source>
+      <translation>Tamaño de los subtítulos: %1 %</translation>
+    </message>
+  </context>
+  <context>
     <name>ol::RecentFiles</name>
     <message>
       <source>Recent</source>
@@ -723,10 +967,6 @@
   </context>
   <context>
     <name>ol::ShellVm</name>
-    <message>
-      <source>Save frame as image…</source>
-      <translation>Guardar fotograma como imagen…</translation>
-    </message>
     <message>
       <source>Fullscreen</source>
       <translation>Pantalla completa</translation>
@@ -770,6 +1010,10 @@
     <message>
       <source>Load subtitle file…</source>
       <translation>Cargar archivo de subtítulos…</translation>
+    </message>
+    <message>
+      <source>Save frame as image…</source>
+      <translation>Guardar fotograma como imagen…</translation>
     </message>
     <message>
       <source>Options…</source>
@@ -930,15 +1174,74 @@
     </message>
   </context>
   <context>
+    <name>KeymapPage</name>
+    <message>
+      <source>Keys with</source>
+      <translation>Teclas con</translation>
+    </message>
+    <message>
+      <source>Nothing else</source>
+      <translation>Nada más</translation>
+    </message>
+    <message>
+      <source>Shift</source>
+      <translation>Mayús</translation>
+    </message>
+    <message>
+      <source>Keyboard and mouse</source>
+      <translation>Teclado y ratón</translation>
+    </message>
+    <message>
+      <source>What %1 does</source>
+      <translation>Qué hace %1</translation>
+    </message>
+    <message>
+      <source>Click a lit key to see only its command. Mouse inputs are in the list.</source>
+      <translation>Pulsa una tecla iluminada para ver solo su orden. El ratón está en la lista.</translation>
+    </message>
+    <message>
+      <source>Show all</source>
+      <translation>Ver todo</translation>
+    </message>
+    <message>
+      <source>Restore all shortcuts</source>
+      <translation>Restablecer todos los atajos</translation>
+    </message>
+    <message>
+      <source>Remove %1</source>
+      <translation>Quitar %1</translation>
+    </message>
+    <message>
+      <source>Add a key or mouse input</source>
+      <translation>Añadir una tecla o una acción del ratón</translation>
+    </message>
+    <message>
+      <source>Restore</source>
+      <translation>Restablecer</translation>
+    </message>
+    <message>
+      <source>Nothing matches.</source>
+      <translation>No hay coincidencias.</translation>
+    </message>
+    <message>
+      <source>Press a key or a combination. The mouse works too: turn the wheel, double click or middle click. Escape cancels.</source>
+      <translation>Pulsa una tecla o una combinación. También vale el ratón: gira la rueda, haz doble clic o clic central. Esc cancela.</translation>
+    </message>
+    <message>
+      <source>%1 already does “%2”. Use it here instead, or press another key.</source>
+      <translation>%1 ya hace «%2». Úsalo aquí en su lugar o pulsa otra tecla.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Cancelar</translation>
+    </message>
+    <message>
+      <source>Use it here</source>
+      <translation>Usarlo aquí</translation>
+    </message>
+  </context>
+  <context>
     <name>Main</name>
-    <message>
-      <source>Save frame as image</source>
-      <translation>Guardar fotograma como imagen</translation>
-    </message>
-    <message>
-      <source>PNG image (*.png)</source>
-      <translation>Imagen PNG (*.png)</translation>
-    </message>
     <message>
       <source>Could not play the file</source>
       <translation>No se pudo reproducir el archivo</translation>
@@ -974,6 +1277,14 @@
     <message>
       <source>Subtitles (%1)</source>
       <translation>Subtítulos (%1)</translation>
+    </message>
+    <message>
+      <source>Save frame as image</source>
+      <translation>Guardar fotograma como imagen</translation>
+    </message>
+    <message>
+      <source>PNG image (*.png)</source>
+      <translation>Imagen PNG (*.png)</translation>
     </message>
   </context>
   <context>
@@ -1058,12 +1369,60 @@
   <context>
     <name>SettingsDialog</name>
     <message>
+      <source>Checking for updates…</source>
+      <translation>Buscando actualizaciones…</translation>
+    </message>
+    <message>
+      <source>Never checked</source>
+      <translation>Nunca se ha consultado</translation>
+    </message>
+    <message>
+      <source>Last checked: %1</source>
+      <translation>Última consulta: %1</translation>
+    </message>
+    <message>
+      <source>Version %1 is available</source>
+      <translation>La versión %1 está disponible</translation>
+    </message>
+    <message>
+      <source>Could not check for updates</source>
+      <translation>No se pudieron buscar actualizaciones</translation>
+    </message>
+    <message>
+      <source>Options</source>
+      <translation>Opciones</translation>
+    </message>
+    <message>
+      <source>Search options</source>
+      <translation>Buscar opciones</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Cerrar</translation>
+    </message>
+    <message>
       <source>Restore all</source>
       <translation>Restablecer todo</translation>
     </message>
     <message>
       <source>Restore defaults</source>
       <translation>Restablecer valores predeterminados</translation>
+    </message>
+    <message>
+      <source>You have version %1</source>
+      <translation>Tienes la versión %1</translation>
+    </message>
+    <message>
+      <source>Default</source>
+      <translation>Predeterminada</translation>
+    </message>
+    <message>
+      <source>Takes effect the next time you open OpenLumière.</source>
+      <translation>Se aplica la próxima vez que abras OpenLumière.</translation>
+    </message>
+    <message>
+      <source>No option matches “%1”.</source>
+      <translation>Ninguna opción coincide con «%1».</translation>
     </message>
     <message>
       <source>Restore the defaults of “%1”?</source>
@@ -1088,54 +1447,6 @@
     <message>
       <source>Restore</source>
       <translation>Restablecer</translation>
-    </message>
-    <message>
-      <source>Default</source>
-      <translation>Predeterminada</translation>
-    </message>
-    <message>
-      <source>Checking for updates…</source>
-      <translation>Buscando actualizaciones…</translation>
-    </message>
-    <message>
-      <source>Never checked</source>
-      <translation>Nunca se ha consultado</translation>
-    </message>
-    <message>
-      <source>Last checked: %1</source>
-      <translation>Última consulta: %1</translation>
-    </message>
-    <message>
-      <source>Version %1 is available</source>
-      <translation>La versión %1 está disponible</translation>
-    </message>
-    <message>
-      <source>Could not check for updates</source>
-      <translation>No se pudieron buscar actualizaciones</translation>
-    </message>
-    <message>
-      <source>You have version %1</source>
-      <translation>Tienes la versión %1</translation>
-    </message>
-    <message>
-      <source>Options</source>
-      <translation>Opciones</translation>
-    </message>
-    <message>
-      <source>Search options</source>
-      <translation>Buscar opciones</translation>
-    </message>
-    <message>
-      <source>Close</source>
-      <translation>Cerrar</translation>
-    </message>
-    <message>
-      <source>Takes effect the next time you open OpenLumière.</source>
-      <translation>Se aplica la próxima vez que abras OpenLumière.</translation>
-    </message>
-    <message>
-      <source>No option matches “%1”.</source>
-      <translation>Ninguna opción coincide con «%1».</translation>
     </message>
   </context>
   <context>
@@ -1262,6 +1573,13 @@
     </message>
   </context>
   <context>
+    <name>SubtitlePreview</name>
+    <message>
+      <source>This is how your subtitles will look.</source>
+      <translation>Así se verán tus subtítulos.</translation>
+    </message>
+  </context>
+  <context>
     <name>TitleBar</name>
     <message>
       <source>New version</source>
@@ -1345,328 +1663,6 @@
     <message>
       <source>Update now</source>
       <translation>Actualizar ahora</translation>
-    </message>
-  </context>
-  <context>
-    <name>KeymapPage</name>
-    <message>
-      <source>Restore all shortcuts</source>
-      <translation>Restablecer todos los atajos</translation>
-    </message>
-    <message>
-      <source>%1 already does “%2”. Use it here instead, or press another key.</source>
-      <translation>%1 ya hace «%2». Úsalo aquí en su lugar o pulsa otra tecla.</translation>
-    </message>
-    <message>
-      <source>Add a key or mouse input</source>
-      <translation>Añadir una tecla o una acción del ratón</translation>
-    </message>
-    <message>
-      <source>Cancel</source>
-      <translation>Cancelar</translation>
-    </message>
-    <message>
-      <source>Click a lit key to see only its command. Mouse inputs are in the list.</source>
-      <translation>Pulsa una tecla iluminada para ver solo su orden. El ratón está en la lista.</translation>
-    </message>
-    <message>
-      <source>Keyboard and mouse</source>
-      <translation>Teclado y ratón</translation>
-    </message>
-    <message>
-      <source>Keys with</source>
-      <translation>Teclas con</translation>
-    </message>
-    <message>
-      <source>Nothing else</source>
-      <translation>Nada más</translation>
-    </message>
-    <message>
-      <source>Nothing matches.</source>
-      <translation>No hay coincidencias.</translation>
-    </message>
-    <message>
-      <source>Press a key or a combination. The mouse works too: turn the wheel, double click or middle click. Escape cancels.</source>
-      <translation>Pulsa una tecla o una combinación. También vale el ratón: gira la rueda, haz doble clic o clic central. Esc cancela.</translation>
-    </message>
-    <message>
-      <source>Remove %1</source>
-      <translation>Quitar %1</translation>
-    </message>
-    <message>
-      <source>Restore</source>
-      <translation>Restablecer</translation>
-    </message>
-    <message>
-      <source>Restore all</source>
-      <translation>Restablecer todo</translation>
-    </message>
-    <message>
-      <source>Shift</source>
-      <translation>Mayús</translation>
-    </message>
-    <message>
-      <source>Show all</source>
-      <translation>Ver todo</translation>
-    </message>
-    <message>
-      <source>Use it here</source>
-      <translation>Usarlo aquí</translation>
-    </message>
-    <message>
-      <source>What %1 does</source>
-      <translation>Qué hace %1</translation>
-    </message>
-  </context>
-  <context>
-    <name>KeymapVm</name>
-    <message>
-      <source>Wheel up</source>
-      <translation>Rueda arriba</translation>
-    </message>
-    <message>
-      <source>Wheel down</source>
-      <translation>Rueda abajo</translation>
-    </message>
-    <message>
-      <source>Double click</source>
-      <translation>Doble clic</translation>
-    </message>
-    <message>
-      <source>Middle click</source>
-      <translation>Clic central</translation>
-    </message>
-  </context>
-  <context>
-    <name>ol::KeymapService</name>
-    <message>
-      <source>Change a shortcut</source>
-      <translation>Cambiar un atajo</translation>
-    </message>
-    <message>
-      <source>Remove a shortcut</source>
-      <translation>Quitar un atajo</translation>
-    </message>
-    <message>
-      <source>Restore a shortcut</source>
-      <translation>Restablecer un atajo</translation>
-    </message>
-    <message>
-      <source>Restore all shortcuts</source>
-      <translation>Restablecer todos los atajos</translation>
-    </message>
-  </context>
-  <context>
-    <name>KeyCommands</name>
-    <message>
-      <source>Bigger subtitles</source>
-      <translation>Subtítulos más grandes</translation>
-    </message>
-    <message>
-      <source>Smaller subtitles</source>
-      <translation>Subtítulos más pequeños</translation>
-    </message>
-    <message>
-      <source>Playback</source>
-      <translation>Reproducción</translation>
-    </message>
-    <message>
-      <source>Moving through the video</source>
-      <translation>Moverse por el vídeo</translation>
-    </message>
-    <message>
-      <source>Audio</source>
-      <translation>Audio</translation>
-    </message>
-    <message>
-      <source>Subtitles</source>
-      <translation>Subtítulos</translation>
-    </message>
-    <message>
-      <source>Window</source>
-      <translation>Ventana</translation>
-    </message>
-    <message>
-      <source>Files and app</source>
-      <translation>Archivos y aplicación</translation>
-    </message>
-    <message>
-      <source>Play or pause</source>
-      <translation>Reproducir o pausar</translation>
-    </message>
-    <message>
-      <source>Play or pause, or open a file</source>
-      <translation>Reproducir o pausar, o abrir un archivo</translation>
-    </message>
-    <message>
-      <source>Stop</source>
-      <translation>Detener</translation>
-    </message>
-    <message>
-      <source>Previous file</source>
-      <translation>Archivo anterior</translation>
-    </message>
-    <message>
-      <source>Next file</source>
-      <translation>Archivo siguiente</translation>
-    </message>
-    <message>
-      <source>Faster</source>
-      <translation>Más rápido</translation>
-    </message>
-    <message>
-      <source>Slower</source>
-      <translation>Más lento</translation>
-    </message>
-    <message>
-      <source>Normal speed</source>
-      <translation>Velocidad normal</translation>
-    </message>
-    <message>
-      <source>Forward 3 s</source>
-      <translation>Adelantar 3 s</translation>
-    </message>
-    <message>
-      <source>Back 3 s</source>
-      <translation>Retroceder 3 s</translation>
-    </message>
-    <message>
-      <source>Forward 5 s</source>
-      <translation>Adelantar 5 s</translation>
-    </message>
-    <message>
-      <source>Back 5 s</source>
-      <translation>Retroceder 5 s</translation>
-    </message>
-    <message>
-      <source>Forward 10 s</source>
-      <translation>Adelantar 10 s</translation>
-    </message>
-    <message>
-      <source>Back 10 s</source>
-      <translation>Retroceder 10 s</translation>
-    </message>
-    <message>
-      <source>Forward 30 s</source>
-      <translation>Adelantar 30 s</translation>
-    </message>
-    <message>
-      <source>Back 30 s</source>
-      <translation>Retroceder 30 s</translation>
-    </message>
-    <message>
-      <source>Forward 1 min</source>
-      <translation>Adelantar 1 min</translation>
-    </message>
-    <message>
-      <source>Back 1 min</source>
-      <translation>Retroceder 1 min</translation>
-    </message>
-    <message>
-      <source>Back to the start</source>
-      <translation>Volver al principio</translation>
-    </message>
-    <message>
-      <source>Volume up</source>
-      <translation>Subir volumen</translation>
-    </message>
-    <message>
-      <source>Volume down</source>
-      <translation>Bajar volumen</translation>
-    </message>
-    <message>
-      <source>Mute</source>
-      <translation>Silenciar</translation>
-    </message>
-    <message>
-      <source>Next audio track</source>
-      <translation>Siguiente pista de audio</translation>
-    </message>
-    <message>
-      <source>Next subtitle track</source>
-      <translation>Siguiente pista de subtítulos</translation>
-    </message>
-    <message>
-      <source>Show subtitles 0.1 s earlier</source>
-      <translation>Mostrar subtítulos 0,1 s antes</translation>
-    </message>
-    <message>
-      <source>Show subtitles 0.1 s later</source>
-      <translation>Mostrar subtítulos 0,1 s después</translation>
-    </message>
-    <message>
-      <source>Reset subtitle delay</source>
-      <translation>Restablecer el retraso de subtítulos</translation>
-    </message>
-    <message>
-      <source>Sync subtitles with the audio</source>
-      <translation>Sincronizar subtítulos con el audio</translation>
-    </message>
-    <message>
-      <source>Search subtitles online</source>
-      <translation>Buscar subtítulos en línea</translation>
-    </message>
-    <message>
-      <source>Load subtitle file</source>
-      <translation>Cargar archivo de subtítulos</translation>
-    </message>
-    <message>
-      <source>Fullscreen</source>
-      <translation>Pantalla completa</translation>
-    </message>
-    <message>
-      <source>Leave fullscreen or minimize</source>
-      <translation>Salir de pantalla completa o minimizar</translation>
-    </message>
-    <message>
-      <source>Playlist</source>
-      <translation>Lista de reproducción</translation>
-    </message>
-    <message>
-      <source>Statistics</source>
-      <translation>Estadísticas</translation>
-    </message>
-    <message>
-      <source>Minimize</source>
-      <translation>Minimizar</translation>
-    </message>
-    <message>
-      <source>Save frame as image</source>
-      <translation>Guardar fotograma como imagen</translation>
-    </message>
-    <message>
-      <source>Open file</source>
-      <translation>Abrir archivo</translation>
-    </message>
-    <message>
-      <source>Options</source>
-      <translation>Opciones</translation>
-    </message>
-    <message>
-      <source>Check for updates</source>
-      <translation>Buscar actualizaciones</translation>
-    </message>
-    <message>
-      <source>Quit</source>
-      <translation>Salir</translation>
-    </message>
-  </context>
-  <context>
-    <name>SubtitlePreview</name>
-    <message>
-      <source>This is how your subtitles will look.</source>
-      <translation>Así se verán tus subtítulos.</translation>
-    </message>
-  </context>
-  <context>
-    <name>ol::PlayerPreferences</name>
-    <message>
-      <source>Subtitle size</source>
-      <translation>Tamaño de los subtítulos</translation>
-    </message>
-    <message>
-      <source>Subtitle size: %1 %</source>
-      <translation>Tamaño de los subtítulos: %1 %</translation>
     </message>
   </context>
 </TS>

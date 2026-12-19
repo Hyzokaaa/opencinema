@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.1.0-beta.4] - 2026-12-18
+
+### English
+#### New
+- Update without leaving the player — "Update now" downloads and installs the new version, then reopens it: Windows installer, portable copy (your settings come along) and Linux
+- Windows installer — no administrator rights needed
+- Linux: install from the website in one click — it stays up to date, also from your software centre
+- Experimental versions — try what comes next, built with every change; turn them on in Options › Updates (on Linux, install the experimental version from the website)
+- Check for updates from Options › Updates, with your version and when it last looked
+- Change any keyboard or mouse shortcut in Options › Keyboard and mouse — a drawn keyboard shows what each key does; start from OpenLumière's keys or ones like mpv, VLC or PotPlayer
+- Choose how subtitles look — size, font, colour, outline, shadow, a background box and height, with a live preview; subtitles with their own style keep it unless you say otherwise
+- Save the frame on screen as an image (Ctrl+S) — full resolution, without subtitles
+- Page Up and Page Down go to the previous and next file in the folder
+- Restore defaults for one section of Options or for all of them
+
+#### Fixed
+- Sync subtitles works with any subtitle loaded from a file, right after opening the video
+- Skipping past the end of a video while paused now goes to the next file
+
+### Español
+#### Nuevo
+- Actualiza sin salir del reproductor: «Actualizar ahora» descarga e instala la versión nueva y la vuelve a abrir. Funciona con el instalador de Windows, la copia portable (tus ajustes se mantienen) y Linux
+- Instalador para Windows: no necesita permisos de administrador
+- Linux: instálalo desde la web con un clic; se mantiene al día, también desde el centro de software
+- Versiones experimentales: prueba lo que viene, con una versión nueva en cada cambio; actívalas en Opciones › Actualizaciones (en Linux, instala la versión experimental desde la web)
+- Busca actualizaciones desde Opciones › Actualizaciones, que muestra tu versión y cuándo se consultó por última vez
+- Cambia cualquier atajo de teclado o ratón en Opciones › Teclado y ratón: un teclado dibujado muestra qué hace cada tecla, y puedes partir de las teclas de OpenLumière o de unas parecidas a las de mpv, VLC o PotPlayer
+- Elige cómo se ven los subtítulos (tamaño, letra, color, contorno, sombra, fondo y altura) con vista previa al momento; los subtítulos con estilo propio lo conservan salvo que digas lo contrario
+- Guarda el fotograma en pantalla como imagen (Ctrl+S): a resolución completa y sin subtítulos
+- RePág y AvPág pasan al archivo anterior y al siguiente de la carpeta
+- Restablece los valores predeterminados de una sección de Opciones o de todas
+
+#### Corregido
+- Sincronizar subtítulos funciona con cualquier subtítulo cargado de un archivo, nada más abrir el vídeo
+- Adelantar más allá del final de un vídeo en pausa ahora pasa al siguiente archivo
+
 ## [0.1.0-beta.3] - 2026-12-16
 
 ### English
