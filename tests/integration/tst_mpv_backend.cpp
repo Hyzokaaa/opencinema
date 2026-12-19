@@ -146,7 +146,8 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(future.isFinished(), 10000);
         m_backend->setPaused(paused);
         m_backend->seek(3.0, SeekMode::Absolute);
-        QTRY_VERIFY(qAbs(m_backend->state()->position() - 3.0) < 0.2);
+        // Playing, it moves on at once (more so on a slow machine).
+        QTRY_VERIFY(m_backend->state()->position() >= 2.8 && m_backend->state()->position() < 5.0);
         m_backend->seek(10.0, SeekMode::Relative);
         QTRY_COMPARE_WITH_TIMEOUT(eof.count(), 1, 5000);
         // Once: mpv's own report and the seek's do not both count.
