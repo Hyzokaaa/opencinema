@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>OpenLumière Experimental</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#262a31"/>
+      <stop offset="1" stop-color="#0b0c0f"/>
+    </linearGradient>
+    <pattern id="stripes" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="12" height="24" fill="#f5b83d" fill-opacity="0.10"/>
+    </pattern>
+    <clipPath id="tile"><rect x="12" y="12" width="232" height="232" rx="52"/></clipPath>
+  </defs>
+  <rect x="12" y="12" width="232" height="232" rx="52" fill="url(#bg)"/>
+  <!-- Experimental: the striped tile and the amber band of development builds. -->
+  <rect x="12" y="12" width="232" height="232" rx="52" fill="url(#stripes)"/>
+  <rect x="12" y="206" width="232" height="38" fill="#f5b83d" clip-path="url(#tile)"/>
+  <rect x="78" y="55.5" width="28" height="13" rx="6.5" fill="#e8e9ec" fill-opacity="0.55"/>
+  <rect x="78" y="77.5" width="60" height="13" rx="6.5" fill="#e8e9ec" fill-opacity="0.75"/>
+  <rect x="78" y="99.5" width="92" height="13" rx="6.5" fill="#e8e9ec"/>
+  <rect x="78" y="121.5" width="116" height="13" rx="6.5" fill="#2dd4bf"/>
+  <rect x="78" y="143.5" width="92" height="13" rx="6.5" fill="#e8e9ec"/>
+  <rect x="78" y="165.5" width="60" height="13" rx="6.5" fill="#e8e9ec" fill-opacity="0.75"/>
+  <rect x="78" y="187.5" width="28" height="13" rx="6.5" fill="#e8e9ec" fill-opacity="0.55"/>
+</svg>

@@ -29,6 +29,9 @@ class UpdatesVm : public QObject
     // A Flatpak: the channel is the installed branch, not an option.
     Q_PROPERTY(bool channelFixed READ channelFixed CONSTANT)
     Q_PROPERTY(bool experimental READ experimental NOTIFY changed)
+    // "" / "opening" / "opened" / "failed": OpenLumière Experimental handed
+    // to the system's installer.
+    Q_PROPERTY(QString experimentalInstall READ experimentalInstall NOTIFY changed)
     Q_PROPERTY(bool promptVisible READ promptVisible NOTIFY changed)
     // It can update itself (Windows setup): "Update now" instead of "Download".
     Q_PROPERTY(bool installable READ installable NOTIFY changed)
@@ -45,6 +48,7 @@ public:
     bool checking() const;
     bool channelFixed() const;
     bool experimental() const;
+    QString experimentalInstall() const;
     bool checkFailed() const;
     QDateTime lastChecked() const;
     bool promptVisible() const;

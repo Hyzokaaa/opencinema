@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=OpenLumière
+Name=@OL_APP_NAME@
 GenericName=Video Player
 GenericName[es]=Reproductor de vídeo
 Comment=Watch videos and find their subtitles
 Comment[es]=Mira vídeos y encuentra sus subtítulos
-Icon=io.github.hyzokaaa.OpenLumiere
+Icon=@OL_APP_ID@
 Exec=openlumiere %f
 Terminal=false
 Categories=AudioVideo;Video;Player;Qt;

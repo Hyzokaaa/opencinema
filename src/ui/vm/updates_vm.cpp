@@ -34,6 +34,21 @@ bool UpdatesVm::experimental() const
     return m_checker->experimental();
 }
 
+QString UpdatesVm::experimentalInstall() const
+{
+    switch (m_checker->experimentalStep()) {
+    case UpdateChecker::ExperimentalStep::Opening:
+        return QStringLiteral("opening");
+    case UpdateChecker::ExperimentalStep::Opened:
+        return QStringLiteral("opened");
+    case UpdateChecker::ExperimentalStep::Failed:
+        return QStringLiteral("failed");
+    case UpdateChecker::ExperimentalStep::None:
+        break;
+    }
+    return {};
+}
+
 bool UpdatesVm::checking() const
 {
     return m_checker->checking();

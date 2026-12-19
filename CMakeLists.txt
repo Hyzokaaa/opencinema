@@ -26,7 +26,15 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/build-number")
     endif()
     string(APPEND OL_VERSION "+dev.${OL_BUILD_NUMBER}")
 endif()
-message(STATUS "OpenLumière ${OL_VERSION}")
+# The experimental Linux build is an app of its own ("….Devel"), installed
+# next to the regular one: Flatpak cannot switch an installed app's channel.
+set(OL_APP_ID "io.github.hyzokaaa.OpenLumiere" CACHE STRING "Application id (Linux desktop file, Flatpak)")
+if(OL_APP_ID MATCHES "\\.Devel$")
+    set(OL_APP_NAME "OpenLumière Experimental")
+else()
+    set(OL_APP_NAME "OpenLumière")
+endif()
+message(STATUS "${OL_APP_NAME} ${OL_VERSION} (${OL_APP_ID})")
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

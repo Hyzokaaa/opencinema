@@ -151,7 +151,7 @@ int main(int argc, char **argv)
         app->installEventFilter(&fileOpen);
         QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/openlumiere-256.png")));
         // Matches the .desktop file: icon and grouping on Wayland and X11.
-        QGuiApplication::setDesktopFileName(QStringLiteral("io.github.hyzokaaa.OpenLumiere"));
+        QGuiApplication::setDesktopFileName(QStringLiteral(OL_APP_ID));
     }
 
     // mpv refuses to start unless numbers are formatted the C way.
@@ -188,6 +188,11 @@ int main(int argc, char **argv)
     const QString logFile = ol::installLogging(dataDir);
     qCInfo(lcApp).noquote() << "OpenLumière" << QCoreApplication::applicationVersion() << "log:" << logFile
                             << (ol::isPortable() ? "(portable)" : "");
+
+    // OpenLumière Experimental, first run: the regular app's settings.
+    const bool adopted = ol::adoptRegularSettings(dataDir);
+    if (adopted)
+        qCInfo(lcApp) << "started from the regular app's settings";
 
     // Small file, read once before any window exists.
     ol::SettingsStore settings;

@@ -1,11 +1,11 @@
 [Flatpak Ref]
-Title=OpenLumière (experimental)
-Name=io.github.hyzokaaa.OpenLumiere
-Branch=experimental
+Title=OpenLumière Experimental
+Name=io.github.hyzokaaa.OpenLumiere.Devel
+Branch=master
 Url=@URL@/repo/
 SuggestRemoteName=openlumiere
 Homepage=https://github.com/Hyzokaaa/openlumiere
-Icon=@URL@/icon.svg
+Icon=@URL@/icon-experimental.svg
 RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo
 IsRuntime=false
 GPGKey=@GPGKEY@

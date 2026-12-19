@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 # The website and the signed Flatpak repository on GitHub Pages. Called by
-# ci.yml after a release (branch "master") or a build of main (branch
-# "experimental"), with that run's "flatpak-repo" artifact.
+# ci.yml after a release (the regular app) or a build of main (OpenLumière
+# Experimental, io.github.hyzokaaa.OpenLumiere.Devel), with that run's "flatpak-repo" artifact.
 name: Pages
 
 on:
@@ -37,7 +37,7 @@ jobs:
           key: flatpak-published-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: flatpak-published-
       # The published repository, with the build's branch replaced: a
-      # release changes "master", a build of main "experimental".
+      # release changes the regular app, a build of main the experimental one.
       - name: Flatpak repository
         env:
           GPG_PRIVATE_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY }}
@@ -95,7 +95,9 @@ jobs:
               curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -o stable.zip "$zip"
               python3 -c 'import zipfile; zipfile.ZipFile("stable.zip").extract("artifact.tar", "stable")'
               tar -xf stable/artifact.tar -C stable
-              stable=$(ostree --repo=stable/repo refs | grep -E '^(app|runtime)/.*/master$')
+              # The regular app only: the experimental one in that copy is older.
+              stable=$(ostree --repo=stable/repo refs \
+                       | grep -E '^(app/io\.github\.hyzokaaa\.OpenLumiere|runtime/io\.github\.hyzokaaa\.OpenLumiere\.Debug)/[^/]+/master$')
               ostree --repo=site/repo pull-local stable/repo $stable
               # Signed again here: the summary vouches for it either way.
               for ref in $stable; do
@@ -126,6 +128,7 @@ jobs:
           sed "s|@URL@|$FLATPAK_REPO_URL|g" website/index.html > site/index.html
           cp -r website/img website/fonts site/
           cp packaging/icons/io.github.hyzokaaa.OpenLumiere.svg site/icon.svg
+          cp packaging/icons/io.github.hyzokaaa.OpenLumiere.Devel.svg site/icon-experimental.svg
           du -sh site site/repo
       - uses: actions/upload-pages-artifact@v3
         with:

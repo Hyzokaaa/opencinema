@@ -353,6 +353,7 @@ private Q_SLOTS:
         QVERIFY(m_checker->channelFixed());
         QVERIFY(m_actions->trigger(QStringLiteral("updates.installExperimental")));
         QCOMPARE(flatpak.experimentalInstalls, 1);
+        QTRY_COMPARE(m_checker->experimentalStep(), UpdateChecker::ExperimentalStep::Opened);
 
         // Already the experimental one, or a channel that is an option: no.
         flatpak.experimental = true;

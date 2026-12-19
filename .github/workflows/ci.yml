@@ -94,14 +94,20 @@ jobs:
           path: .flatpak-builder
           key: flatpak-builder-${{ hashFiles('packaging/linux/flatpak/*.yml') }}-${{ github.sha }}
           restore-keys: flatpak-builder-${{ hashFiles('packaging/linux/flatpak/*.yml') }}-
+      # Builds of main are OpenLumière Experimental, an app of its own
+      # ("….Devel") installed next to the regular one; tags, the regular app.
       - name: Build
         run: |
-          branch=master
-          [ "$EXPERIMENTAL" = true ] && branch=experimental
-          echo "FLATPAK_BRANCH=$branch" >> "$GITHUB_ENV"
+          app=io.github.hyzokaaa.OpenLumiere
+          if [ "$EXPERIMENTAL" = true ]; then
+            command -v python3 >/dev/null || dnf install -y python3
+            app=$app.Devel
+            python3 scripts/flatpak-devel-manifest.py packaging/linux/flatpak/$app.yml
+          fi
+          echo "FLATPAK_APP=$app" >> "$GITHUB_ENV"
           flatpak-builder --force-clean --ccache --disable-rofiles-fuse \
-            --install-deps-from=flathub --repo=repo --default-branch="$branch" \
-            build-flatpak packaging/linux/flatpak/io.github.hyzokaaa.OpenLumiere.yml
+            --install-deps-from=flathub --repo=repo --default-branch=master \
+            build-flatpak packaging/linux/flatpak/$app.yml
       - name: Self-test
         run: flatpak build build-flatpak openlumiere --self-test
       # Single-file bundle: flatpak install --user OpenLumiere.flatpak (the
@@ -109,7 +115,7 @@ jobs:
       # bundle install also updates from there.
       - name: Bundle
         run: |
-          flatpak build-bundle repo OpenLumiere-linux-x86_64.flatpak io.github.hyzokaaa.OpenLumiere "$FLATPAK_BRANCH" \
+          flatpak build-bundle repo OpenLumiere-linux-x86_64.flatpak "$FLATPAK_APP" master \
             --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo \
             --repo-url="$FLATPAK_REPO_URL/repo/" --gpg-keys=packaging/linux/flatpak/openlumiere-repo.gpg
           du -h OpenLumiere-linux-x86_64.flatpak

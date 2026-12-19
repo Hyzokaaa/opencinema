@@ -24,7 +24,8 @@ target_link_libraries(openlumiere PRIVATE
     ol_ui_qml ol_ui_qmlplugin
 )
 
-target_compile_definitions(openlumiere PRIVATE OL_VERSION="${OL_VERSION}")
+target_compile_definitions(openlumiere PRIVATE OL_VERSION="${OL_VERSION}" OL_APP_ID="${OL_APP_ID}"
+                                                OL_APP_NAME="${OL_APP_NAME}")
 
 # X11: "stay on top" asks the window manager directly (stay_on_top.cpp).
 if(UNIX AND NOT APPLE)
@@ -76,16 +77,19 @@ install(TARGETS openlumiere RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} BUNDLE D
 # Linux desktop integration: launcher, "Open with" for videos, icon, store data.
 if(UNIX AND NOT APPLE)
     include(GNUInstallDirs)
-    install(FILES ${PROJECT_SOURCE_DIR}/packaging/linux/io.github.hyzokaaa.OpenLumiere.desktop
-            DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-    install(FILES ${PROJECT_SOURCE_DIR}/packaging/linux/io.github.hyzokaaa.OpenLumiere.metainfo.xml
-            DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
-    install(FILES ${PROJECT_SOURCE_DIR}/packaging/icons/io.github.hyzokaaa.OpenLumiere.svg
+    # Named after the application id (the experimental build has its own).
+    configure_file(${PROJECT_SOURCE_DIR}/packaging/linux/openlumiere.desktop.in
+                   ${CMAKE_CURRENT_BINARY_DIR}/${OL_APP_ID}.desktop @ONLY)
+    configure_file(${PROJECT_SOURCE_DIR}/packaging/linux/openlumiere.metainfo.xml.in
+                   ${CMAKE_CURRENT_BINARY_DIR}/${OL_APP_ID}.metainfo.xml @ONLY)
+    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${OL_APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${OL_APP_ID}.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
+    install(FILES ${PROJECT_SOURCE_DIR}/packaging/icons/${OL_APP_ID}.svg
             DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
     # Small sizes use the simplified drawing (fewer, thicker lines).
     foreach(size 16 24 32)
         install(FILES ${PROJECT_SOURCE_DIR}/packaging/icons/openlumiere-${size}.png
                 DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps
-                RENAME io.github.hyzokaaa.OpenLumiere.png)
+                RENAME ${OL_APP_ID}.png)
     endforeach()
 endif()

@@ -46,6 +46,8 @@ public:
     static constexpr int kIntervalMs = 24 * 60 * 60 * 1000;
 
     enum class InstallStep { None, Downloading, Failed };
+    // Handing OpenLumière Experimental to the system's installer.
+    enum class ExperimentalStep { None, Opening, Opened, Failed };
 
     // `state` may be null (then nothing counts as playing); `installer` too
     // (then it only ever points to the release page).
@@ -89,8 +91,9 @@ public:
                                       const QString &packageSuffix = {}, bool experimental = false);
     // On the experimental channel.
     bool experimental() const;
-    // The installation decides the channel (a Flatpak branch), not Options.
+    // The installation decides the channel (a Flatpak app), not Options.
     bool channelFixed() const;
+    ExperimentalStep experimentalStep() const { return m_experimentalStep; }
 
 Q_SIGNALS:
     void changed();
@@ -122,6 +125,7 @@ private:
     QString m_announced; // shown on screen once per version and run
     bool m_checking = false;
     bool m_checkFailed = false;
+    ExperimentalStep m_experimentalStep = ExperimentalStep::None;
     bool m_promptWanted = false;
     bool m_promptForced = false; // asked for: shows even over a playing video
     QTimer m_timer;

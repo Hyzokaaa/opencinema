@@ -300,12 +300,12 @@ Popup {
                             // A Flatpak: the experimental channel is an installation of
                             // its own. The switch says which one this is; turned on, it
                             // hands the experimental one to the system's installer.
+                            // A Flatpak: OpenLumière Experimental is an app of its own,
+                            // installed next to this one by the system's installer.
                             ColumnLayout {
                                 id: channelRow
                                 objectName: "channelRow"
                                 visible: dialog.updates !== null && dialog.updates.channelFixed
-                                property bool requested: false
-                                property bool explainBack: false
                                 anchors { left: parent.left; right: parent.right; top: parent.top }
                                 anchors { topMargin: 14; leftMargin: 20; rightMargin: 20 }
                                 height: visible ? implicitHeight + 16 : 0
@@ -315,42 +315,21 @@ Popup {
                                     spacing: 16
                                     Text {
                                         Layout.fillWidth: true
-                                        text: qsTr("Experimental versions")
+                                        text: dialog.updates && dialog.updates.experimental
+                                              ? qsTr("You are using OpenLumière Experimental") : qsTr("Experimental version")
                                         color: Theme.text
                                         font.pixelSize: 14
                                         font.weight: Font.DemiBold
+                                        wrapMode: Text.WordWrap
                                     }
-                                    Switch {
-                                        id: channelSwitch
-                                        objectName: "channelSwitch"
-                                        focusPolicy: Qt.NoFocus
-                                        checked: dialog.updates !== null && (dialog.updates.experimental || channelRow.requested)
-                                        onToggled: {
-                                            if (dialog.updates.experimental) {
-                                                // Going back is the software centre's to do.
-                                                channelRow.explainBack = !checked
-                                                checked = true
-                                            } else if (checked) {
-                                                channelRow.requested = true
-                                                dialog.actions.trigger("updates.installExperimental")
-                                            } else {
-                                                channelRow.requested = false
-                                            }
-                                        }
-                                        indicator: Rectangle {
-                                            implicitWidth: 40
-                                            implicitHeight: 22
-                                            radius: 11
-                                            color: channelSwitch.checked ? Theme.accent : Theme.track
-                                            Rectangle {
-                                                x: channelSwitch.checked ? parent.width - width - 3 : 3
-                                                anchors.verticalCenter: parent.verticalCenter
-                                                width: 16
-                                                height: 16
-                                                radius: 8
-                                                color: "white"
-                                            }
-                                        }
+                                    Pill {
+                                        objectName: "installExperimentalButton"
+                                        visible: dialog.updates !== null && !dialog.updates.experimental
+                                        text: qsTr("Install…")
+                                        enabled: (dialog.actions.language, dialog.actions.isEnabled("updates.installExperimental"))
+                                                 && dialog.updates.experimentalInstall !== "opening"
+                                        opacity: enabled ? 1 : 0.5
+                                        onClicked: dialog.actions.trigger("updates.installExperimental")
                                     }
                                 }
                                 Text {
@@ -358,12 +337,12 @@ Popup {
                                     Layout.fillWidth: true
                                     text: !dialog.updates ? ""
                                         : dialog.updates.experimental
-                                          ? (channelRow.explainBack
-                                             ? qsTr("To go back to the regular version, uninstall “OpenLumière (experimental)” in your software centre, or run: flatpak make-current io.github.hyzokaaa.OpenLumiere master")
-                                             : qsTr("You have the experimental version: it updates to every new test build. It may have bugs."))
-                                          : channelRow.requested
-                                            ? qsTr("Finish the installation in the window that opened, then open OpenLumière again.")
-                                            : qsTr("Also get test builds of what comes next. On Linux they are an installation of their own: turning this on opens your system's installer.")
+                                          ? qsTr("It updates to every test build and may have bugs. The regular version is an app of its own: to go back, open “OpenLumière”. You can uninstall this one from your software centre whenever you like.")
+                                          : dialog.updates.experimentalInstall === "opened"
+                                            ? qsTr("Your software centre has opened. Press “Install” there; then you will find it as “OpenLumière Experimental”.")
+                                            : dialog.updates.experimentalInstall === "failed"
+                                              ? qsTr("The installer could not be opened. You can install it from OpenLumière's website.")
+                                              : qsTr("An app of its own, installed next to this one, with its own icon. It gets every test build and may have bugs. It starts with your settings.")
                                     color: Theme.textDim
                                     font.pixelSize: Theme.smallFontSize
                                     wrapMode: Text.WordWrap

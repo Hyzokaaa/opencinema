@@ -1300,10 +1300,6 @@
       <translation>Instalar la versión experimental</translation>
     </message>
     <message>
-      <source>Could not open the installer of the experimental version</source>
-      <translation>No se pudo abrir el instalador de la versión experimental</translation>
-    </message>
-    <message>
       <source>Skip this version</source>
       <translation>Omitir esta versión</translation>
     </message>
@@ -1655,24 +1651,32 @@
       <translation>Restablecer valores predeterminados</translation>
     </message>
     <message>
-      <source>Experimental versions</source>
-      <translation>Versiones experimentales</translation>
+      <source>You are using OpenLumière Experimental</source>
+      <translation>Estás usando OpenLumière Experimental</translation>
     </message>
     <message>
-      <source>To go back to the regular version, uninstall “OpenLumière (experimental)” in your software centre, or run: flatpak make-current io.github.hyzokaaa.OpenLumiere master</source>
-      <translation>Para volver a la versión normal, desinstala «OpenLumière (experimental)» en tu centro de software, o ejecuta: flatpak make-current io.github.hyzokaaa.OpenLumiere master</translation>
+      <source>Experimental version</source>
+      <translation>Versión experimental</translation>
     </message>
     <message>
-      <source>You have the experimental version: it updates to every new test build. It may have bugs.</source>
-      <translation>Tienes la versión experimental: se actualiza con cada versión de prueba nueva. Puede tener fallos.</translation>
+      <source>Install…</source>
+      <translation>Instalar…</translation>
     </message>
     <message>
-      <source>Finish the installation in the window that opened, then open OpenLumière again.</source>
-      <translation>Termina la instalación en la ventana que se ha abierto y vuelve a abrir OpenLumière.</translation>
+      <source>It updates to every test build and may have bugs. The regular version is an app of its own: to go back, open “OpenLumière”. You can uninstall this one from your software centre whenever you like.</source>
+      <translation>Se actualiza con cada versión de prueba y puede tener fallos. La versión normal es una app aparte: para volver, abre «OpenLumière». Puedes desinstalar esta cuando quieras desde tu centro de software.</translation>
     </message>
     <message>
-      <source>Also get test builds of what comes next. On Linux they are an installation of their own: turning this on opens your system's installer.</source>
-      <translation>Recibe también versiones de prueba de lo que viene. En Linux son una instalación aparte: al activarlo se abre el instalador del sistema.</translation>
+      <source>Your software centre has opened. Press “Install” there; then you will find it as “OpenLumière Experimental”.</source>
+      <translation>Se ha abierto tu centro de software. Pulsa «Instalar» allí; después la encontrarás como «OpenLumière Experimental».</translation>
+    </message>
+    <message>
+      <source>The installer could not be opened. You can install it from OpenLumière's website.</source>
+      <translation>No se pudo abrir el instalador. Puedes instalarla desde la web de OpenLumière.</translation>
+    </message>
+    <message>
+      <source>An app of its own, installed next to this one, with its own icon. It gets every test build and may have bugs. It starts with your settings.</source>
+      <translation>Una app aparte que se instala junto a esta, con su propio icono. Recibe cada versión de prueba y puede tener fallos. Empieza con tus ajustes.</translation>
     </message>
     <message>
       <source>You have version %1</source>

@@ -285,14 +285,19 @@ Result<void> UpdateChecker::registerInto(ActionRegistry &registry)
              registry.add({QStringLiteral("updates.installExperimental"),
                            QStringLiteral(QT_TR_NOOP("Install the experimental version")),
                            [this](const QVariant &) {
+                               m_experimentalStep = ExperimentalStep::Opening;
+                               Q_EMIT changed();
                                m_installer->installExperimental().then(this, [this](const Result<void> &r) {
-                                   if (!r) {
+                                   if (!r)
                                        qCWarning(lcUpdates).noquote() << "experimental version:" << r.error().message;
-                                       m_osd->show(tr("Could not open the installer of the experimental version"));
-                                   }
+                                   m_experimentalStep = r ? ExperimentalStep::Opened : ExperimentalStep::Failed;
+                                   Q_EMIT changed();
                                });
                            },
-                           [this] { return channelFixed() && !experimental(); }, context}),
+                           [this] {
+                               return channelFixed() && !experimental() && m_experimentalStep != ExperimentalStep::Opening;
+                           },
+                           context}),
              registry.add({QStringLiteral("updates.skip"), QStringLiteral(QT_TR_NOOP("Skip this version")),
                            [this](const QVariant &) {
                                if (m_available)

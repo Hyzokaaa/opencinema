@@ -209,16 +209,16 @@ public:
         qDBusRegisterMetaType<FdMap>();
         qDBusRegisterMetaType<EnvMap>();
         // A few lines, read once at start.
-        m_branch = QSettings(QStringLiteral("/.flatpak-info"), QSettings::IniFormat)
-                       .value(QStringLiteral("Instance/branch"))
-                       .toString();
+        m_appId = QSettings(QStringLiteral("/.flatpak-info"), QSettings::IniFormat)
+                      .value(QStringLiteral("Application/name"))
+                      .toString();
     }
 
     QString packageSuffix() const override { return {}; }
     bool updatesFromRepository() const override { return true; }
-    // The repository's "experimental" branch gets every build of main;
-    // updates stay on the installed branch.
-    std::optional<bool> fixedExperimental() const override { return m_branch == QLatin1String("experimental"); }
+    // OpenLumière Experimental is an app of its own ("….Devel") that gets
+    // every build of main; this one updates to the releases.
+    std::optional<bool> fixedExperimental() const override { return m_appId.endsWith(QLatin1String(".Devel")); }
 
     // Downloads the website's experimental .flatpakref and opens it with the
     // OpenURI portal: the software centre shows its install dialog.
@@ -282,7 +282,7 @@ public:
 private:
     static constexpr const char *kExperimentalRef = "https://hyzokaaa.github.io/openlumiere/openlumiere-experimental.flatpakref";
     QNetworkAccessManager m_network;
-    QString m_branch;
+    QString m_appId;
     QStringList m_relaunch;
     std::function<QString()> m_parentWindow;
 };

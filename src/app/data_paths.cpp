@@ -5,6 +5,7 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QStandardPaths>
 
@@ -22,6 +23,17 @@ QString dataDirectory()
                             : QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
     QDir().mkpath(dir);
     return dir;
+}
+
+bool adoptRegularSettings(const QString &dataDir)
+{
+    const QString mine = dataDir + QStringLiteral("/settings.json");
+    if (!QStringLiteral(OL_APP_ID).endsWith(QLatin1String(".Devel")) || QFileInfo::exists(mine))
+        return false;
+    // The regular Flatpak's data folder, readable through the manifest.
+    const QString regular = QDir::homePath()
+                            + QStringLiteral("/.var/app/io.github.hyzokaaa.OpenLumiere/data/OpenLumiere/OpenLumiere/settings.json");
+    return QFileInfo::exists(regular) && QFile::copy(regular, mine);
 }
 
 } // namespace ol
