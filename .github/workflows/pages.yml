@@ -78,6 +78,36 @@ jobs:
             echo "retrying in $wait s"; sleep "$wait"
           done
           ostree --repo=site/repo remote delete live
+          # From main: the stable branch of the newest release, taken from
+          # the site its tag uploaded. Its own deployment may not have gone
+          # live (Pages ignores a commit it deployed already), and main
+          # cannot read the cache a tag saves. Once per release.
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts?name=github-pages&per_page=50"
+            read -r run zip < <(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$api" | python3 -c '
+          import json, sys
+          for a in json.load(sys.stdin)["artifacts"]:
+              if a["workflow_run"]["head_branch"].startswith("v") and not a["expired"]:
+                  print(a["workflow_run"]["id"], a["archive_download_url"]); break
+          else:
+              print("none none")')
+            if [ "$run" != none ] && [ "$run" != "$(cat site/repo/stable-from 2>/dev/null)" ]; then
+              curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -o stable.zip "$zip"
+              python3 -c 'import zipfile; zipfile.ZipFile("stable.zip").extract("artifact.tar", "stable")'
+              tar -xf stable/artifact.tar -C stable
+              stable=$(ostree --repo=stable/repo refs | grep -E '^(app|runtime)/.*/master$')
+              ostree --repo=site/repo pull-local stable/repo $stable
+              # Signed again here: the summary vouches for it either way.
+              for ref in $stable; do
+                IFS=/ read -r kind id arch branch <<< "$ref"
+                flag=; [ "$kind" = runtime ] && flag=--runtime
+                flatpak build-sign site/repo "$id" "$branch" --arch="$arch" $flag --gpg-sign="$key" --gpg-homedir="$GNUPGHOME"
+              done
+              echo "$run" > site/repo/stable-from
+              rm -rf stable stable.zip
+              echo "stable branch from run $run"
+            fi
+          fi
           ostree --repo=site/repo refs
           # Signed commits on top of the published ones: the update downloads
           # only what changed (static deltas from them).
