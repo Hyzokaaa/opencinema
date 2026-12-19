@@ -301,6 +301,7 @@ const SettingsSchema &SettingsSchema::standard()
             .category = QStringLiteral("keyboard"),
             .title = QStringLiteral("Shortcut changes"),
             .hidden = true,
+            .resettable = true,
         },
         {
             .key = settings::kCheckUpdates,

@@ -126,6 +126,11 @@ QVariantList SettingsVm::settings(const QString &query, const QString &category)
     return out;
 }
 
+bool SettingsVm::customized(const QString &category) const
+{
+    return m_store->isCustomized(category);
+}
+
 QVariant SettingsVm::value(const QString &key) const
 {
     return m_store->value(key);

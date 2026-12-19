@@ -62,6 +62,9 @@ struct SettingDef
     QString keywords;          // comma separated, translatable: what people may search for
     QStringList choiceTitles;  // one per choice
     bool hidden = false;       // kept by the app itself, not shown in Options
+    // Hidden, but a choice of the user's that "restore defaults" undoes too
+    // (shortcut changes). Other hidden ones (volume…) are left alone.
+    bool resettable = false;
     bool restartRequired = false;
     // How Options shows it, when not the plain control of its type:
     // "color" (choices are #rrggbb swatches), "font" (the system's fonts).

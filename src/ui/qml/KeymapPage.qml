@@ -239,7 +239,7 @@ ColumnLayout {
             visible: !page.compact
             enabled: page.keymap.customized
             focusPolicy: Qt.NoFocus
-            text: qsTr("Restore all")
+            text: qsTr("Restore all shortcuts")
             onClicked: page.actions.trigger("keymap.resetAll")
             opacity: enabled ? 1 : 0.45
             background: Rectangle { implicitHeight: 28; radius: 6; color: resetAll.hovered && resetAll.enabled ? Theme.hover : Theme.control; border.color: Theme.track }

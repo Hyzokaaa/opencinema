@@ -34,6 +34,12 @@ public:
     // Emits changed() only when the stored value actually changes.
     Result<void> set(const QString &key, const QVariant &value);
 
+    // Back to the defaults: the settings Options shows (and the hidden ones
+    // marked resettable) of one category, or of all when it is empty.
+    void restoreDefaults(const QString &category = {});
+    // Some setting restoreDefaults(category) would change.
+    bool isCustomized(const QString &category = {}) const;
+
     // Moves a choice setting to its next choice, after the last back to the
     // first.
     Result<void> cycle(const QString &key);
@@ -41,6 +47,7 @@ public:
     QString choiceText(const QString &key) const;
 
     // "settings.set" with {key, value}: how the Options dialog changes things.
+    // "settings.restoreDefaults" with a category, or nothing for all.
     // "settings.cycle" with the key: buttons that step through the choices;
     // with an osd, the new choice is shown ("Stay on top: Always").
     Result<void> registerInto(ActionRegistry &registry, Osd *osd = nullptr);

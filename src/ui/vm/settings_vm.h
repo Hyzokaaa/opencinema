@@ -50,6 +50,9 @@ public:
     Q_INVOKABLE QVariantList settings(const QString &query, const QString &category) const;
     // One value, for UI that follows a setting (bind with `revision`).
     Q_INVOKABLE QVariant value(const QString &key) const;
+    // Something in the category (all when empty) is not its default: what
+    // "restore defaults" would change. Bind with `revision`.
+    Q_INVOKABLE bool customized(const QString &category = {}) const;
 
     // Lower case, no accents: "Español" → "espanol".
     static QString fold(const QString &text);

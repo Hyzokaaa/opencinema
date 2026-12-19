@@ -279,6 +279,33 @@ Item {
             list.positionViewAtBeginning()
         }
 
+        function test_restoreDefaultsAsksFirst() {
+            dialog.category = "subtitleStyle"
+            const section = findChild(dialog.contentItem, "restoreSection")
+            const all = findChild(dialog.contentItem, "restoreAllSettings")
+            testActions.trigger("settings.set", { key: "subtitleStyle.size", value: 140 })
+            testActions.trigger("settings.set", { key: "interface.stayOnTop", value: "always" })
+            tryVerify(() => section.enabled && all.enabled)
+            mouseClick(section)
+            const confirm = findChild(dialog, "confirmRestore")
+            tryVerify(() => confirm.opened)
+            if (fixture.shotsDir.length > 0)
+                grabImage(root).save(fixture.shotsDir + "/options-restore.png")
+            mouseClick(findChild(confirm.contentItem, "confirmRestoreButton"))
+            tryVerify(() => !confirm.visible)
+            compare(testSettings.value("subtitleStyle.size"), 100)
+            compare(testSettings.value("interface.stayOnTop"), "always") // another section
+            verify(!section.enabled)
+            verify(all.enabled)
+            all.clicked()
+            tryVerify(() => confirm.opened)
+            mouseClick(findChild(confirm.contentItem, "confirmRestoreButton"))
+            tryVerify(() => !confirm.visible)
+            tryVerify(() => !all.enabled)
+            compare(testSettings.value("interface.stayOnTop"), "never")
+            dialog.category = "interface"
+        }
+
         function test_zzScreenshots() {
             if (fixture.shotsDir.length === 0)
                 skip("OL_QML_SHOTS not set")

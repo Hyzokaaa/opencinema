@@ -190,6 +190,34 @@ private Q_SLOTS:
         QCOMPARE(store.doubleValue(settings::kVolume), 80.0);
     }
 
+    void restoringDefaults()
+    {
+        SettingsStore store;
+        QVERIFY(!store.isCustomized());
+        QVERIFY(store.set(settings::kSubtitleSize, 150.0));
+        QVERIFY(store.set(settings::kStayOnTop, QStringLiteral("always")));
+        QVERIFY(store.set(settings::kKeyboardBindings, QStringLiteral(R"([{"input":"Q","action":null}])")));
+        QVERIFY(store.set(settings::kVolume, 40.0));
+        QVERIFY(store.set(settings::kSkippedUpdate, QStringLiteral("0.2.0")));
+        QVERIFY(store.isCustomized(QStringLiteral("subtitleStyle")));
+        QVERIFY(!store.isCustomized(QStringLiteral("video")));
+
+        // One section: only its settings.
+        store.restoreDefaults(QStringLiteral("subtitleStyle"));
+        QCOMPARE(store.doubleValue(settings::kSubtitleSize), 100.0);
+        QCOMPARE(store.stringValue(settings::kStayOnTop), QStringLiteral("always"));
+        QVERIFY(!store.isCustomized(QStringLiteral("subtitleStyle")));
+
+        // All: shortcuts too; what the app keeps by itself stays.
+        ActionRegistry registry;
+        QVERIFY(store.registerInto(registry));
+        QVERIFY(registry.trigger(QStringLiteral("settings.restoreDefaults")));
+        QVERIFY(!store.isCustomized());
+        QVERIFY(store.stringValue(settings::kKeyboardBindings).isEmpty());
+        QCOMPARE(store.doubleValue(settings::kVolume), 40.0);
+        QCOMPARE(store.stringValue(settings::kSkippedUpdate), QStringLiteral("0.2.0"));
+    }
+
     void subtitleStyleApplies()
     {
         SettingsStore store;

@@ -42,6 +42,12 @@ Popup {
         return last
     }
 
+    readonly property string categoryTitle: {
+        settings.language
+        const c = settings.categories.find(c => c.id === category)
+        return c ? c.title : ""
+    }
+
     modal: true
     focus: true
     anchors.centerIn: Overlay.overlay
@@ -173,6 +179,33 @@ Popup {
                     }
                 }
                 Item { Layout.fillHeight: true }
+                // Everything back as it came.
+                Button {
+                    id: restoreAll
+                    objectName: "restoreAllSettings"
+                    Layout.fillWidth: true
+                    Layout.margins: 8
+                    Layout.bottomMargin: 14
+                    focusPolicy: Qt.NoFocus
+                    hoverEnabled: true
+                    enabled: (dialog.settings.revision, dialog.settings.customized(""))
+                    text: qsTr("Restore all")
+                    onClicked: confirmRestore.ask("")
+                    background: Rectangle {
+                        implicitHeight: 32
+                        radius: 8
+                        color: restoreAll.hovered && restoreAll.enabled ? Theme.hover : "transparent"
+                        border.color: Theme.track
+                    }
+                    contentItem: Text {
+                        text: restoreAll.text
+                        color: restoreAll.enabled ? Theme.textDim : Theme.textMuted
+                        opacity: restoreAll.enabled ? 1 : 0.6
+                        font.pixelSize: Theme.smallFontSize
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                }
             }
             Rectangle { Layout.fillHeight: true; implicitWidth: 1; color: Theme.line }
 
@@ -182,6 +215,46 @@ Popup {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 spacing: 0
+                // This section back to its defaults.
+                RowLayout {
+                    visible: dialog.query.length === 0
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 20
+                    Layout.rightMargin: 16
+                    Layout.topMargin: 12
+                    Text {
+                        Layout.fillWidth: true
+                        text: dialog.categoryTitle
+                        color: Theme.text
+                        font.pixelSize: 16
+                        font.weight: Font.DemiBold
+                        elide: Text.ElideRight
+                    }
+                    Button {
+                        id: restoreSection
+                        objectName: "restoreSection"
+                        focusPolicy: Qt.NoFocus
+                        hoverEnabled: true
+                        enabled: (dialog.settings.revision, dialog.settings.customized(dialog.category))
+                        text: qsTr("Restore defaults")
+                        onClicked: confirmRestore.ask(dialog.category)
+                        opacity: enabled ? 1 : 0.45
+                        background: Rectangle {
+                            implicitHeight: 28
+                            radius: 6
+                            color: restoreSection.hovered && restoreSection.enabled ? Theme.hover : Theme.control
+                            border.color: Theme.track
+                        }
+                        contentItem: Text {
+                            text: restoreSection.text
+                            color: Theme.text
+                            font.pixelSize: Theme.smallFontSize
+                            leftPadding: 10
+                            rightPadding: 10
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+                }
                 SubtitlePreview {
                     objectName: "subtitlePreview"
                     visible: dialog.category === "subtitleStyle" && dialog.query.length === 0
@@ -636,6 +709,70 @@ Popup {
                         color: Theme.textMuted
                         font.pixelSize: Theme.fontSize
                     }
+                }
+            }
+        }
+    }
+
+    // Asks before restoring: it cannot be undone.
+    Popup {
+        id: confirmRestore
+        objectName: "confirmRestore"
+        property string category: ""
+        function ask(category) {
+            confirmRestore.category = category
+            open()
+        }
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: 380
+        modal: true
+        padding: 20
+        Overlay.modal: Rectangle { color: "#66000000" }
+        background: Rectangle { radius: 12; color: Theme.panel; border.color: Theme.track }
+        contentItem: ColumnLayout {
+            spacing: 12
+            Text {
+                Layout.fillWidth: true
+                text: confirmRestore.category.length > 0
+                      ? qsTr("Restore the defaults of “%1”?").arg(dialog.categoryTitle)
+                      : qsTr("Restore all options to their defaults?")
+                color: Theme.text
+                font.pixelSize: 15
+                font.weight: Font.DemiBold
+                wrapMode: Text.WordWrap
+            }
+            Text {
+                Layout.fillWidth: true
+                text: confirmRestore.category === "keyboard" || confirmRestore.category.length === 0
+                      ? qsTr("Your changes are lost, shortcuts included. History and the volume stay.")
+                      : qsTr("Your changes in this section are lost.")
+                color: Theme.textDim
+                font.pixelSize: Theme.smallFontSize
+                wrapMode: Text.WordWrap
+            }
+            RowLayout {
+                Layout.alignment: Qt.AlignRight
+                spacing: 8
+                Button {
+                    id: keep
+                    focusPolicy: Qt.NoFocus
+                    text: qsTr("Cancel")
+                    onClicked: confirmRestore.close()
+                    background: Rectangle { implicitHeight: 30; radius: 6; color: keep.hovered ? Theme.hover : Theme.control; border.color: Theme.track }
+                    contentItem: Text { text: keep.text; color: Theme.text; font.pixelSize: Theme.smallFontSize; leftPadding: 12; rightPadding: 12; verticalAlignment: Text.AlignVCenter }
+                }
+                Button {
+                    id: doRestore
+                    objectName: "confirmRestoreButton"
+                    focusPolicy: Qt.NoFocus
+                    text: qsTr("Restore")
+                    onClicked: {
+                        dialog.actions.trigger("settings.restoreDefaults", confirmRestore.category)
+                        confirmRestore.close()
+                    }
+                    background: Rectangle { implicitHeight: 30; radius: 6; color: doRestore.hovered ? Qt.lighter(Theme.accent, 1.1) : Theme.accent }
+                    contentItem: Text { text: doRestore.text; color: Theme.textOnAccent; font.pixelSize: Theme.smallFontSize; font.weight: Font.DemiBold; leftPadding: 12; rightPadding: 12; verticalAlignment: Text.AlignVCenter }
                 }
             }
         }

@@ -705,6 +705,14 @@
   <context>
     <name>ol::SettingsStore</name>
     <message>
+      <source>Restore defaults</source>
+      <translation>Restablecer valores predeterminados</translation>
+    </message>
+    <message>
+      <source>Defaults restored</source>
+      <translation>Valores predeterminados restablecidos</translation>
+    </message>
+    <message>
       <source>Change a setting</source>
       <translation>Cambiar una opción</translation>
     </message>
@@ -1050,6 +1058,38 @@
   <context>
     <name>SettingsDialog</name>
     <message>
+      <source>Restore all</source>
+      <translation>Restablecer todo</translation>
+    </message>
+    <message>
+      <source>Restore defaults</source>
+      <translation>Restablecer valores predeterminados</translation>
+    </message>
+    <message>
+      <source>Restore the defaults of “%1”?</source>
+      <translation>¿Restablecer los valores predeterminados de «%1»?</translation>
+    </message>
+    <message>
+      <source>Restore all options to their defaults?</source>
+      <translation>¿Restablecer todas las opciones a sus valores predeterminados?</translation>
+    </message>
+    <message>
+      <source>Your changes are lost, shortcuts included. History and the volume stay.</source>
+      <translation>Se pierden tus cambios, también los de atajos. El historial y el volumen se conservan.</translation>
+    </message>
+    <message>
+      <source>Your changes in this section are lost.</source>
+      <translation>Se pierden tus cambios de esta sección.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Cancelar</translation>
+    </message>
+    <message>
+      <source>Restore</source>
+      <translation>Restablecer</translation>
+    </message>
+    <message>
       <source>Default</source>
       <translation>Predeterminada</translation>
     </message>
@@ -1309,6 +1349,10 @@
   </context>
   <context>
     <name>KeymapPage</name>
+    <message>
+      <source>Restore all shortcuts</source>
+      <translation>Restablecer todos los atajos</translation>
+    </message>
     <message>
       <source>%1 already does “%2”. Use it here instead, or press another key.</source>
       <translation>%1 ya hace «%2». Úsalo aquí en su lugar o pulsa otra tecla.</translation>

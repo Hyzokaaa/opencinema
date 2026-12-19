@@ -122,8 +122,41 @@ Result<void> SettingsStore::cycle(const QString &key)
     return set(key, def->choices.at((at + 1) % def->choices.size()));
 }
 
+namespace {
+
+bool restorable(const SettingDef &def, const QString &category)
+{
+    return (!def.hidden || def.resettable) && (category.isEmpty() || def.category == category);
+}
+
+} // namespace
+
+void SettingsStore::restoreDefaults(const QString &category)
+{
+    for (const SettingDef &def : m_schema.all())
+        if (restorable(def, category))
+            (void)set(def.key, def.defaultValue);
+}
+
+bool SettingsStore::isCustomized(const QString &category) const
+{
+    for (const SettingDef &def : m_schema.all())
+        if (restorable(def, category) && m_values.value(def.key) != def.defaultValue)
+            return true;
+    return false;
+}
+
 Result<void> SettingsStore::registerInto(ActionRegistry &registry, Osd *osd)
 {
+    if (auto r = registry.add({QStringLiteral("settings.restoreDefaults"), QStringLiteral(QT_TR_NOOP("Restore defaults")),
+                               [this, osd](const QVariant &arg) {
+                                   restoreDefaults(arg.toString());
+                                   if (osd)
+                                       osd->show(tr("Defaults restored"));
+                               },
+                               {}, staticMetaObject.className()});
+        !r)
+        return r;
     if (auto r = registry.add({QStringLiteral("settings.set"), QStringLiteral(QT_TR_NOOP("Change a setting")),
                                [this](const QVariant &arg) {
                                    const QVariantMap m = arg.toMap();

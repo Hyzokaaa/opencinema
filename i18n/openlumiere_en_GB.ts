@@ -705,6 +705,14 @@
   <context>
     <name>ol::SettingsStore</name>
     <message>
+      <source>Restore defaults</source>
+      <translation>Restore defaults</translation>
+    </message>
+    <message>
+      <source>Defaults restored</source>
+      <translation>Defaults restored</translation>
+    </message>
+    <message>
       <source>Change a setting</source>
       <translation>Change a setting</translation>
     </message>
@@ -1050,6 +1058,38 @@
   <context>
     <name>SettingsDialog</name>
     <message>
+      <source>Restore all</source>
+      <translation>Restore all</translation>
+    </message>
+    <message>
+      <source>Restore defaults</source>
+      <translation>Restore defaults</translation>
+    </message>
+    <message>
+      <source>Restore the defaults of “%1”?</source>
+      <translation>Restore the defaults of “%1”?</translation>
+    </message>
+    <message>
+      <source>Restore all options to their defaults?</source>
+      <translation>Restore all options to their defaults?</translation>
+    </message>
+    <message>
+      <source>Your changes are lost, shortcuts included. History and the volume stay.</source>
+      <translation>Your changes are lost, shortcuts included. History and the volume stay.</translation>
+    </message>
+    <message>
+      <source>Your changes in this section are lost.</source>
+      <translation>Your changes in this section are lost.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Cancel</translation>
+    </message>
+    <message>
+      <source>Restore</source>
+      <translation>Restore</translation>
+    </message>
+    <message>
       <source>Default</source>
       <translation>Default</translation>
     </message>
@@ -1309,6 +1349,10 @@
   </context>
   <context>
     <name>KeymapPage</name>
+    <message>
+      <source>Restore all shortcuts</source>
+      <translation>Restore all shortcuts</translation>
+    </message>
     <message>
       <source>%1 already does “%2”. Use it here instead, or press another key.</source>
       <translation>%1 already does “%2”. Use it here instead, or press another key.</translation>
