@@ -17,6 +17,7 @@ Rectangle {
     required property ShellVm shell
     required property ActionsVm actions
     required property PlaylistVm playlist
+    property ThumbnailsVm thumbnails: null
 
     // Something in the bar is being used: keep it on screen.
     readonly property bool busy: hover.hovered
@@ -56,6 +57,7 @@ Rectangle {
             Layout.fillWidth: true
             duration: bar.player.duration
             position: bar.player.position
+            thumbnails: bar.thumbnails
             onSeekRequested: seconds => bar.actions.trigger("playback.seekTo", seconds)
         }
 

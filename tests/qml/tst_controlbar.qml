@@ -25,6 +25,7 @@ Item {
             shell: testShell
             actions: testActions
             playlist: testPlaylist
+            thumbnails: testThumbnails
         }
     }
 
@@ -106,11 +107,24 @@ Item {
             verify(!child("seekBar").enabled)
         }
 
+        function test_previewOfTheMomentUnderThePointer() {
+            const seek = child("seekBar")
+            const preview = child("seekPreview")
+            verify(testThumbnails.available) // the fixture plays a local video
+            mouseMove(seek, seek.width * 0.5, seek.height / 2)
+            tryVerify(() => fixture.deliverThumbnail() >= 0)
+            tryVerify(() => preview.visible)
+            verify(Math.abs(testThumbnails.position - testPlayer.duration * 0.5) < testPlayer.duration * 0.02)
+            mouseMove(root, 5, 5) // away
+            tryVerify(() => !preview.visible)
+        }
+
         function test_zzScreenshot() {
             if (fixture.shotsDir.length === 0)
                 skip("OL_QML_SHOTS not set")
             const seek = child("seekBar")
             mouseMove(seek, seek.width * 0.64, seek.height / 2)
+            fixture.deliverThumbnail()
             wait(150)
             grabImage(root).save(fixture.shotsDir + "/controlbar.png")
         }

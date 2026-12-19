@@ -36,6 +36,8 @@ qt_add_library(ol_core STATIC
     i_subtitle_engine.h
     subtitle_service.h subtitle_service.cpp
     subtitle_style.h subtitle_style.cpp
+    i_thumbnailer.h
+    thumbnail_service.h thumbnail_service.cpp
 )
 
 target_include_directories(ol_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

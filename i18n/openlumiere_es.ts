@@ -413,6 +413,18 @@
       <translation>una sola ventana, ventana única, instancia única, nueva ventana, reutilizar, varias ventanas</translation>
     </message>
     <message>
+      <source>Previews on the progress bar</source>
+      <translation>Vistas previas en la barra de progreso</translation>
+    </message>
+    <message>
+      <source>A small picture of the moment under the pointer. Turn it off on a slow computer.</source>
+      <translation>Una imagen pequeña del momento bajo el puntero. Desactívala en un ordenador lento.</translation>
+    </message>
+    <message>
+      <source>thumbnails, preview, progress bar, seek bar, picture, hover</source>
+      <translation>miniaturas, vista previa, barra de progreso, imagen, pasar el ratón</translation>
+    </message>
+    <message>
       <source>Resume where you left off</source>
       <translation>Continuar donde lo dejaste</translation>
     </message>

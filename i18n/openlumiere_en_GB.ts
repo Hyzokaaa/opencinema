@@ -413,6 +413,18 @@
       <translation>single window, one window, single instance, new window, reuse, multiple windows</translation>
     </message>
     <message>
+      <source>Previews on the progress bar</source>
+      <translation>Previews on the progress bar</translation>
+    </message>
+    <message>
+      <source>A small picture of the moment under the pointer. Turn it off on a slow computer.</source>
+      <translation>A small picture of the moment under the pointer. Turn it off on a slow computer.</translation>
+    </message>
+    <message>
+      <source>thumbnails, preview, progress bar, seek bar, picture, hover</source>
+      <translation>thumbnails, preview, progress bar, seek bar, picture, hover</translation>
+    </message>
+    <message>
       <source>Resume where you left off</source>
       <translation>Resume where you left off</translation>
     </message>

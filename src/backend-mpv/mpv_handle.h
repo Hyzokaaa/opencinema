@@ -63,6 +63,8 @@ public:
 Q_SIGNALS:
     void propertyChanged(const QByteArray &name, const QVariant &value);
     void fileLoaded();
+    // After a seek (or a load), the new position's frame is ready.
+    void playbackRestarted();
     void endFile(int reason, int error);
     void logMessage(const QString &prefix, const QString &level, const QString &text);
     void renderUpdateRequested();

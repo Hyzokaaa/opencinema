@@ -17,6 +17,10 @@
 #include "input_controller.h"
 #include "keymap_service.h"
 #include "keymap_vm.h"
+#include "fake_thumbnailer.h"
+#include "thumbnail_image_provider.h"
+#include "thumbnail_service.h"
+#include "thumbnails_vm.h"
 #include "osd.h"
 #include "playback_actions.h"
 #include "player_state.h"
@@ -80,6 +84,8 @@ public:
         , m_recent(&m_history, nullptr)
         , m_recentVm(&m_recent)
         , m_keymapVm(&m_keymaps, &m_registry, &m_input)
+        , m_thumbnails(&m_thumbnailer, m_backend.state(), &m_settings)
+        , m_thumbnailsVm(&m_thumbnails)
     {
         m_keymaps.registerInto(m_registry);
         m_recent.registerInto(m_registry);
@@ -93,6 +99,24 @@ public:
             QFile f(QDir(m_folder.path()).absoluteFilePath(QString::fromLatin1(name)));
             f.open(QIODevice::WriteOnly);
         }
+    }
+
+    // The picture asked last arrives: a teal one, as the decoder would send it.
+    Q_INVOKABLE double deliverThumbnail()
+    {
+        if (m_thumbnailer.requests.isEmpty())
+            return -1;
+        const double at = m_thumbnailer.requests.last();
+        const int w = 240, h = 135;
+        QByteArray pixels(w * h * 4, '\0');
+        for (int i = 0; i < w * h; ++i) {
+            const int x = i % w;
+            pixels[i * 4] = char(191 - x / 4);  // blue
+            pixels[i * 4 + 1] = char(212);       // green
+            pixels[i * 4 + 2] = char(45 + x / 3); // red
+        }
+        Q_EMIT m_thumbnailer.ready(Thumbnail{at, w, h, w * 4, pixels});
+        return at;
     }
 
     // A key pressed on the window, as the app's input filter sees it.
@@ -115,6 +139,7 @@ public:
         if (m_shell.panel() != ShellVm::Panel::None)
             m_registry.trigger(QStringLiteral("view.closePanel"));
         m_backend.load(MediaSource{QDir(m_folder.path()).absoluteFilePath(QStringLiteral("Amber Tide.mkv"))});
+        m_backend.state()->setVideoWidth(1920);
         m_backend.state()->setTracks({
             Track{TrackType::Video, 1, {}, {}, QStringLiteral("hevc"), true, false},
             Track{TrackType::Audio, 1, {}, QStringLiteral("jpn"), QStringLiteral("aac"), true, false},
@@ -215,6 +240,7 @@ public:
         context->setContextProperty(QStringLiteral("testUpdates"), &m_updatesVm);
         context->setContextProperty(QStringLiteral("testRecent"), &m_recentVm);
         context->setContextProperty(QStringLiteral("testKeymap"), &m_keymapVm);
+        context->setContextProperty(QStringLiteral("testThumbnails"), &m_thumbnailsVm);
     }
 
 private:
@@ -243,6 +269,12 @@ private:
     RecentFiles m_recent;
     RecentVm m_recentVm;
     KeymapVm m_keymapVm;
+    FakeThumbnailer m_thumbnailer;
+    ThumbnailService m_thumbnails;
+    ThumbnailsVm m_thumbnailsVm;
+
+public:
+    ThumbnailsVm *thumbnails() { return &m_thumbnailsVm; }
 };
 
 class Setup : public QObject
@@ -258,6 +290,7 @@ public Q_SLOTS:
             QCoreApplication::installTranslator(&m_translator);
         m_fixture = std::make_unique<Fixture>();
         m_fixture->expose(engine->rootContext());
+        engine->addImageProvider(QStringLiteral("thumbnails"), new ThumbnailImageProvider(m_fixture->thumbnails()));
     }
 
 private:

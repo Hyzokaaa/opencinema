@@ -25,6 +25,7 @@ Window {
     required property SettingsVm settings
     required property UpdatesVm updates
     required property KeymapVm keymap
+    property ThumbnailsVm thumbnails: null
     required property RecentVm recent
     required property url source
     // > 0: open/close stress test, quits when done.
@@ -346,6 +347,7 @@ Window {
             shell: root.shell
             actions: root.actions
             playlist: root.playlist
+            thumbnails: root.thumbnails
             // Full width: the panel ends above it.
             anchors {
                 left: parent.left

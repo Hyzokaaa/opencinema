@@ -11,6 +11,7 @@ qt_add_executable(openlumiere
     stay_on_top.h stay_on_top.cpp
     open_popups.h open_popups.cpp
     self_test.h self_test.cpp
+    thumbnail_image_provider.h
 )
 
 target_link_libraries(openlumiere PRIVATE

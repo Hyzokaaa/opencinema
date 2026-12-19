@@ -26,6 +26,8 @@ QVariant nodeToVariant(const mpv_node &node)
         return static_cast<qlonglong>(node.u.int64);
     case MPV_FORMAT_DOUBLE:
         return node.u.double_;
+    case MPV_FORMAT_BYTE_ARRAY:
+        return QByteArray(static_cast<const char *>(node.u.ba->data), qsizetype(node.u.ba->size));
     case MPV_FORMAT_NODE_ARRAY: {
         QVariantList list;
         for (int i = 0; i < node.u.list->num; ++i)
@@ -251,6 +253,9 @@ void MpvHandle::drainEvents()
         }
         case MPV_EVENT_FILE_LOADED:
             Q_EMIT fileLoaded();
+            break;
+        case MPV_EVENT_PLAYBACK_RESTART:
+            Q_EMIT playbackRestarted();
             break;
         case MPV_EVENT_END_FILE: {
             const auto *ef = static_cast<mpv_event_end_file *>(ev->data);

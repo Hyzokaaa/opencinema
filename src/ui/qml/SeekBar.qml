@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick
+import OpenLumiere.Vm
 import "Format.js" as Format
 
 // Progress bar: grows on hover, shows the time under the pointer, seeks on
@@ -10,6 +11,8 @@ Item {
     id: bar
 
     property real duration: 0
+    // Pictures for the moment under the pointer; null: only the time.
+    property ThumbnailsVm thumbnails: null
     property real position: 0
     signal seekRequested(real seconds)
 
@@ -67,6 +70,42 @@ Item {
         height: 14
         radius: 7
         color: "white"
+    }
+
+    // The picture of the moment under the pointer, above the time.
+    Rectangle {
+        id: preview
+        objectName: "seekPreview"
+        readonly property bool shown: timeTip.visible && bar.thumbnails !== null && bar.thumbnails.available
+                                      && bar.thumbnails.source.length > 0
+        visible: shown
+        width: picture.width + 4
+        height: picture.height + 4
+        x: Math.min(bar.width - width, Math.max(0, timeTip.ratio * bar.width - width / 2))
+        y: timeTip.y - height - 4
+        radius: 6
+        color: "#d9000000"
+        border.color: Theme.track
+        Image {
+            id: picture
+            anchors.centerIn: parent
+            readonly property real aspect: bar.thumbnails && bar.thumbnails.height > 0
+                                           ? bar.thumbnails.width / bar.thumbnails.height : 16 / 9
+            width: 192
+            height: Math.round(width / aspect)
+            source: bar.thumbnails ? bar.thumbnails.source : ""
+            cache: false
+            asynchronous: false
+            fillMode: Image.PreserveAspectFit
+        }
+    }
+    // Asks for the picture as the pointer moves (the latest wins).
+    Connections {
+        target: bar
+        enabled: bar.thumbnails !== null && bar.thumbnails.available && bar.active
+        function onHoverRatioChanged() { bar.thumbnails.request(bar.hoverRatio * bar.duration) }
+        function onDragRatioChanged() { bar.thumbnails.request(bar.dragRatio * bar.duration) }
+        function onActiveChanged() { if (bar.active) bar.thumbnails.request(bar.hoverRatio * bar.duration) }
     }
 
     Rectangle {

@@ -122,6 +122,15 @@ const SettingsSchema &SettingsSchema::standard()
             .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "single window, one window, single instance, new window, reuse, multiple windows")),
         },
         {
+            .key = settings::kThumbnails,
+            .type = QMetaType::fromType<bool>(),
+            .defaultValue = true,
+            .category = QStringLiteral("playback"),
+            .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Previews on the progress bar")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "A small picture of the moment under the pointer. Turn it off on a slow computer.")),
+            .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "thumbnails, preview, progress bar, seek bar, picture, hover")),
+        },
+        {
             .key = settings::kResume,
             .type = QMetaType::fromType<bool>(),
             .defaultValue = true,

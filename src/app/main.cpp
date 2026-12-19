@@ -15,6 +15,9 @@
 #include "actions_vm.h"
 #include "input_controller.h"
 #include "keymap_service.h"
+#include "mpv_thumbnailer.h"
+#include "thumbnail_image_provider.h"
+#include "thumbnail_service.h"
 #include "keymap_vm.h"
 #include "logging.h"
 #include "open_popups.h"
@@ -238,6 +241,11 @@ int main(int argc, char **argv)
     ol::IPlayerBackend *engineBackend = backend->get();
 
     ol::PlayerPreferences preferences(&settings, engineBackend);
+    // Progress bar previews, from a decoder of their own.
+    auto thumbnailer = ol::MpvThumbnailer::create();
+    if (!thumbnailer)
+        qCWarning(lcApp).noquote() << "no progress bar previews:" << thumbnailer.error().message;
+    ol::ThumbnailService thumbnails(thumbnailer ? thumbnailer->get() : nullptr, engineBackend->state(), &settings);
     ol::ActionRegistry actions;
     ol::Osd osd;
     ol::MediaIdentifier identifier;
@@ -306,6 +314,7 @@ int main(int argc, char **argv)
     ol::OsdVm osdVm(&osd);
     ol::ActionsVm actionsVm(&actions, keymaps.keymap());
     ol::KeymapVm keymapVm(&keymaps, &actions, &input);
+    ol::ThumbnailsVm thumbnailsVm(&thumbnails);
     ol::PlaylistVm playlistVm(&playlist);
     ol::SubtitlesVm subtitlesVm(&subtitleService);
     ol::SettingsVm settingsVm(&settings, ol::SettingsSchema::standard());
@@ -324,6 +333,7 @@ int main(int argc, char **argv)
         {QStringLiteral("updates"), QVariant::fromValue(&updatesVm)},
         {QStringLiteral("recent"), QVariant::fromValue(&recentVm)},
         {QStringLiteral("keymap"), QVariant::fromValue(&keymapVm)},
+        {QStringLiteral("thumbnails"), QVariant::fromValue(&thumbnailsVm)},
         {QStringLiteral("source"), source},
         {QStringLiteral("cycles"), parser.value(cyclesOpt).toInt()},
     });
@@ -340,6 +350,7 @@ int main(int argc, char **argv)
     });
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, app.get(),
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
+    engine.addImageProvider(QStringLiteral("thumbnails"), new ol::ThumbnailImageProvider(&thumbnailsVm));
     engine.loadFromModule("OpenLumiere.Ui", "Main");
     if (engine.rootObjects().isEmpty())
         return 1;

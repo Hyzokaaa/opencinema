@@ -9,6 +9,7 @@ qt_add_library(ol_test_fakes STATIC
     fakes/fake_release_feed.h
     fakes/fake_taskbar_recent.h
     fakes/fake_update_installer.h
+    fakes/fake_thumbnailer.h
 )
 target_include_directories(ol_test_fakes PUBLIC fakes)
 target_link_libraries(ol_test_fakes PUBLIC ol_core)
@@ -27,6 +28,7 @@ ol_add_test(tst_keymap unit/tst_keymap.cpp ol_core)
 ol_add_test(tst_keymap_service unit/tst_keymap_service.cpp ol_core)
 ol_add_test(tst_playback_actions unit/tst_playback_actions.cpp ol_core ol_test_fakes)
 ol_add_test(tst_frame_capture unit/tst_frame_capture.cpp ol_core ol_test_fakes)
+ol_add_test(tst_thumbnail_service unit/tst_thumbnail_service.cpp ol_core ol_test_fakes)
 ol_add_test(tst_ui_vm unit/tst_ui_vm.cpp ol_ui_vm)
 # Searches the compiled translations the app embeds.
 ol_add_test(tst_settings_vm unit/tst_settings_vm.cpp ol_ui_vm)
@@ -57,6 +59,7 @@ target_compile_definitions(tst_engine_client PRIVATE FAKE_ENGINE_PATH="$<TARGET_
 
 # Integration: real libmpv, headless.
 ol_add_test(tst_mpv_backend integration/tst_mpv_backend.cpp ol_backend_mpv)
+ol_add_test(tst_mpv_thumbnailer integration/tst_mpv_thumbnailer.cpp ol_backend_mpv)
 set_tests_properties(tst_mpv_backend PROPERTIES TIMEOUT 120)
 ol_add_test(tst_media_suite integration/tst_media_suite.cpp ol_backend_mpv)
 set_tests_properties(tst_media_suite PROPERTIES TIMEOUT 600)
