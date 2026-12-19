@@ -16,6 +16,8 @@
 #include "input_controller.h"
 #include "keymap_service.h"
 #include "mpv_thumbnailer.h"
+#include "picture_controls.h"
+#include "picture_vm.h"
 #include "thumbnail_image_provider.h"
 #include "thumbnail_service.h"
 #include "keymap_vm.h"
@@ -252,6 +254,7 @@ int main(int argc, char **argv)
     ol::HistoryStore history(dataDir + QStringLiteral("/history.sqlite"));
     ol::ResumeService resume(engineBackend, &history, &identifier, &settings, &osd);
     ol::PlaybackActions playbackActions(engineBackend, &osd);
+    ol::PictureControls pictureControls(engineBackend, &osd);
     // The engine writes the frame to the temporary folder (private in a
     // Flatpak), then it is copied to the chosen file.
     ol::FrameCapture frameCapture(engineBackend, &osd, QDir::tempPath());
@@ -298,7 +301,8 @@ int main(int argc, char **argv)
     for (auto r : {playbackActions.registerInto(actions), shell.registerInto(actions), playlist.registerInto(actions),
                    subtitleService.registerInto(actions), settings.registerInto(actions, &osd),
                    updates.registerInto(actions), recentFiles.registerInto(actions),
-                   frameCapture.registerInto(actions), preferences.registerInto(actions, &osd)}) {
+                   frameCapture.registerInto(actions), preferences.registerInto(actions, &osd),
+                   pictureControls.registerInto(actions)}) {
         if (!r) {
             qCCritical(lcApp).noquote() << "action setup:" << r.error().message;
             return 1;
@@ -315,6 +319,7 @@ int main(int argc, char **argv)
     ol::ActionsVm actionsVm(&actions, keymaps.keymap());
     ol::KeymapVm keymapVm(&keymaps, &actions, &input);
     ol::ThumbnailsVm thumbnailsVm(&thumbnails);
+    ol::PictureVm pictureVm(&pictureControls);
     ol::PlaylistVm playlistVm(&playlist);
     ol::SubtitlesVm subtitlesVm(&subtitleService);
     ol::SettingsVm settingsVm(&settings, ol::SettingsSchema::standard());
@@ -334,6 +339,7 @@ int main(int argc, char **argv)
         {QStringLiteral("recent"), QVariant::fromValue(&recentVm)},
         {QStringLiteral("keymap"), QVariant::fromValue(&keymapVm)},
         {QStringLiteral("thumbnails"), QVariant::fromValue(&thumbnailsVm)},
+        {QStringLiteral("picture"), QVariant::fromValue(&pictureVm)},
         {QStringLiteral("source"), source},
         {QStringLiteral("cycles"), parser.value(cyclesOpt).toInt()},
     });

@@ -43,6 +43,7 @@ private:
     void cycleSubtitle();
     void selectTrack(TrackType type, int id);
     void setSubtitleDelay(double seconds);
+    void setAudioDelay(double seconds);
     bool hasMedia() const;
 
     IPlayerBackend *m_backend;
@@ -52,6 +53,7 @@ private:
     double m_targetVolume;
     double m_targetSpeed;
     double m_targetSubtitleDelay;
+    double m_targetAudioDelay;
 };
 
 } // namespace ol

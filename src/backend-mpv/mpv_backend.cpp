@@ -13,6 +13,7 @@
 #include <mpv/client.h>
 
 #include <algorithm>
+#include <cmath>
 #include <functional>
 
 Q_LOGGING_CATEGORY(lcMpv, "ol.mpv")
@@ -90,6 +91,7 @@ const QHash<QByteArray, Handler> &propertyTable()
         {"mute", [](PlayerState &s, const QVariant &v) { s.setMuted(v.toBool()); }},
         {"speed", [](PlayerState &s, const QVariant &v) { s.setSpeed(v.toDouble()); }},
         {"sub-delay", [](PlayerState &s, const QVariant &v) { s.setSubtitleDelay(v.toDouble()); }},
+        {"audio-delay", [](PlayerState &s, const QVariant &v) { s.setAudioDelay(v.toDouble()); }},
         {"hwdec-current", [](PlayerState &s, const QVariant &v) { s.setHwdecCurrent(v.toString()); }},
         {"video-codec", [](PlayerState &s, const QVariant &v) { s.setVideoCodec(v.toString()); }},
         {"video-params", [](PlayerState &s, const QVariant &v) {
@@ -309,6 +311,23 @@ void MpvBackend::setWithFallback(const char *name, const char *oldName, const QV
         if (!r)
             m_mpv->setProperty(oldName, value);
     });
+}
+
+void MpvBackend::setAudioDelay(double seconds)
+{
+    m_mpv->setProperty("audio-delay", seconds);
+}
+
+void MpvBackend::setPicture(const PictureSettings &p)
+{
+    m_mpv->setProperty("video-aspect-override", p.aspect.isEmpty() ? QStringLiteral("-1") : p.aspect);
+    // video-zoom is a power of two: 10 % a step.
+    m_mpv->setProperty("video-zoom", std::log2(1.0 + p.zoom / 10.0));
+    m_mpv->setProperty("panscan", p.fill ? 1.0 : 0.0);
+    m_mpv->setProperty("video-rotate", qlonglong(((p.rotation % 360) + 360) % 360));
+    m_mpv->setProperty("brightness", qlonglong(p.brightness));
+    m_mpv->setProperty("contrast", qlonglong(p.contrast));
+    m_mpv->setProperty("saturation", qlonglong(p.saturation));
 }
 
 void MpvBackend::setSubtitleCover(int percent)

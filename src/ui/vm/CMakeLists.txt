@@ -20,6 +20,7 @@ qt_add_qml_module(ol_ui_vm
         input_controller.h input_controller.cpp
         keymap_vm.h keymap_vm.cpp
         thumbnails_vm.h thumbnails_vm.cpp
+        picture_vm.h picture_vm.cpp
 )
 
 target_include_directories(ol_ui_vm PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

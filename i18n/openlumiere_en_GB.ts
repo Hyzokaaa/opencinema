@@ -20,6 +20,10 @@
       <translation>Subtitles</translation>
     </message>
     <message>
+      <source>Picture</source>
+      <translation>Picture</translation>
+    </message>
+    <message>
       <source>Window</source>
       <translation>Window</translation>
     </message>
@@ -120,6 +124,18 @@
       <translation>Next audio track</translation>
     </message>
     <message>
+      <source>Play the sound 0.1 s earlier</source>
+      <translation>Play the sound 0.1 s earlier</translation>
+    </message>
+    <message>
+      <source>Play the sound 0.1 s later</source>
+      <translation>Play the sound 0.1 s later</translation>
+    </message>
+    <message>
+      <source>Reset audio delay</source>
+      <translation>Reset audio delay</translation>
+    </message>
+    <message>
       <source>Next subtitle track</source>
       <translation>Next subtitle track</translation>
     </message>
@@ -154,6 +170,54 @@
     <message>
       <source>Load subtitle file</source>
       <translation>Load subtitle file</translation>
+    </message>
+    <message>
+      <source>Next aspect ratio</source>
+      <translation>Next aspect ratio</translation>
+    </message>
+    <message>
+      <source>Zoom in</source>
+      <translation>Zoom in</translation>
+    </message>
+    <message>
+      <source>Zoom out</source>
+      <translation>Zoom out</translation>
+    </message>
+    <message>
+      <source>Fill the window</source>
+      <translation>Fill the window</translation>
+    </message>
+    <message>
+      <source>Rotate 90°</source>
+      <translation>Rotate 90°</translation>
+    </message>
+    <message>
+      <source>Brighter</source>
+      <translation>Brighter</translation>
+    </message>
+    <message>
+      <source>Darker</source>
+      <translation>Darker</translation>
+    </message>
+    <message>
+      <source>More contrast</source>
+      <translation>More contrast</translation>
+    </message>
+    <message>
+      <source>Less contrast</source>
+      <translation>Less contrast</translation>
+    </message>
+    <message>
+      <source>More colour</source>
+      <translation>More colour</translation>
+    </message>
+    <message>
+      <source>Less colour</source>
+      <translation>Less colour</translation>
+    </message>
+    <message>
+      <source>Reset picture</source>
+      <translation>Reset picture</translation>
     </message>
     <message>
       <source>Fullscreen</source>
@@ -791,6 +855,92 @@
     </message>
   </context>
   <context>
+    <name>ol::PictureControls</name>
+    <message>
+      <source>Aspect ratio: the video's own</source>
+      <translation>Aspect ratio: the video's own</translation>
+    </message>
+    <message>
+      <source>Aspect ratio: %1</source>
+      <translation>Aspect ratio: %1</translation>
+    </message>
+    <message>
+      <source>Aspect ratio</source>
+      <translation>Aspect ratio</translation>
+    </message>
+    <message>
+      <source>Next aspect ratio</source>
+      <translation>Next aspect ratio</translation>
+    </message>
+    <message>
+      <source>Zoom</source>
+      <translation>Zoom</translation>
+    </message>
+    <message>
+      <source>Zoom: %1 %</source>
+      <translation>Zoom: %1 %</translation>
+    </message>
+    <message>
+      <source>Fill the window</source>
+      <translation>Fill the window</translation>
+    </message>
+    <message>
+      <source>Filling the window</source>
+      <translation>Filling the window</translation>
+    </message>
+    <message>
+      <source>Whole picture</source>
+      <translation>Whole picture</translation>
+    </message>
+    <message>
+      <source>Rotate 90°</source>
+      <translation>Rotate 90°</translation>
+    </message>
+    <message>
+      <source>Rotation: %1°</source>
+      <translation>Rotation: %1°</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>Brightness</translation>
+    </message>
+    <message>
+      <source>Brightness %1</source>
+      <translation>Brightness %1</translation>
+    </message>
+    <message>
+      <source>Contrast</source>
+      <translation>Contrast</translation>
+    </message>
+    <message>
+      <source>Contrast %1</source>
+      <translation>Contrast %1</translation>
+    </message>
+    <message>
+      <source>Saturation</source>
+      <translation>Saturation</translation>
+    </message>
+    <message>
+      <source>Saturation %1</source>
+      <translation>Saturation %1</translation>
+    </message>
+    <message>
+      <source>Reset picture</source>
+      <translation>Reset picture</translation>
+    </message>
+    <message>
+      <source>Picture as it comes</source>
+      <translation>Picture as it comes</translation>
+    </message>
+  </context>
+  <context>
+    <name>ol::PictureVm</name>
+    <message>
+      <source>The video's own</source>
+      <translation>The video's own</translation>
+    </message>
+  </context>
+  <context>
     <name>ol::PlaybackActions</name>
     <message>
       <source>Open</source>
@@ -881,6 +1031,14 @@
       <translation>Reset subtitle delay</translation>
     </message>
     <message>
+      <source>Audio delay</source>
+      <translation>Audio delay</translation>
+    </message>
+    <message>
+      <source>Reset audio delay</source>
+      <translation>Reset audio delay</translation>
+    </message>
+    <message>
       <source>Nothing to open</source>
       <translation>Nothing to open</translation>
     </message>
@@ -927,6 +1085,10 @@
     <message>
       <source>Subtitle delay %1</source>
       <translation>Subtitle delay %1</translation>
+    </message>
+    <message>
+      <source>Audio delay %1</source>
+      <translation>Audio delay %1</translation>
     </message>
   </context>
   <context>
@@ -1346,6 +1508,62 @@
       <translation>Slower</translation>
     </message>
     <message>
+      <source>Video</source>
+      <translation>Video</translation>
+    </message>
+    <message>
+      <source>Aspect ratio</source>
+      <translation>Aspect ratio</translation>
+    </message>
+    <message>
+      <source>Zoom</source>
+      <translation>Zoom</translation>
+    </message>
+    <message>
+      <source>Zoom in</source>
+      <translation>Zoom in</translation>
+    </message>
+    <message>
+      <source>Zoom out</source>
+      <translation>Zoom out</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>Brightness</translation>
+    </message>
+    <message>
+      <source>Brighter</source>
+      <translation>Brighter</translation>
+    </message>
+    <message>
+      <source>Darker</source>
+      <translation>Darker</translation>
+    </message>
+    <message>
+      <source>Contrast</source>
+      <translation>Contrast</translation>
+    </message>
+    <message>
+      <source>More contrast</source>
+      <translation>More contrast</translation>
+    </message>
+    <message>
+      <source>Less contrast</source>
+      <translation>Less contrast</translation>
+    </message>
+    <message>
+      <source>Saturation</source>
+      <translation>Saturation</translation>
+    </message>
+    <message>
+      <source>More colour</source>
+      <translation>More colour</translation>
+    </message>
+    <message>
+      <source>Less colour</source>
+      <translation>Less colour</translation>
+    </message>
+    <message>
       <source>Audio</source>
       <translation>Audio</translation>
     </message>
@@ -1358,6 +1576,18 @@
       <translation>Volume down</translation>
     </message>
     <message>
+      <source>Delay</source>
+      <translation>Delay</translation>
+    </message>
+    <message>
+      <source>Play the sound 0.1 s earlier</source>
+      <translation>Play the sound 0.1 s earlier</translation>
+    </message>
+    <message>
+      <source>Play the sound 0.1 s later</source>
+      <translation>Play the sound 0.1 s later</translation>
+    </message>
+    <message>
       <source>Subtitles</source>
       <translation>Subtitles</translation>
     </message>
@@ -1368,10 +1598,6 @@
     <message>
       <source>file</source>
       <translation>file</translation>
-    </message>
-    <message>
-      <source>Delay</source>
-      <translation>Delay</translation>
     </message>
     <message>
       <source>Show 0.1 s earlier</source>

@@ -21,6 +21,8 @@
 #include "thumbnail_image_provider.h"
 #include "thumbnail_service.h"
 #include "thumbnails_vm.h"
+#include "picture_controls.h"
+#include "picture_vm.h"
 #include "osd.h"
 #include "playback_actions.h"
 #include "player_state.h"
@@ -86,7 +88,10 @@ public:
         , m_keymapVm(&m_keymaps, &m_registry, &m_input)
         , m_thumbnails(&m_thumbnailer, m_backend.state(), &m_settings)
         , m_thumbnailsVm(&m_thumbnails)
+        , m_picture(&m_backend, &m_osd)
+        , m_pictureVm(&m_picture)
     {
+        m_picture.registerInto(m_registry);
         m_keymaps.registerInto(m_registry);
         m_recent.registerInto(m_registry);
         m_updates.registerInto(m_registry);
@@ -241,6 +246,7 @@ public:
         context->setContextProperty(QStringLiteral("testRecent"), &m_recentVm);
         context->setContextProperty(QStringLiteral("testKeymap"), &m_keymapVm);
         context->setContextProperty(QStringLiteral("testThumbnails"), &m_thumbnailsVm);
+        context->setContextProperty(QStringLiteral("testPicture"), &m_pictureVm);
     }
 
 private:
@@ -272,6 +278,8 @@ private:
     FakeThumbnailer m_thumbnailer;
     ThumbnailService m_thumbnails;
     ThumbnailsVm m_thumbnailsVm;
+    PictureControls m_picture;
+    PictureVm m_pictureVm;
 
 public:
     ThumbnailsVm *thumbnails() { return &m_thumbnailsVm; }

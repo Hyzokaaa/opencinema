@@ -31,6 +31,9 @@ public:
     void setMuted(bool muted) override;
     void setSpeed(double factor) override;
     void setSubtitleDelay(double seconds) override;
+    void setAudioDelay(double seconds) override;
+    void setPicture(const PictureSettings &picture) override { lastPicture = picture; }
+    PictureSettings lastPicture;
     void setSubtitleStyle(const SubtitleStyle &style) override { lastSubtitleStyle = style; ++subtitleStyles; }
     SubtitleStyle lastSubtitleStyle;
     int subtitleStyles = 0;

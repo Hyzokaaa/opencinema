@@ -45,6 +45,8 @@ public:
     void setSpeed(double factor) override;
     void setSubtitleDelay(double seconds) override;
     void setSubtitleStyle(const SubtitleStyle &style) override;
+    void setAudioDelay(double seconds) override;
+    void setPicture(const PictureSettings &picture) override;
     // Percent of the picture's height covered at the bottom (the control
     // bar in fullscreen): subtitles rise above it, on top of their height.
     void setSubtitleCover(int percent);

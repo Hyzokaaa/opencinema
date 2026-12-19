@@ -18,6 +18,7 @@ Item {
             player: testPlayer
             shell: testShell
             recent: testRecent
+            picture: testPicture
         }
     }
 
@@ -61,6 +62,30 @@ Item {
             verify(labels.indexOf("Show 0.1 s later") >= 0)
         }
 
+        function test_videoMenuAdjustsThePicture() {
+            const video = subMenu("Video")
+            verify(video)
+            const labels = itemLabels(video)
+            for (const l of ["Aspect ratio", "Fill the window", "Zoom in", "Brighter", "More colour", "Reset picture"])
+                verify(labels.indexOf(l) >= 0, l)
+            let aspects = null
+            for (let i = 0; i < video.count; ++i)
+                if (video.itemAt(i).subMenu && video.itemAt(i).subMenu.title === "Aspect ratio")
+                    aspects = video.itemAt(i).subMenu
+            verify(aspects)
+            compare(itemLabels(aspects), ["The video's own", "16:9", "4:3", "2.35:1", "1.85:1"])
+            testActions.trigger("video.aspect", "16:9")
+            compare(testPicture.aspect, "16:9")
+            testActions.trigger("video.resetPicture")
+            compare(testPicture.aspect, "")
+        }
+
+        function test_audioMenuHasTheDelay() {
+            const labels = itemLabels(subMenu("Audio"))
+            verify(labels.indexOf("Play the sound 0.1 s earlier") >= 0)
+            verify(labels.indexOf("Reset audio delay") >= 0)
+        }
+
         function test_shortcutsAreShown() {
             const subs = subMenu("Subtitles")
             let earlier = null
@@ -82,7 +107,7 @@ Item {
 
         function test_tracksFollowTheFile() {
             fixture.unload()
-            compare(itemLabels(subMenu("Audio")).length, 3) // volume up, down, mute
+            compare(itemLabels(subMenu("Audio")).length, 7) // volume up, down, mute; delay, earlier, later, reset
         }
 
         function test_openRecent() {

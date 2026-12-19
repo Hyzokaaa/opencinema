@@ -17,6 +17,7 @@
 #include <QTest>
 
 #include <algorithm>
+#include <cmath>
 #include <clocale>
 #include <memory>
 
@@ -214,6 +215,44 @@ private Q_SLOTS:
         QTRY_COMPARE(position(), 75.0);
         m_backend->setSubtitleCover(0);
         QTRY_COMPARE(position(), 80.0);
+    }
+
+    void appliesThePictureAndAudioDelay()
+    {
+        auto future = m_backend->load(testClip(2));
+        QTRY_VERIFY_WITH_TIMEOUT(future.isFinished(), 10000);
+        PictureSettings p;
+        p.aspect = QStringLiteral("4:3");
+        p.zoom = 2;
+        p.fill = true;
+        p.rotation = 90;
+        p.brightness = 10;
+        p.contrast = -5;
+        p.saturation = 15;
+        m_backend->setPicture(p);
+        m_backend->setAudioDelay(0.3);
+        const auto read = [&](const char *text) {
+            auto r = m_backend->rawCommand({QStringLiteral("expand-text"), QString::fromLatin1(text)});
+            QElapsedTimer t;
+            t.start();
+            while (!r.isFinished() && t.elapsed() < 5000)
+                QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+            return r.isFinished() && r.result() ? r.result()->toString() : QString();
+        };
+        QTRY_VERIFY2(read("${video-aspect-override}").startsWith(u"1.333") || read("${video-aspect-override}") == u"4:3",
+                     qPrintable(read("${video-aspect-override}")));
+        QVERIFY(qAbs(read("${video-zoom}").toDouble() - std::log2(1.2)) < 0.001); // printed with 3 decimals
+        QCOMPARE(read("${panscan}").toDouble(), 1.0);
+        QCOMPARE(read("${video-rotate}"), QStringLiteral("90"));
+        QCOMPARE(read("${brightness}"), QStringLiteral("10"));
+        QCOMPARE(read("${contrast}"), QStringLiteral("-5"));
+        QCOMPARE(read("${saturation}"), QStringLiteral("15"));
+        QTRY_VERIFY(qAbs(m_backend->state()->audioDelay() - 0.3) < 1e-4); // read back (mpv keeps a float)
+
+        m_backend->setPicture(PictureSettings{});
+        QTRY_VERIFY2(read("${video-aspect-override}").startsWith(u"-1") || read("${video-aspect-override}") == u"Original",
+                     qPrintable(read("${video-aspect-override}")));
+        QCOMPARE(read("${video-rotate}"), QStringLiteral("0"));
     }
 
     void failsOnMissingFile()

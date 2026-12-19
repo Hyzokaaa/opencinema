@@ -27,3 +27,8 @@ function delay(seconds, locale) {
     const d = Number(seconds)
     return (d > 0 ? "+" : "") + d.toLocaleString(locale, "f", 2) + " s"
 }
+
+// "+5", "0", "-10": an adjustment around its neutral value.
+function signedNumber(n) {
+    return (n > 0 ? "+" : "") + n
+}

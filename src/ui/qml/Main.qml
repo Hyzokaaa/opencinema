@@ -26,6 +26,7 @@ Window {
     required property UpdatesVm updates
     required property KeymapVm keymap
     property ThumbnailsVm thumbnails: null
+    property PictureVm picture: null
     required property RecentVm recent
     required property url source
     // > 0: open/close stress test, quits when done.
@@ -438,6 +439,7 @@ Window {
         player: root.player
         shell: root.shell
         recent: root.recent
+        picture: root.picture
     }
 
     FileDialog {

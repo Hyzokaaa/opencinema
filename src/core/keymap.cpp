@@ -97,6 +97,17 @@ Keymap mpvLike()
     m.bind(InputChord::of(K::DoubleClick), to("view.toggleFullscreen"));
     m.bind(key(Qt::Key_I), to("view.toggleStats"));
     m.bind(key(Qt::Key_Q), to("app.quit"));
+    m.bind(key(Qt::Key_A, Qt::ShiftModifier), to("video.aspectCycle"));
+    m.bind(key(Qt::Key_Plus, Qt::AltModifier), to("video.zoomStep", 1));
+    m.bind(key(Qt::Key_Minus, Qt::AltModifier), to("video.zoomStep", -1));
+    m.bind(key(Qt::Key_1), to("video.contrastStep", -5));
+    m.bind(key(Qt::Key_2), to("video.contrastStep", 5));
+    m.bind(key(Qt::Key_3), to("video.brightnessStep", -5));
+    m.bind(key(Qt::Key_4), to("video.brightnessStep", 5));
+    m.bind(key(Qt::Key_7), to("video.saturationStep", -5));
+    m.bind(key(Qt::Key_8), to("video.saturationStep", 5));
+    m.bind(key(Qt::Key_Plus, Qt::ControlModifier), to("audio.delayStep", 0.1));
+    m.bind(key(Qt::Key_Minus, Qt::ControlModifier), to("audio.delayStep", -0.1));
     return m;
 }
 
@@ -137,6 +148,9 @@ Keymap vlcLike()
     m.bind(key(Qt::Key_P, Qt::ControlModifier), to("app.settings"));
     m.bind(key(Qt::Key_I), to("view.toggleStats"));
     m.bind(key(Qt::Key_Q, Qt::ControlModifier), to("app.quit"));
+    m.bind(key(Qt::Key_A), to("video.aspectCycle"));
+    m.bind(key(Qt::Key_J), to("audio.delayStep", -0.1));
+    m.bind(key(Qt::Key_K), to("audio.delayStep", 0.1));
     return m;
 }
 

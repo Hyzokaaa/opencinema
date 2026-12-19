@@ -51,6 +51,7 @@ PlaybackActions::PlaybackActions(IPlayerBackend *backend, Osd *osd, QObject *par
     , m_targetVolume(backend->state()->volume())
     , m_targetSpeed(backend->state()->speed())
     , m_targetSubtitleDelay(backend->state()->subtitleDelay())
+    , m_targetAudioDelay(backend->state()->audioDelay())
 {
     // Changes from elsewhere (engine defaults, other UI) become the new base.
     connect(backend->state(), &PlayerState::volumeChanged, this,
@@ -59,6 +60,8 @@ PlaybackActions::PlaybackActions(IPlayerBackend *backend, Osd *osd, QObject *par
             [this] { m_targetSpeed = m_backend->state()->speed(); });
     connect(backend->state(), &PlayerState::subtitleDelayChanged, this,
             [this] { m_targetSubtitleDelay = m_backend->state()->subtitleDelay(); });
+    connect(backend->state(), &PlayerState::audioDelayChanged, this,
+            [this] { m_targetAudioDelay = m_backend->state()->audioDelay(); });
 }
 
 Result<void> PlaybackActions::registerInto(ActionRegistry &registry)
@@ -118,6 +121,10 @@ Result<void> PlaybackActions::registerInto(ActionRegistry &registry)
          whenMedia},
         {QStringLiteral("subtitles.delayReset"), QStringLiteral(QT_TR_NOOP("Reset subtitle delay")),
          [this](const QVariant &) { setSubtitleDelay(0.0); }, whenMedia},
+        {QStringLiteral("audio.delayStep"), QStringLiteral(QT_TR_NOOP("Audio delay")),
+         [this](const QVariant &arg) { setAudioDelay(m_targetAudioDelay + arg.toDouble()); }, whenMedia},
+        {QStringLiteral("audio.delayReset"), QStringLiteral(QT_TR_NOOP("Reset audio delay")),
+         [this](const QVariant &) { setAudioDelay(0.0); }, whenMedia},
     };
     for (Action a : actions) {
         a.context = staticMetaObject.className(); // titles translate live
@@ -148,6 +155,8 @@ void PlaybackActions::open(const QVariant &arg)
     // A delay fitted to one file is wrong for the next.
     m_targetSubtitleDelay = 0.0;
     m_backend->setSubtitleDelay(0.0);
+    m_targetAudioDelay = 0.0;
+    m_backend->setAudioDelay(0.0);
     // The engine keeps pause across files: say what this one wants.
     m_backend->setPaused(paused);
     m_backend->load(source).then(this, [this, source](const Result<void> &r) {
@@ -263,6 +272,14 @@ void PlaybackActions::setSubtitleDelay(double seconds)
     m_targetSubtitleDelay = delay;
     m_backend->setSubtitleDelay(delay);
     m_osd->show(tr("Subtitle delay %1").arg(signedSeconds(delay)));
+}
+
+void PlaybackActions::setAudioDelay(double seconds)
+{
+    const double delay = std::round(std::clamp(seconds, -kMaxSubtitleDelay, kMaxSubtitleDelay) * 1000.0) / 1000.0;
+    m_targetAudioDelay = delay;
+    m_backend->setAudioDelay(delay);
+    m_osd->show(tr("Audio delay %1").arg(signedSeconds(delay)));
 }
 
 bool PlaybackActions::hasMedia() const

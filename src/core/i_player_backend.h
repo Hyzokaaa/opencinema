@@ -4,6 +4,7 @@
 #pragma once
 
 #include "media.h"
+#include "picture_settings.h"
 #include "result.h"
 #include "subtitle_style.h"
 
@@ -46,6 +47,10 @@ public:
     virtual void setSpeed(double factor) = 0;
     // Seconds; positive shows subtitles later.
     virtual void setSubtitleDelay(double seconds) = 0;
+    // Seconds; positive plays the sound later.
+    virtual void setAudioDelay(double seconds) = 0;
+    // Aspect, zoom, rotation and colour of the picture.
+    virtual void setPicture(const PictureSettings &picture) = 0;
     // Applies at once, also to the subtitle on screen.
     virtual void setSubtitleStyle(const SubtitleStyle &style) = 0;
     // Track language tags preferred when a file picks its subtitle track

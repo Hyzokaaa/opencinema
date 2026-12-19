@@ -20,6 +20,10 @@
       <translation>Subtítulos</translation>
     </message>
     <message>
+      <source>Picture</source>
+      <translation>Imagen</translation>
+    </message>
+    <message>
       <source>Window</source>
       <translation>Ventana</translation>
     </message>
@@ -120,6 +124,18 @@
       <translation>Siguiente pista de audio</translation>
     </message>
     <message>
+      <source>Play the sound 0.1 s earlier</source>
+      <translation>Adelantar el sonido 0,1 s</translation>
+    </message>
+    <message>
+      <source>Play the sound 0.1 s later</source>
+      <translation>Retrasar el sonido 0,1 s</translation>
+    </message>
+    <message>
+      <source>Reset audio delay</source>
+      <translation>Restablecer el retraso del audio</translation>
+    </message>
+    <message>
       <source>Next subtitle track</source>
       <translation>Siguiente pista de subtítulos</translation>
     </message>
@@ -154,6 +170,54 @@
     <message>
       <source>Load subtitle file</source>
       <translation>Cargar archivo de subtítulos</translation>
+    </message>
+    <message>
+      <source>Next aspect ratio</source>
+      <translation>Siguiente relación de aspecto</translation>
+    </message>
+    <message>
+      <source>Zoom in</source>
+      <translation>Acercar</translation>
+    </message>
+    <message>
+      <source>Zoom out</source>
+      <translation>Alejar</translation>
+    </message>
+    <message>
+      <source>Fill the window</source>
+      <translation>Llenar la ventana</translation>
+    </message>
+    <message>
+      <source>Rotate 90°</source>
+      <translation>Girar 90°</translation>
+    </message>
+    <message>
+      <source>Brighter</source>
+      <translation>Más brillo</translation>
+    </message>
+    <message>
+      <source>Darker</source>
+      <translation>Menos brillo</translation>
+    </message>
+    <message>
+      <source>More contrast</source>
+      <translation>Más contraste</translation>
+    </message>
+    <message>
+      <source>Less contrast</source>
+      <translation>Menos contraste</translation>
+    </message>
+    <message>
+      <source>More colour</source>
+      <translation>Más color</translation>
+    </message>
+    <message>
+      <source>Less colour</source>
+      <translation>Menos color</translation>
+    </message>
+    <message>
+      <source>Reset picture</source>
+      <translation>Restablecer la imagen</translation>
     </message>
     <message>
       <source>Fullscreen</source>
@@ -791,6 +855,92 @@
     </message>
   </context>
   <context>
+    <name>ol::PictureControls</name>
+    <message>
+      <source>Aspect ratio: the video's own</source>
+      <translation>Relación de aspecto: la del vídeo</translation>
+    </message>
+    <message>
+      <source>Aspect ratio: %1</source>
+      <translation>Relación de aspecto: %1</translation>
+    </message>
+    <message>
+      <source>Aspect ratio</source>
+      <translation>Relación de aspecto</translation>
+    </message>
+    <message>
+      <source>Next aspect ratio</source>
+      <translation>Siguiente relación de aspecto</translation>
+    </message>
+    <message>
+      <source>Zoom</source>
+      <translation>Zoom</translation>
+    </message>
+    <message>
+      <source>Zoom: %1 %</source>
+      <translation>Zoom: %1 %</translation>
+    </message>
+    <message>
+      <source>Fill the window</source>
+      <translation>Llenar la ventana</translation>
+    </message>
+    <message>
+      <source>Filling the window</source>
+      <translation>Llenando la ventana</translation>
+    </message>
+    <message>
+      <source>Whole picture</source>
+      <translation>Imagen completa</translation>
+    </message>
+    <message>
+      <source>Rotate 90°</source>
+      <translation>Girar 90°</translation>
+    </message>
+    <message>
+      <source>Rotation: %1°</source>
+      <translation>Rotación: %1°</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>Brillo</translation>
+    </message>
+    <message>
+      <source>Brightness %1</source>
+      <translation>Brillo %1</translation>
+    </message>
+    <message>
+      <source>Contrast</source>
+      <translation>Contraste</translation>
+    </message>
+    <message>
+      <source>Contrast %1</source>
+      <translation>Contraste %1</translation>
+    </message>
+    <message>
+      <source>Saturation</source>
+      <translation>Saturación</translation>
+    </message>
+    <message>
+      <source>Saturation %1</source>
+      <translation>Saturación %1</translation>
+    </message>
+    <message>
+      <source>Reset picture</source>
+      <translation>Restablecer la imagen</translation>
+    </message>
+    <message>
+      <source>Picture as it comes</source>
+      <translation>Imagen tal como viene</translation>
+    </message>
+  </context>
+  <context>
+    <name>ol::PictureVm</name>
+    <message>
+      <source>The video's own</source>
+      <translation>La del vídeo</translation>
+    </message>
+  </context>
+  <context>
     <name>ol::PlaybackActions</name>
     <message>
       <source>Open</source>
@@ -881,6 +1031,14 @@
       <translation>Restablecer el retraso de subtítulos</translation>
     </message>
     <message>
+      <source>Audio delay</source>
+      <translation>Retraso del audio</translation>
+    </message>
+    <message>
+      <source>Reset audio delay</source>
+      <translation>Restablecer el retraso del audio</translation>
+    </message>
+    <message>
       <source>Nothing to open</source>
       <translation>No hay nada que abrir</translation>
     </message>
@@ -927,6 +1085,10 @@
     <message>
       <source>Subtitle delay %1</source>
       <translation>Retraso de subtítulos %1</translation>
+    </message>
+    <message>
+      <source>Audio delay %1</source>
+      <translation>Retraso del audio %1</translation>
     </message>
   </context>
   <context>
@@ -1346,6 +1508,62 @@
       <translation>Más lento</translation>
     </message>
     <message>
+      <source>Video</source>
+      <translation>Vídeo</translation>
+    </message>
+    <message>
+      <source>Aspect ratio</source>
+      <translation>Relación de aspecto</translation>
+    </message>
+    <message>
+      <source>Zoom</source>
+      <translation>Zoom</translation>
+    </message>
+    <message>
+      <source>Zoom in</source>
+      <translation>Acercar</translation>
+    </message>
+    <message>
+      <source>Zoom out</source>
+      <translation>Alejar</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>Brillo</translation>
+    </message>
+    <message>
+      <source>Brighter</source>
+      <translation>Más brillo</translation>
+    </message>
+    <message>
+      <source>Darker</source>
+      <translation>Menos brillo</translation>
+    </message>
+    <message>
+      <source>Contrast</source>
+      <translation>Contraste</translation>
+    </message>
+    <message>
+      <source>More contrast</source>
+      <translation>Más contraste</translation>
+    </message>
+    <message>
+      <source>Less contrast</source>
+      <translation>Menos contraste</translation>
+    </message>
+    <message>
+      <source>Saturation</source>
+      <translation>Saturación</translation>
+    </message>
+    <message>
+      <source>More colour</source>
+      <translation>Más color</translation>
+    </message>
+    <message>
+      <source>Less colour</source>
+      <translation>Menos color</translation>
+    </message>
+    <message>
       <source>Audio</source>
       <translation>Audio</translation>
     </message>
@@ -1358,6 +1576,18 @@
       <translation>Bajar el volumen</translation>
     </message>
     <message>
+      <source>Delay</source>
+      <translation>Retraso</translation>
+    </message>
+    <message>
+      <source>Play the sound 0.1 s earlier</source>
+      <translation>Adelantar el sonido 0,1 s</translation>
+    </message>
+    <message>
+      <source>Play the sound 0.1 s later</source>
+      <translation>Retrasar el sonido 0,1 s</translation>
+    </message>
+    <message>
       <source>Subtitles</source>
       <translation>Subtítulos</translation>
     </message>
@@ -1368,10 +1598,6 @@
     <message>
       <source>file</source>
       <translation>archivo</translation>
-    </message>
-    <message>
-      <source>Delay</source>
-      <translation>Retraso</translation>
     </message>
     <message>
       <source>Show 0.1 s earlier</source>

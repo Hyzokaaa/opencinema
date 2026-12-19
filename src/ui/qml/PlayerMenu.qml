@@ -13,6 +13,8 @@ StyledMenu {
     required property PlayerVm player
     required property ShellVm shell
     required property RecentVm recent
+    // The Video submenu; null: not shown.
+    property PictureVm picture: null
 
     ActionMenuItem { actionId: "file.openDialog" }
 
@@ -69,6 +71,76 @@ StyledMenu {
     }
 
     StyledMenu {
+        id: videoMenu
+        objectName: "videoMenu"
+        title: qsTr("Video")
+        actions: root.actions
+        implicitWidth: 260
+        enabled: root.picture !== null
+
+        StyledMenu {
+            id: aspectMenu
+            title: qsTr("Aspect ratio")
+            actions: root.actions
+            Instantiator {
+                model: root.picture ? root.picture.aspects : []
+                delegate: ActionMenuItem {
+                    required property var modelData
+                    actions: root.actions
+                    actionId: "video.aspect"
+                    arg: modelData.value
+                    label: modelData.title
+                    markable: true
+                    marked: root.picture && root.picture.aspect === modelData.value
+                }
+                onObjectAdded: (index, object) => aspectMenu.insertItem(index, object)
+                onObjectRemoved: (index, object) => aspectMenu.removeItem(object)
+            }
+        }
+        ActionMenuItem {
+            actionId: "video.fill"
+            markable: true
+            marked: root.picture !== null && root.picture.fill
+        }
+        ActionMenuItem {
+            actionId: "video.rotate"
+            shortcutText: root.picture && root.picture.rotation !== 0 ? root.picture.rotation + "°" : ""
+        }
+        MenuLine {}
+        ActionMenuItem {
+            label: qsTr("Zoom")
+            shortcutText: root.picture ? root.picture.zoomPercent + " %" : ""
+            enabled: false
+        }
+        ActionMenuItem { actionId: "video.zoomStep"; arg: 1; label: qsTr("Zoom in") }
+        ActionMenuItem { actionId: "video.zoomStep"; arg: -1; label: qsTr("Zoom out") }
+        MenuLine {}
+        ActionMenuItem {
+            label: qsTr("Brightness")
+            shortcutText: root.picture ? Format.signedNumber(root.picture.brightness) : ""
+            enabled: false
+        }
+        ActionMenuItem { actionId: "video.brightnessStep"; arg: 5; label: qsTr("Brighter") }
+        ActionMenuItem { actionId: "video.brightnessStep"; arg: -5; label: qsTr("Darker") }
+        ActionMenuItem {
+            label: qsTr("Contrast")
+            shortcutText: root.picture ? Format.signedNumber(root.picture.contrast) : ""
+            enabled: false
+        }
+        ActionMenuItem { actionId: "video.contrastStep"; arg: 5; label: qsTr("More contrast") }
+        ActionMenuItem { actionId: "video.contrastStep"; arg: -5; label: qsTr("Less contrast") }
+        ActionMenuItem {
+            label: qsTr("Saturation")
+            shortcutText: root.picture ? Format.signedNumber(root.picture.saturation) : ""
+            enabled: false
+        }
+        ActionMenuItem { actionId: "video.saturationStep"; arg: 5; label: qsTr("More colour") }
+        ActionMenuItem { actionId: "video.saturationStep"; arg: -5; label: qsTr("Less colour") }
+        MenuLine {}
+        ActionMenuItem { actionId: "video.resetPicture" }
+    }
+
+    StyledMenu {
         id: audioMenu
         title: qsTr("Audio")
         actions: root.actions
@@ -96,6 +168,15 @@ StyledMenu {
             markable: true
             marked: root.player.muted
         }
+        MenuLine {}
+        ActionMenuItem {
+            label: qsTr("Delay")
+            shortcutText: Format.delay(root.player.audioDelay, Qt.locale())
+            enabled: false
+        }
+        ActionMenuItem { actionId: "audio.delayStep"; arg: -0.1; label: qsTr("Play the sound 0.1 s earlier") }
+        ActionMenuItem { actionId: "audio.delayStep"; arg: 0.1; label: qsTr("Play the sound 0.1 s later") }
+        ActionMenuItem { actionId: "audio.delayReset" }
     }
 
     StyledMenu {

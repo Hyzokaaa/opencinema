@@ -110,6 +110,11 @@ void FakePlayerBackend::setSpeed(double factor)
     m_state->setSpeed(factor);
 }
 
+void FakePlayerBackend::setAudioDelay(double seconds)
+{
+    m_state->setAudioDelay(seconds);
+}
+
 void FakePlayerBackend::setSubtitleDelay(double seconds)
 {
     m_state->setSubtitleDelay(seconds);

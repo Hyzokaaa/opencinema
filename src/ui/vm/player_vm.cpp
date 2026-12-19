@@ -64,6 +64,7 @@ PlayerVm::PlayerVm(IPlayerBackend *backend, QObject *parent)
     connect(m_state, &PlayerState::mutedChanged, this, &PlayerVm::mutedChanged);
     connect(m_state, &PlayerState::speedChanged, this, &PlayerVm::speedChanged);
     connect(m_state, &PlayerState::subtitleDelayChanged, this, &PlayerVm::subtitleDelayChanged);
+    connect(m_state, &PlayerState::audioDelayChanged, this, &PlayerVm::audioDelayChanged);
     connect(m_state, &PlayerState::tracksChanged, this, &PlayerVm::tracksChanged);
 
     connect(backend, &IPlayerBackend::fileLoaded, this, [this] {
@@ -148,6 +149,11 @@ double PlayerVm::speed() const
 double PlayerVm::subtitleDelay() const
 {
     return m_state->subtitleDelay();
+}
+
+double PlayerVm::audioDelay() const
+{
+    return m_state->audioDelay();
 }
 
 QVariantList PlayerVm::audioTracks() const

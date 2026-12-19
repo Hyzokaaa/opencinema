@@ -34,6 +34,7 @@ class PlayerVm : public QObject
     Q_PROPERTY(bool muted READ muted NOTIFY mutedChanged)
     Q_PROPERTY(double speed READ speed NOTIFY speedChanged)
     Q_PROPERTY(double subtitleDelay READ subtitleDelay NOTIFY subtitleDelayChanged)
+    Q_PROPERTY(double audioDelay READ audioDelay NOTIFY audioDelayChanged)
     // [{id, label, shortName, codec, external, selected}], sorted by id.
     Q_PROPERTY(QVariantList audioTracks READ audioTracks NOTIFY tracksChanged)
     Q_PROPERTY(QVariantList subtitleTracks READ subtitleTracks NOTIFY tracksChanged)
@@ -59,6 +60,7 @@ public:
     bool muted() const;
     double speed() const;
     double subtitleDelay() const;
+    double audioDelay() const;
     QVariantList audioTracks() const;
     QVariantList subtitleTracks() const;
     QString audioShortName() const;
@@ -80,6 +82,7 @@ Q_SIGNALS:
     void mutedChanged();
     void speedChanged();
     void subtitleDelayChanged();
+    void audioDelayChanged();
     void tracksChanged();
     void statsChanged();
     void fileLoaded();
