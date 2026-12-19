@@ -440,7 +440,11 @@ jobs:
   # not hold them up: its package joins the release when its job ends.
   experimental-pages:
     needs: [architecture, sanitizers, linux-flatpak, windows]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    # Not the version commit: its tag will deploy it, and Pages ignores a
+    # second deployment of a commit it has already deployed.
+    if: >-
+      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      !startsWith(github.event.head_commit.message, 'chore: release')
     permissions:
       contents: read
       pages: write
