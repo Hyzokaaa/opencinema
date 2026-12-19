@@ -37,6 +37,14 @@ public:
     // chooses in Options.
     virtual std::optional<bool> fixedExperimental() const { return std::nullopt; }
 
+    // Where the channel is the installation (Flatpak): hands the
+    // experimental one to the system's installer, which asks the user.
+    virtual QFuture<Result<void>> installExperimental()
+    {
+        return QtFuture::makeReadyValueFuture(
+            Result<void>(fail(Error::Code::Unsupported, QStringLiteral("the channel is an option here"))));
+    }
+
     // Downloads the package and the release's SHA256SUMS, checks the
     // package against it (checksumFor) and starts installing. `progress`
     // gets 0..1 while downloading. On success the installer (or the

@@ -100,6 +100,11 @@ bool UpdateChecker::experimental() const
     return m_settings->boolValue(settings::kExperimentalUpdates);
 }
 
+bool UpdateChecker::channelFixed() const
+{
+    return m_installer && m_installer->fixedExperimental().has_value();
+}
+
 bool UpdateChecker::enabled() const
 {
     return m_current && m_settings->boolValue(settings::kCheckUpdates);
@@ -277,6 +282,17 @@ Result<void> UpdateChecker::registerInto(ActionRegistry &registry)
              registry.add({QStringLiteral("updates.install"), QStringLiteral(QT_TR_NOOP("Update now")),
                            [this](const QVariant &) { install(); },
                            [this] { return canInstall() && m_step != InstallStep::Downloading; }, context}),
+             registry.add({QStringLiteral("updates.installExperimental"),
+                           QStringLiteral(QT_TR_NOOP("Install the experimental version")),
+                           [this](const QVariant &) {
+                               m_installer->installExperimental().then(this, [this](const Result<void> &r) {
+                                   if (!r) {
+                                       qCWarning(lcUpdates).noquote() << "experimental version:" << r.error().message;
+                                       m_osd->show(tr("Could not open the installer of the experimental version"));
+                                   }
+                               });
+                           },
+                           [this] { return channelFixed() && !experimental(); }, context}),
              registry.add({QStringLiteral("updates.skip"), QStringLiteral(QT_TR_NOOP("Skip this version")),
                            [this](const QVariant &) {
                                if (m_available)

@@ -25,7 +25,12 @@ Popup {
     readonly property string query: search.text.trim()
     // Rebuilt for another category, search or language, not for a value:
     // each row reads its own value (rebuilding would jump to the top).
-    readonly property var items: { settings.language; return settings.settings(query, category) }
+    readonly property var items: {
+        settings.language
+        const all = settings.settings(query, category)
+        // On a Flatpak the channel is shown with the version, as a switch of its own.
+        return updates && updates.channelFixed ? all.filter(s => s.key !== "updates.experimental") : all
+    }
 
     readonly property string updateStatus: {
         if (!updates)
@@ -290,11 +295,83 @@ Popup {
                             readonly property bool shown: dialog.updates !== null && dialog.category === "updates"
                                                           && dialog.query.length === 0
                             width: parent.width
-                            height: shown ? checkRow.implicitHeight + 28 : 0
+                            height: shown ? checkRow.implicitHeight + channelRow.height + 28 : 0
                             visible: shown
+                            // A Flatpak: the experimental channel is an installation of
+                            // its own. The switch says which one this is; turned on, it
+                            // hands the experimental one to the system's installer.
+                            ColumnLayout {
+                                id: channelRow
+                                objectName: "channelRow"
+                                visible: dialog.updates !== null && dialog.updates.channelFixed
+                                property bool requested: false
+                                property bool explainBack: false
+                                anchors { left: parent.left; right: parent.right; top: parent.top }
+                                anchors { topMargin: 14; leftMargin: 20; rightMargin: 20 }
+                                height: visible ? implicitHeight + 16 : 0
+                                spacing: 3
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 16
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: qsTr("Experimental versions")
+                                        color: Theme.text
+                                        font.pixelSize: 14
+                                        font.weight: Font.DemiBold
+                                    }
+                                    Switch {
+                                        id: channelSwitch
+                                        objectName: "channelSwitch"
+                                        focusPolicy: Qt.NoFocus
+                                        checked: dialog.updates !== null && (dialog.updates.experimental || channelRow.requested)
+                                        onToggled: {
+                                            if (dialog.updates.experimental) {
+                                                // Going back is the software centre's to do.
+                                                channelRow.explainBack = !checked
+                                                checked = true
+                                            } else if (checked) {
+                                                channelRow.requested = true
+                                                dialog.actions.trigger("updates.installExperimental")
+                                            } else {
+                                                channelRow.requested = false
+                                            }
+                                        }
+                                        indicator: Rectangle {
+                                            implicitWidth: 40
+                                            implicitHeight: 22
+                                            radius: 11
+                                            color: channelSwitch.checked ? Theme.accent : Theme.track
+                                            Rectangle {
+                                                x: channelSwitch.checked ? parent.width - width - 3 : 3
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                width: 16
+                                                height: 16
+                                                radius: 8
+                                                color: "white"
+                                            }
+                                        }
+                                    }
+                                }
+                                Text {
+                                    objectName: "channelText"
+                                    Layout.fillWidth: true
+                                    text: !dialog.updates ? ""
+                                        : dialog.updates.experimental
+                                          ? (channelRow.explainBack
+                                             ? qsTr("To go back to the regular version, uninstall “OpenLumière (experimental)” in your software centre, or run: flatpak make-current io.github.hyzokaaa.OpenLumiere master")
+                                             : qsTr("You have the experimental version: it updates to every new test build. It may have bugs."))
+                                          : channelRow.requested
+                                            ? qsTr("Finish the installation in the window that opened, then open OpenLumière again.")
+                                            : qsTr("Also get test builds of what comes next. On Linux they are an installation of their own: turning this on opens your system's installer.")
+                                    color: Theme.textDim
+                                    font.pixelSize: Theme.smallFontSize
+                                    wrapMode: Text.WordWrap
+                                }
+                            }
                             RowLayout {
                                 id: checkRow
-                                anchors { left: parent.left; right: parent.right; top: parent.top }
+                                anchors { left: parent.left; right: parent.right; top: channelRow.bottom }
                                 anchors { topMargin: 20; leftMargin: 20; rightMargin: 20 }
                                 spacing: 16
                                 ColumnLayout {

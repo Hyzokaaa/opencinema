@@ -72,7 +72,8 @@ public:
     double installProgress() const { return m_progress; } // 0..1 while downloading
 
     // "updates.check", "updates.show", "updates.open", "updates.dismiss",
-    // "updates.skip" and "updates.install".
+    // "updates.skip", "updates.install" and, where the channel is the
+    // installation, "updates.installExperimental".
     Result<void> registerInto(ActionRegistry &registry);
 
     // The newest release worth announcing to someone on `current`; with
@@ -88,6 +89,8 @@ public:
                                       const QString &packageSuffix = {}, bool experimental = false);
     // On the experimental channel.
     bool experimental() const;
+    // The installation decides the channel (a Flatpak branch), not Options.
+    bool channelFixed() const;
 
 Q_SIGNALS:
     void changed();

@@ -681,8 +681,8 @@
       <translation>Experimental versions</translation>
     </message>
     <message>
-      <source>Also get test builds of what comes next, made every time something changes. They may have bugs. On Linux the website's experimental install decides this instead.</source>
-      <translation>Also get test builds of what comes next, made every time something changes. They may have bugs. On Linux the website's experimental install decides this instead.</translation>
+      <source>Also get test builds of what comes next, made every time something changes. They may have bugs.</source>
+      <translation>Also get test builds of what comes next, made every time something changes. They may have bugs.</translation>
     </message>
     <message>
       <source>experimental, beta, test, nightly, development, preview, channel, update</source>
@@ -1122,6 +1122,14 @@
       <translation>Update now</translation>
     </message>
     <message>
+      <source>Install the experimental version</source>
+      <translation>Install the experimental version</translation>
+    </message>
+    <message>
+      <source>Could not open the installer of the experimental version</source>
+      <translation>Could not open the installer of the experimental version</translation>
+    </message>
+    <message>
       <source>Skip this version</source>
       <translation>Skip this version</translation>
     </message>
@@ -1407,6 +1415,26 @@
     <message>
       <source>Restore defaults</source>
       <translation>Restore defaults</translation>
+    </message>
+    <message>
+      <source>Experimental versions</source>
+      <translation>Experimental versions</translation>
+    </message>
+    <message>
+      <source>To go back to the regular version, uninstall “OpenLumière (experimental)” in your software centre, or run: flatpak make-current io.github.hyzokaaa.OpenLumiere master</source>
+      <translation>To go back to the regular version, uninstall “OpenLumière (experimental)” in your software centre, or run: flatpak make-current io.github.hyzokaaa.OpenLumiere master</translation>
+    </message>
+    <message>
+      <source>You have the experimental version: it updates to every new test build. It may have bugs.</source>
+      <translation>You have the experimental version: it updates to every new test build. It may have bugs.</translation>
+    </message>
+    <message>
+      <source>Finish the installation in the window that opened, then open OpenLumière again.</source>
+      <translation>Finish the installation in the window that opened, then open OpenLumière again.</translation>
+    </message>
+    <message>
+      <source>Also get test builds of what comes next. On Linux they are an installation of their own: turning this on opens your system's installer.</source>
+      <translation>Also get test builds of what comes next. On Linux they are an installation of their own: turning this on opens your system's installer.</translation>
     </message>
     <message>
       <source>You have version %1</source>

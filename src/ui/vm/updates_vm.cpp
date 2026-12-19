@@ -24,6 +24,16 @@ QString UpdatesVm::currentVersion() const
     return m_checker->currentVersion();
 }
 
+bool UpdatesVm::channelFixed() const
+{
+    return m_checker->channelFixed();
+}
+
+bool UpdatesVm::experimental() const
+{
+    return m_checker->experimental();
+}
+
 bool UpdatesVm::checking() const
 {
     return m_checker->checking();

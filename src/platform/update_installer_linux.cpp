@@ -11,11 +11,17 @@
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 #include <QDBusUnixFileDescriptor>
+#include <QDir>
+#include <QFile>
 #include <QFileInfo>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
 #include <QLoggingCategory>
 #include <QPointer>
 #include <QPromise>
 #include <QSettings>
+#include <QStandardPaths>
 #include <QVariantMap>
 
 #include <memory>
@@ -214,6 +220,55 @@ public:
     // updates stay on the installed branch.
     std::optional<bool> fixedExperimental() const override { return m_branch == QLatin1String("experimental"); }
 
+    // Downloads the website's experimental .flatpakref and opens it with the
+    // OpenURI portal: the software centre shows its install dialog.
+    QFuture<Result<void>> installExperimental() override
+    {
+        auto promise = std::make_shared<QPromise<Result<void>>>();
+        promise->start();
+        const auto done = [promise](Result<void> r) {
+            promise->addResult(std::move(r));
+            promise->finish();
+        };
+        const QString parent = m_parentWindow ? m_parentWindow() : QString();
+        QNetworkReply *reply = m_network.get(QNetworkRequest(QUrl(QString::fromLatin1(kExperimentalRef))));
+        QObject::connect(reply, &QNetworkReply::finished, reply, [reply, done, parent] {
+            reply->deleteLater();
+            const QByteArray ref = reply->readAll();
+            if (reply->error() != QNetworkReply::NoError || !ref.startsWith("[Flatpak Ref]") || ref.size() > 64 * 1024) {
+                done(fail(Error::Code::NotFound, QStringLiteral("cannot get the experimental version: %1").arg(reply->errorString())));
+                return;
+            }
+            // A few bytes, in the app's cache folder: the host sees it there
+            // (the sandbox's /tmp is its own). Replaced each time.
+            const QString cache = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+            QDir().mkpath(cache);
+            QFile file(QDir(cache).filePath(QStringLiteral("openlumiere-experimental.flatpakref")));
+            if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate) || file.write(ref) != ref.size() || !file.flush()) {
+                done(fail(Error::Code::Unknown, QStringLiteral("cannot keep the experimental version's file")));
+                return;
+            }
+            const int fd = ::open(QFile::encodeName(file.fileName()).constData(), O_RDONLY | O_CLOEXEC);
+            QDBusMessage open = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.portal.Desktop"),
+                                                               QStringLiteral("/org/freedesktop/portal/desktop"),
+                                                               QStringLiteral("org.freedesktop.portal.OpenURI"),
+                                                               QStringLiteral("OpenFile"));
+            open << parent << QVariant::fromValue(QDBusUnixFileDescriptor(fd)) << QVariantMap{};
+            if (fd != -1)
+                ::close(fd);
+            auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(open));
+            QObject::connect(watcher, &QDBusPendingCallWatcher::finished, watcher, [watcher, done] {
+                watcher->deleteLater();
+                const QDBusPendingReply<QDBusObjectPath> r = *watcher;
+                if (r.isError())
+                    done(fail(Error::Code::Engine, r.error().message()));
+                else
+                    done({});
+            });
+        });
+        return promise->future();
+    }
+
     QFuture<Result<void>> install(const QUrl &, const QUrl &, std::function<void(double)> progress) override
     {
         auto promise = std::make_shared<QPromise<Result<void>>>();
@@ -225,6 +280,8 @@ public:
     }
 
 private:
+    static constexpr const char *kExperimentalRef = "https://hyzokaaa.github.io/openlumiere/openlumiere-experimental.flatpakref";
+    QNetworkAccessManager m_network;
     QString m_branch;
     QStringList m_relaunch;
     std::function<QString()> m_parentWindow;

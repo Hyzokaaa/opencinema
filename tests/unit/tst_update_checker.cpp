@@ -341,6 +341,30 @@ private Q_SLOTS:
         QVERIFY(m_checker->lastChecked().isValid());
     }
 
+    void flatpakInstallsTheExperimentalVersionApart()
+    {
+        FakeUpdateInstaller flatpak;
+        flatpak.fromRepository = true;
+        flatpak.experimental = false;
+        m_actions = std::make_unique<ActionRegistry>();
+        m_checker = std::make_unique<UpdateChecker>(&m_feed, m_settings.get(), &m_osd, &m_state,
+                                                    QStringLiteral("0.1.0-beta.4"), &flatpak);
+        QVERIFY(m_checker->registerInto(*m_actions));
+        QVERIFY(m_checker->channelFixed());
+        QVERIFY(m_actions->trigger(QStringLiteral("updates.installExperimental")));
+        QCOMPARE(flatpak.experimentalInstalls, 1);
+
+        // Already the experimental one, or a channel that is an option: no.
+        flatpak.experimental = true;
+        QVERIFY(!m_actions->info(QStringLiteral("updates.installExperimental"))->enabled);
+        FakeUpdateInstaller windows;
+        UpdateChecker option(&m_feed, m_settings.get(), &m_osd, &m_state, QStringLiteral("0.1.0-beta.4"), &windows);
+        ActionRegistry registry;
+        QVERIFY(option.registerInto(registry));
+        QVERIFY(!option.channelFixed());
+        QVERIFY(!registry.info(QStringLiteral("updates.installExperimental"))->enabled);
+    }
+
     void failedInstallLeavesTheDownloadPage()
     {
         FakeUpdateInstaller installer;

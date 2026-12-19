@@ -26,6 +26,9 @@ class UpdatesVm : public QObject
     Q_PROPERTY(bool checkFailed READ checkFailed NOTIFY changed)
     // Local time; invalid when it never looked.
     Q_PROPERTY(QDateTime lastChecked READ lastChecked NOTIFY changed)
+    // A Flatpak: the channel is the installed branch, not an option.
+    Q_PROPERTY(bool channelFixed READ channelFixed CONSTANT)
+    Q_PROPERTY(bool experimental READ experimental NOTIFY changed)
     Q_PROPERTY(bool promptVisible READ promptVisible NOTIFY changed)
     // It can update itself (Windows setup): "Update now" instead of "Download".
     Q_PROPERTY(bool installable READ installable NOTIFY changed)
@@ -40,6 +43,8 @@ public:
     QString version() const;
     QString currentVersion() const;
     bool checking() const;
+    bool channelFixed() const;
+    bool experimental() const;
     bool checkFailed() const;
     QDateTime lastChecked() const;
     bool promptVisible() const;

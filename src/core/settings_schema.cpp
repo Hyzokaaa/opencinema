@@ -318,7 +318,7 @@ const SettingsSchema &SettingsSchema::standard()
             .defaultValue = false,
             .category = QStringLiteral("updates"),
             .title = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Experimental versions")),
-            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Also get test builds of what comes next, made every time something changes. They may have bugs. On Linux the website's experimental install decides this instead.")),
+            .description = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "Also get test builds of what comes next, made every time something changes. They may have bugs.")),
             .keywords = QStringLiteral(QT_TRANSLATE_NOOP("SettingsSchema", "experimental, beta, test, nightly, development, preview, channel, update")),
         },
         {

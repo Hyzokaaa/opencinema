@@ -681,8 +681,8 @@
       <translation>Versiones experimentales</translation>
     </message>
     <message>
-      <source>Also get test builds of what comes next, made every time something changes. They may have bugs. On Linux the website's experimental install decides this instead.</source>
-      <translation>Recibe también versiones de prueba de lo que viene, creadas cada vez que algo cambia. Pueden tener fallos. En Linux esto lo decide la instalación experimental de la web.</translation>
+      <source>Also get test builds of what comes next, made every time something changes. They may have bugs.</source>
+      <translation>Recibe también versiones de prueba de lo que viene, creadas cada vez que algo cambia. Pueden tener fallos.</translation>
     </message>
     <message>
       <source>experimental, beta, test, nightly, development, preview, channel, update</source>
@@ -1122,6 +1122,14 @@
       <translation>Actualizar ahora</translation>
     </message>
     <message>
+      <source>Install the experimental version</source>
+      <translation>Instalar la versión experimental</translation>
+    </message>
+    <message>
+      <source>Could not open the installer of the experimental version</source>
+      <translation>No se pudo abrir el instalador de la versión experimental</translation>
+    </message>
+    <message>
       <source>Skip this version</source>
       <translation>Omitir esta versión</translation>
     </message>
@@ -1407,6 +1415,26 @@
     <message>
       <source>Restore defaults</source>
       <translation>Restablecer valores predeterminados</translation>
+    </message>
+    <message>
+      <source>Experimental versions</source>
+      <translation>Versiones experimentales</translation>
+    </message>
+    <message>
+      <source>To go back to the regular version, uninstall “OpenLumière (experimental)” in your software centre, or run: flatpak make-current io.github.hyzokaaa.OpenLumiere master</source>
+      <translation>Para volver a la versión normal, desinstala «OpenLumière (experimental)» en tu centro de software, o ejecuta: flatpak make-current io.github.hyzokaaa.OpenLumiere master</translation>
+    </message>
+    <message>
+      <source>You have the experimental version: it updates to every new test build. It may have bugs.</source>
+      <translation>Tienes la versión experimental: se actualiza con cada versión de prueba nueva. Puede tener fallos.</translation>
+    </message>
+    <message>
+      <source>Finish the installation in the window that opened, then open OpenLumière again.</source>
+      <translation>Termina la instalación en la ventana que se ha abierto y vuelve a abrir OpenLumière.</translation>
+    </message>
+    <message>
+      <source>Also get test builds of what comes next. On Linux they are an installation of their own: turning this on opens your system's installer.</source>
+      <translation>Recibe también versiones de prueba de lo que viene. En Linux son una instalación aparte: al activarlo se abre el instalador del sistema.</translation>
     </message>
     <message>
       <source>You have version %1</source>

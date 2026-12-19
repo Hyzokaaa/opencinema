@@ -20,6 +20,12 @@ public:
     QString packageSuffix() const override { return suffix; }
     bool updatesFromRepository() const override { return fromRepository; }
     std::optional<bool> fixedExperimental() const override { return experimental; }
+    QFuture<Result<void>> installExperimental() override
+    {
+        ++experimentalInstalls;
+        return QtFuture::makeReadyValueFuture(Result<void>{});
+    }
+    int experimentalInstalls = 0;
 
     QFuture<Result<void>> install(const QUrl &package, const QUrl &checksums,
                                   std::function<void(double)> progress) override
